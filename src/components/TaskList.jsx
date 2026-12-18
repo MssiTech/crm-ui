@@ -1,0 +1,47 @@
+import { Link } from 'react-router-dom'
+import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Repeat, User, UserCheck } from 'lucide-react'
+import { dueText, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
+import Pill from './Pill'
+import { Empty, Skeletons } from './ui'
+
+// byAssignee: bitta topshiriq ijrochilari ro'yxati — sarlavha o'rnida ijrochi ismi
+export default function TaskList({ items, empty = "Topshiriqlar yo'q", emptyHint, showAssignee, byAssignee }) {
+  if (!items) return <Skeletons />
+  if (!items.length) return <div className="card"><Empty icon={ClipboardList} title={empty}>{emptyHint}</Empty></div>
+  return (
+    <div className="app-list">
+      {items.map((a) => {
+        const pr = PRIORITIES[a.task.priority]
+        return (
+          <Link key={a.id} to={`/topshiriqlar/${a.id}`} className={`card app-item p-${a.task.priority} ${a.is_overdue ? 'overdue' : ''}`}>
+            <div className={`app-icon ${pr.tone}`}><ClipboardList /></div>
+            <div className="app-body">
+              <div className="app-top">
+                <span className="app-title">{byAssignee ? a.assignee_name : a.task.title}</span>
+                <Pill def={TASK_STATUSES[a.status]} />
+                {a.task.priority !== 'oddiy' && <span className={`pill ${a.task.priority === 'shoshilinch' ? 'red' : 'amber'}`}>{pr.label}</span>}
+                {a.is_overdue && <span className="pill red solid"><AlarmClock size={13} /> Muddati o'tgan</span>}
+                {a.allowed_actions.some((x) => x === 'accept') && <span className="needs">Tekshirishingiz kerak</span>}
+              </div>
+              <div className="app-meta">
+                {byAssignee
+                  ? <span><UserCheck />{a.assignee_department || "Bo'limsiz"}</span>
+                  : showAssignee
+                  ? <span><UserCheck />{a.assignee_name}{a.assignee_department ? ` · ${a.assignee_department}` : ''}</span>
+                  : <span><User />{a.task.created_by_name}</span>}
+                {a.task.recurrence !== 'once' && <span><Repeat />{RECURRENCES[a.task.recurrence]}</span>}
+                {a.due_at && (
+                  <span className={a.is_overdue ? 'text-danger' : ''}>
+                    <CalendarClock />{fmtDateTime(a.due_at)}
+                    {['yangi', 'bajarilmoqda', 'qaytarildi'].includes(a.status) && <b>&nbsp;· {dueText(a.due_at)}</b>}
+                  </span>
+                )}
+              </div>
+            </div>
+            <ChevronRight className="app-chevron" />
+          </Link>
+        )
+      })}
+    </div>
+  )
+}

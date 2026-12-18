@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  AlarmClock, ArrowRight, ClipboardCheck, ClipboardList, FileText, Headset, Inbox, Sparkles, ThumbsUp, Wrench,
+} from 'lucide-react'
+import { get } from '../api'
+import { useAuth } from '../auth'
+import AppList from '../components/AppList'
+import TaskList from '../components/TaskList'
+import GivenTaskList from '../components/GivenTaskList'
+import TicketList from '../components/TicketList'
+import { isAkt } from '../labels'
+import TelegramConnect from '../components/TelegramConnect'
+
+function greeting() {
+  const h = new Date().getHours()
+  if (h < 11) return 'Xayrli tong'
+  if (h < 18) return 'Xayrli kun'
+  return 'Xayrli kech'
+}
+
+function Stat({ to, n, label, icon: Icon, tone, hero }) {
+  return (
+    <Link to={to} className={`card stat ${hero ? 'hero' : ''}`}>
+      <div className={`stat-icon ${tone || ''}`}><Icon /></div>
+      <div>
+        <div className="num">{n ?? '–'}</div>
+        <div className="lbl">{label}</div>
+      </div>
+    </Link>
+  )
+}
+
+function Section({ icon: Icon, title, to, children }) {
+  return (
+    <section className="dash-section">
+      <div className="section-title">
+        <h2><Icon size={19} /> {title}</h2>
+        <Link to={to} className="btn ghost sm">Barchasi <ArrowRight /></Link>
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export default function Dashboard() {
+  const { user } = useAuth()
+  const akt = isAkt(user)
+  const leader = user.can_assign_tasks
+  const receives = user.receives_tasks // Bosh vrach topshiriq olmaydi, faqat beradi
+  const [apps, setApps] = useState({})
+  const [tasks, setTasks] = useState({})
+  const [tickets, setTickets] = useState({})
+  const [inbox, setInbox] = useState(null)
+  const [myTasks, setMyTasks] = useState(null)
+  const [review, setReview] = useState(null)
+  const [given, setGiven] = useState(null)
+  const [newTickets, setNewTickets] = useState(null)
+
+  useEffect(() => {
+    get('/applications/stats/').then(setApps)
+    get('/task-assignments/stats/').then(setTasks)
+    get('/tickets/stats/').then(setTickets)
+    get('/applications/?box=inbox&page_size=5').then((d) => setInbox(d.results))
+    if (receives) get('/task-assignments/?box=mine&open=1&page_size=5&ordering=due_at').then((d) => setMyTasks(d.results))
+    else get('/tasks/?page_size=4').then((d) => setGiven(d.results))
+    if (leader) get('/task-assignments/?box=given&status=bajarildi&page_size=5').then((d) => setReview(d.results))
+    if (akt) get('/tickets/?box=new&page_size=5').then((d) => setNewTickets(d.results))
+  }, [leader, akt, receives])
+
+  const cards = [
+    ...(receives
+      ? [
+          { to: '/topshiriqlar?box=mine', n: tasks.mine_open, label: 'Bajarilishi kerak topshiriqlar', icon: ClipboardList, hero: true },
+          { to: '/topshiriqlar?box=mine&overdue=1', n: tasks.mine_overdue, label: "Muddati o'tgan", icon: AlarmClock, tone: 'tone-red' },
+        ]
+      : [
+          { to: '/topshiriqlar?box=given', n: tasks.given_open, label: 'Ijrodagi topshiriqlar', icon: ClipboardList, hero: true },
+          { to: '/topshiriqlar?box=given', n: tasks.given_overdue, label: "Muddati o'tgan ijrolar", icon: AlarmClock, tone: 'tone-red' },
+        ]),
+    ...(leader ? [{ to: '/topshiriqlar?box=given&status=bajarildi', n: tasks.given_review, label: 'Tekshirish kutilmoqda', icon: ClipboardCheck, tone: 'tone-amber' }] : []),
+    { to: '/arizalar?box=inbox', n: apps.inbox, label: "Ko'rib chiqiladigan arizalar", icon: Inbox, tone: 'tone-teal' },
+    { to: '/arizalar?box=mine', n: apps.mine, label: 'Mening arizalarim', icon: FileText, tone: 'tone-violet' },
+    ...(akt
+      ? [
+          { to: '/murojaatlar?box=new', n: tickets.new, label: 'Yangi murojaatlar', icon: Sparkles, tone: 'tone-blue' },
+          { to: '/murojaatlar?box=assigned', n: tickets.assigned_active, label: 'Mening ishlarim', icon: Wrench, tone: 'tone-amber' },
+        ]
+      : [{ to: '/murojaatlar?box=mine', n: tickets.mine_active, label: 'Ochiq murojaatlarim', icon: Headset, tone: 'tone-blue' }]),
+    ...(tickets.mine_to_confirm ? [{ to: '/murojaatlar?box=mine&status=hal_qilindi', n: tickets.mine_to_confirm, label: 'Tasdiqlashingiz kerak', icon: ThumbsUp, tone: 'tone-green' }] : []),
+  ]
+
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>{greeting()}, {user.first_name || user.username}!</h1>
+          <div className="sub">Bugungi ishlaringiz bir qarashda</div>
+        </div>
+      </div>
+
+      <TelegramConnect variant="banner" />
+
+      <div className="stats auto">
+        {cards.map((c) => <Stat key={c.label} {...c} />)}
+      </div>
+
+      <div className="dash-grid">
+        {akt && (
+          <Section icon={Sparkles} title="Yangi AKT murojaatlari" to="/murojaatlar?box=new">
+            <TicketList items={newTickets} empty="Yangi murojaat yo'q" emptyHint="Hamma murojaatlar olingan 👍" />
+          </Section>
+        )}
+        {receives ? (
+          <Section icon={ClipboardList} title="Mening topshiriqlarim" to="/topshiriqlar?box=mine">
+            <TaskList items={myTasks} empty="Ochiq topshiriq yo'q" emptyHint="Sizga berilgan barcha topshiriqlar bajarilgan" />
+          </Section>
+        ) : (
+          <Section icon={ClipboardList} title="Bergan topshiriqlarim" to="/topshiriqlar?box=given">
+            <GivenTaskList items={given} />
+          </Section>
+        )}
+        {leader && (
+          <Section icon={ClipboardCheck} title="Tekshirish kutayotgan ijrolar" to="/topshiriqlar?box=given&status=bajarildi">
+            <TaskList items={review} showAssignee empty="Tekshiriladigan hisobot yo'q" />
+          </Section>
+        )}
+        <Section icon={Inbox} title="Sizdan amal kutayotgan arizalar" to="/arizalar?box=inbox">
+          <AppList items={inbox} empty="Hammasi ko'rib chiqilgan" emptyHint="Hozircha sizdan amal kutayotgan ariza yo'q" />
+        </Section>
+      </div>
+    </>
+  )
+}

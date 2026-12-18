@@ -1,0 +1,22 @@
+import { Building2 } from 'lucide-react'
+import SimpleCrud from './SimpleCrud'
+
+export default function Departments() {
+  return (
+    <SimpleCrud
+      title="Bo'limlar"
+      subtitle="Kasalxona bo'limlari"
+      icon={Building2}
+      endpoint="/departments/"
+      defaults={{ name: '', is_active: true }}
+      fields={[
+        { key: 'name', label: 'Nomi', required: true },
+        { key: 'is_active', label: 'Faol', type: 'checkbox' },
+      ]}
+      columns={[
+        { key: 'name', label: 'Nomi', primary: true, render: (d) => <b>{d.name}</b> },
+        { key: 'is_active', label: 'Holati', render: (d) => <span className={`tag ${d.is_active ? 'on' : 'off'}`}>{d.is_active ? 'Faol' : 'Nofaol'}</span> },
+      ]}
+    />
+  )
+}

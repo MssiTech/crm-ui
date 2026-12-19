@@ -1,10 +1,10 @@
-// Word ijro rejasidan topshiriqlar: fayl yuklanadi -> jadval o'qiladi -> rahbar ko'rib tasdiqlaydi -> faqat
-// asosiy mas'ullarga yuboriladi (hamkorlar topshiriq matnida ko'rsatiladi, ularga alohida bormaydi).
+// Fayldan topshiriqlar: fayl o'qiladi (jadval yoki AI) -> rahbar ko'rib tasdiqlaydi -> asosiy mas'ullarga va
+// hamkor ijrochilarga yuboriladi (hamkorlar ijroda «Hamkor ijrochi» belgisi bilan ko'rinadi).
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
   CalendarClock, Check, ChevronDown, ChevronLeft, FileText, FileUp, LoaderCircle, Search, Send, Sparkles, TriangleAlert,
-  UserCheck, X,
+  UserCheck, Users, X,
 } from 'lucide-react'
 import { get, qs, upload } from '../api'
 import { useAuth } from '../auth'
@@ -26,7 +26,51 @@ function rowProblem(r) {
 }
 
 // Avtomatik yuborishga tayyor: mas'ul aniq topilgan (shubhali ism yo'q) va muddat to'g'ri
+// Guruhlar («bo'lim mudirlari») aniq odam emas — ular avtomatik yuborishni to'xtatmaydi
+const resolved = (p) => p.user || p.skip || p.group
 const isCertain = (r) => r.include && !rowProblem(r) && r.people.every((p) => p.user || p.skip)
+  && (r.co_people || []).every(resolved)
+
+function PeopleField({ icon: Icon, label, from, people, list, onChange, exclude, optional }) {
+  const ids = list.map((a) => a.id)
+  const add = (u) => !ids.includes(u.id) && onChange([...list, u])
+  const unresolved = people.filter((p) => !p.user && !p.skip && !p.group)
+  return (
+    <div className="field">
+      <span><Icon size={14} /> {label}</span>
+      {from && <div className="imp-from muted small">Faylda: {from}</div>}
+      {unresolved.map((p, i) => {
+        const cands = p.candidates.filter((c) => !ids.includes(c.id) && !exclude.includes(c.id))
+        if (!cands.length && (optional || list.length)) return (
+          <span key={i} className="pill amber"><TriangleAlert /> {p.name}: {p.note}</span>
+        )
+        return (
+          <div key={i} className="imp-ask">
+            <span className="pill amber"><TriangleAlert /> {p.name}: {p.note}</span>
+            {cands.map((c) => (
+              <button type="button" key={c.id} className="btn soft sm" onClick={() => add(c)}>
+                {c.full_name}{c.position ? ` · ${c.position}` : ''}
+              </button>
+            ))}
+          </div>
+        )
+      })}
+      {people.filter((p) => p.skip || p.group).map((p, i) => (
+        <span key={i} className="pill gray">{p.name}: {p.note}</span>
+      ))}
+      {list.length > 0 && (
+        <div className="picked">
+          {list.map((u) => (
+            <span key={u.id} className="picked-chip">{u.full_name || u.username}{u.position ? ` · ${u.position}` : ''}
+              <button type="button" aria-label="Olib tashlash" onClick={() => onChange(list.filter((a) => a.id !== u.id))}><X /></button>
+            </span>
+          ))}
+        </div>
+      )}
+      <PersonSearch onPick={add} exclude={[...ids, ...exclude]} />
+    </div>
+  )
+}
 
 function PersonSearch({ onPick, exclude }) {
   const [q, setQ] = useState('')
@@ -61,8 +105,8 @@ function Row({ r, onChange, error }) {
   const [open, setOpen] = useState(false)
   const problem = r.include ? rowProblem(r) : ''
   const set = (k, v) => onChange({ ...r, [k]: v })
-  const addUser = (u) => !r.assignees.some((a) => a.id === u.id) && set('assignees', [...r.assignees, u])
   const ids = r.assignees.map((a) => a.id)
+  const coIds = r.co_assignees.map((a) => a.id)
 
   return (
     <div className={`card imp-row ${r.include ? '' : 'off'} ${problem || error ? 'bad' : ''}`}>
@@ -78,32 +122,11 @@ function Row({ r, onChange, error }) {
       {r.include && (
         <div className="imp-body">
           <div className="imp-grid">
-            <div className="field">
-              <span><UserCheck size={14} /> Asosiy mas'ul</span>
-              <div className="imp-from muted small">Faylda: {r.responsible_text || '—'}</div>
-              {!r.assignees.length && r.people.filter((p) => !p.user && !p.skip).map((p, i) => (
-                <div key={i} className="imp-ask">
-                  <span className="pill amber"><TriangleAlert /> {p.name}: {p.note}</span>
-                  {p.candidates.filter((c) => !ids.includes(c.id)).map((c) => (
-                    <button type="button" key={c.id} className="btn soft sm" onClick={() => addUser(c)}>
-                      {c.full_name}{c.position ? ` · ${c.position}` : ''}
-                    </button>
-                  ))}
-                </div>
-              ))}
-              {r.people.filter((p) => p.skip).map((p, i) => (
-                <span key={i} className="pill gray">{p.name}: {p.note}</span>
-              ))}
-              {r.assignees.length > 0 && (
-                <div className="picked">
-                  {r.assignees.map((u) => (
-                    <span key={u.id} className="picked-chip">{u.full_name || u.username}{u.position ? ` · ${u.position}` : ''}
-                      <button type="button" aria-label="Olib tashlash" onClick={() => set('assignees', r.assignees.filter((a) => a.id !== u.id))}><X /></button>
-                    </span>
-                  ))}
-                </div>
-              )}
-              <PersonSearch onPick={addUser} exclude={ids} />
+            <div className="stack" style={{ gap: 14 }}>
+              <PeopleField icon={UserCheck} label="Asosiy mas'ul" from={r.responsible_text} people={r.people}
+                list={r.assignees} onChange={(v) => set('assignees', v)} exclude={coIds} />
+              <PeopleField icon={Users} label="Hamkor ijrochilar" from={r.co_text} people={r.co_people || []}
+                list={r.co_assignees} onChange={(v) => set('co_assignees', v)} exclude={ids} optional />
             </div>
             <div className="stack" style={{ gap: 10 }}>
               <label className="field">
@@ -134,6 +157,7 @@ function Row({ r, onChange, error }) {
 const toItem = (r) => ({
   title: r.title.trim(), description: r.description, priority: r.priority,
   deadline: new Date(r.deadline).toISOString(), assignees: r.assignees.map((a) => a.id),
+  co_assignees: r.co_assignees.map((a) => a.id),
 })
 
 const errText = (e) => (e ? Object.values(e).flat().join(' ') : '')
@@ -170,12 +194,20 @@ export default function ImportTasks() {
       const d = await upload('/tasks/import-preview/', { file, latin: latin ? '1' : '0', mode: useAi ? 'ai' : 'table' })
       parsed = d.items.map((it) => {
         const assignees = it.people.filter((p) => p.user).map((p) => p.user)
+        const mainIds = new Set(assignees.map((u) => u.id))
+        const co_assignees = []
+        ;(it.co_people || []).forEach((p) => {
+          if (p.user && !mainIds.has(p.user.id) && !co_assignees.some((u) => u.id === p.user.id)) co_assignees.push(p.user)
+        })
+        const co_text = (it.co_people || []).map((p) => (p.position ? `${p.name} (${p.position})` : p.name)).join(', ')
         const onlySelf = !assignees.length && it.people.length > 0 && it.people.every((p) => p.skip)
         return {
           ...it,
           deadline: it.deadline ? `${it.deadline}T${it.deadline_time || '18:00'}` : '',
           priority: 'oddiy',
           assignees,
+          co_assignees,
+          co_text,
           include: !onlySelf,
         }
       })
@@ -237,7 +269,7 @@ export default function ImportTasks() {
       <div className="page-head">
         <div>
           <h1>Fayldan topshiriqlar</h1>
-          <div className="sub">Buyruq yoki ijro rejasidan topshiriqlar olinadi — faqat asosiy mas'ulga yuboriladi</div>
+          <div className="sub">Buyruq yoki ijro rejasidan topshiriqlar olinadi — asosiy mas'ul va hamkor ijrochilarga yuboriladi</div>
         </div>
       </div>
 
@@ -274,7 +306,8 @@ export default function ImportTasks() {
               </label>
               <span className="hint">
                 Fayl matni tahlil uchun AI xizmatiga (Anthropic) yuboriladi. Xodimlar ro'yxati yuborilmaydi —
-                ismlar shu serverda moslanadi. Shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.
+                ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz
+                tekshirasiz.
               </span>
             </>
           )}
@@ -310,8 +343,8 @@ export default function ImportTasks() {
             </div>
           )}
           <Alert kind="info">
-            Har bir qatorni tekshiring: mas'ul to'g'ri tanlanganmi va muddat to'g'rimi. Hamkor ijrochilar topshiriq
-            matnida ko'rsatiladi, ularga topshiriq alohida bormaydi.
+            Har bir qatorni tekshiring: asosiy mas'ul, hamkor ijrochilar va muddat to'g'rimi. Topshiriq ikkalasiga
+            ham boradi; hamkorlarda «Hamkor ijrochi» belgisi bo'ladi.
           </Alert>
           {rows.map((r, i) => (
             <Row key={i} r={r} error={rowErrors[r.no]} onChange={(n) => setRows(rows.map((x, j) => (j === i ? n : x)))} />

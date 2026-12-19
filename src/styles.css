@@ -924,3 +924,15 @@ tr.row-selected td { background: var(--primary-50); }
 .imp-mode { align-self: flex-start; }
 .imp-mode button svg { vertical-align: -3px; margin-right: 4px; }
 .imp-upload .hint { font-size: .82rem; color: var(--muted); }
+
+/* AI hisobot tekshiruvi */
+.ai-check { margin-top: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text-2); display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ai-check > svg, .ai-head > svg { vertical-align: -3px; }
+.ai-check:not(.green):not(.amber):not(.red) { flex-direction: row; align-items: center; gap: 8px; }
+.ai-check .ai-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text); }
+.ai-check p { margin: 0; white-space: pre-wrap; }
+.ai-check.green { border-color: #bbf7d0; background: var(--success-50); }
+.ai-check.amber { border-color: #fde68a; background: #fffbeb; }
+.ai-check.red { border-color: #fecaca; background: #fef2f2; }
+.old-files { margin-top: 10px; opacity: .8; }
+.old-files summary { cursor: pointer; }

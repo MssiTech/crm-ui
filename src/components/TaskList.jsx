@@ -19,8 +19,12 @@ export default function TaskList({ items, empty = "Topshiriqlar yo'q", emptyHint
               <div className="app-top">
                 <span className="app-title">{byAssignee ? a.assignee_name : a.task.title}</span>
                 <Pill def={TASK_STATUSES[a.status]} />
+                {a.is_co && <span className="pill violet">Hamkor ijrochi</span>}
                 {a.task.priority !== 'oddiy' && <span className={`pill ${a.task.priority === 'shoshilinch' ? 'red' : 'amber'}`}>{pr.label}</span>}
                 {a.is_overdue && <span className="pill red solid"><AlarmClock size={13} /> Muddati o'tgan</span>}
+                {a.ai_status === 'pending' && a.status === 'bajarildi' && <span className="pill violet">AI tekshirmoqda</span>}
+                {a.ai_verdict === 'mos_emas' && <span className="pill red">AI: mos emas</span>}
+                {a.ai_verdict === 'qisman' && <span className="pill amber">AI: qisman mos</span>}
                 {a.allowed_actions.some((x) => x === 'accept') && <span className="needs">Tekshirishingiz kerak</span>}
               </div>
               <div className="app-meta">

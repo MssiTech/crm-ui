@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, Flag, History, LoaderCircle, Paperclip, Play, Repeat, Send, Undo2, User, UserCheck,
+  FileText, Flag, History, LoaderCircle, Paperclip, Play, Repeat, Send, Sparkles, Undo2, User, UserCheck,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
 import FilePicker from '../components/FilePicker'
@@ -128,6 +128,13 @@ export default function TaskDetail() {
     get(`/task-assignments/${id}/`).then(setA).catch((e) => setError(e.status === 404 ? 'Topshiriq topilmadi.' : e.message))
   }, [id])
   useEffect(load, [load])
+  // AI hisobotni tekshirayotgan paytda natijani kutamiz
+  const pending = a?.ai_status === 'pending'
+  useEffect(() => {
+    if (!pending) return
+    const t = setInterval(() => get(`/task-assignments/${id}/`).then(setA).catch(() => {}), 5000)
+    return () => clearInterval(t)
+  }, [pending, id])
 
   if (error && !a) return <Alert kind="error">{error}</Alert>
   if (!a) return <Skeletons n={3} />
@@ -141,7 +148,9 @@ export default function TaskDetail() {
   const onDone = (d, name) => {
     window.dispatchEvent(new Event('notifications-changed')) // menyudagi sonlarni yangilash
     setA(d)
-    setMsg(MSG[name])
+    setMsg(name === 'report' && d.ai_status === 'pending'
+      ? 'Hisobot yuborildi. Avval AI topshiriqqa mosligini tekshiradi, keyin rahbarga boradi.'
+      : MSG[name])
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -154,6 +163,7 @@ export default function TaskDetail() {
           <div className="row">
             <Pill def={TASK_STATUSES[a.status]} />
             <span className={`pill ${pr.tone.replace('tone-', '')}`}><Flag size={12} /> {pr.label}</span>
+            {a.is_co && <span className="pill violet">Hamkor ijrochi</span>}
             {t.recurrence !== 'once' && <span className="pill gray"><Repeat size={12} /> {RECURRENCES[t.recurrence]}</span>}
             {a.is_overdue && <span className="pill red solid"><AlarmClock size={12} /> Muddati o'tgan</span>}
           </div>
@@ -191,6 +201,13 @@ export default function TaskDetail() {
               <h2><ClipboardCheck size={19} /> Hisobot <span className="muted small" style={{ fontWeight: 500 }}>· {fmtDateTime(a.reported_at)}</span></h2>
               <div className="reason">{a.report}</div>
               <Files items={a.report_files} />
+              {a.old_report_files?.length > 0 && (
+                <details className="old-files">
+                  <summary className="muted small">Oldingi (qaytarilgan) hisobot fayllari · {a.old_report_files.length}</summary>
+                  <Files items={a.old_report_files} />
+                </details>
+              )}
+              <AiCheck a={a} />
               {a.review_comment && (
                 <Alert kind={a.status === 'qaytarildi' ? 'error' : 'success'} style={{ marginTop: 12 }}>
                   <b>Rahbar izohi:</b> {a.review_comment}
@@ -219,4 +236,35 @@ export default function TaskDetail() {
       </div>
     </>
   )
+}
+
+const VERDICTS = {
+  mos: ['green', 'Topshiriqqa mos'], qisman: ['amber', 'Qisman mos'], mos_emas: ['red', 'Topshiriqqa mos emas'],
+}
+
+function AiCheck({ a }) {
+  if (a.ai_status === 'pending') {
+    return (
+      <div className="ai-check">
+        <LoaderCircle className="spin" size={16} /> AI hisobotni topshiriqqa mosligini tekshirmoqda…
+      </div>
+    )
+  }
+  if (a.ai_status === 'done' && a.ai_verdict) {
+    const [tone, label] = VERDICTS[a.ai_verdict] || ['gray', a.ai_verdict]
+    return (
+      <div className={`ai-check ${tone}`}>
+        <div className="ai-head">
+          <Sparkles size={16} /> <b>AI xulosasi:</b>
+          <span className={`pill ${tone}`}>{label}{a.ai_score != null ? ` · ${a.ai_score}%` : ''}</span>
+        </div>
+        {a.ai_summary && <p>{a.ai_summary}</p>}
+        <small className="muted">AI yordamchi baho beradi — yakuniy qarorni o'zingiz qabul qilasiz.</small>
+      </div>
+    )
+  }
+  if (a.ai_status === 'error' && a.ai_summary) {
+    return <div className="ai-check"><Sparkles size={16} /> AI tekshira olmadi: {a.ai_summary}</div>
+  }
+  return null
 }

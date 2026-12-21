@@ -936,3 +936,16 @@ tr.row-selected td { background: var(--primary-50); }
 .ai-check.red { border-color: #fecaca; background: #fef2f2; }
 .old-files { margin-top: 10px; opacity: .8; }
 .old-files summary { cursor: pointer; }
+
+/* Excel'dan xodim qo'shish */
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--primary); font: inherit; font-weight: 650; cursor: pointer; text-decoration: underline; }
+.tag.err { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.import-sum { display: flex; gap: 8px; flex-wrap: wrap; }
+.import-table { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
+.import-table table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.import-table th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 8px 10px; font-weight: 650; }
+.import-table td { padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.import-table tr.inactive td { color: var(--muted); }
+.import-note { display: block; margin-top: 3px; }
+@media (max-width: 640px) { .head-actions { width: 100%; } .head-actions .btn { flex: 1; } }

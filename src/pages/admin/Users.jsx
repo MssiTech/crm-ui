@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { get, patch, post, qs } from '../../api'
-import { Pencil, Save, Search, UserPlus, UserCog, Users as UsersIcon } from 'lucide-react'
+import { download, get, patch, post, qs, upload } from '../../api'
+import { CheckCircle2, Download, FileSpreadsheet, Pencil, Save, Search, Upload, UserPlus, UserCog, Users as UsersIcon } from 'lucide-react'
 import Modal from '../../components/Modal'
 import { Avatar } from '../../components/Layout'
 import { Alert, Empty, Skeletons } from '../../components/ui'
@@ -78,12 +78,124 @@ function UserForm({ initial, departments, onSaved, onClose, me }) {
   )
 }
 
+const STATUS = { ok: ['on', "Qo'shiladi"], skip: ['off', "O'tkaziladi"], error: ['err', 'Xato'] }
+
+// Natijani Excel ochadigan CSV qilib saqlash (login va parollar ro'yxati)
+function saveLogins(rows, password) {
+  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+  const lines = [['F.I.Sh.', "Bo'lim", 'Lavozim', 'Login', 'Parol']]
+    .concat(rows.map((r) => [[r.last_name, r.first_name, r.middle_name].filter(Boolean).join(' '), r.department, r.position, r.username, password]))
+    .map((l) => l.map(esc).join(';'))
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = 'xodimlar_loginlar.csv'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+
+function ExcelImport({ onClose, onDone }) {
+  const [file, setFile] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [done, setDone] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  const check = async (f) => {
+    setFile(f); setPreview(null); setError('')
+    if (!f) return
+    setBusy(true)
+    try { setPreview(await upload('/users/import/', { file: f })) } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  const save = async () => {
+    setBusy(true); setError('')
+    try {
+      const d = await upload('/users/import/', { file, confirm: '1' })
+      setDone(d); onDone()
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+
+  if (done) {
+    const ok = done.rows.filter((r) => r.status === 'ok')
+    return (
+      <Modal title="Xodimlar qo'shildi" icon={CheckCircle2} onClose={onClose} width={720}>
+        <div className="stack">
+          <Alert kind="success">{done.created} ta xodim qo'shildi. Boshlang'ich parol hammaga bir xil: <b>{done.password}</b> — xodim kirgach Profil sahifasida o'zgartiradi.</Alert>
+          {ok.length > 0 && (
+            <div className="table-wrap import-table">
+              <table>
+                <thead><tr><th>Xodim</th><th>Bo'lim</th><th>Login</th></tr></thead>
+                <tbody>{ok.map((r) => (
+                  <tr key={r.row}><td>{r.last_name} {r.first_name}</td><td>{r.department || '—'}</td><td><code>{r.username}</code></td></tr>
+                ))}</tbody>
+              </table>
+            </div>
+          )}
+          <div className="modal-foot">
+            {ok.length > 0 && <button className="btn" onClick={() => saveLogins(ok, done.password)}><Download /> Loginlarni yuklab olish</button>}
+            <button className="btn primary" onClick={onClose}>Yopish</button>
+          </div>
+        </div>
+      </Modal>
+    )
+  }
+
+  const c = preview?.counts
+  return (
+    <Modal title="Excel'dan xodim qo'shish" icon={FileSpreadsheet} onClose={onClose} width={preview ? 860 : 560}>
+      <div className="stack">
+        <p className="muted small">
+          Ustunlar: <b>Familiya, Ism, Otasining ismi, Bo'lim, Lavozim, Telefon, Rol</b> (yoki bitta «F.I.Sh.» ustuni).
+          Login ism-familiyadan avtomatik yasaladi, parol hammaga bir xil beriladi. Kirill yozuvi lotinga o'giriladi.{' '}
+          <button type="button" className="link-btn" onClick={() => download('/users/import-template/', 'xodimlar_namuna.xlsx')}>Namuna faylni yuklab olish</button>
+        </p>
+        <label className="photo-drop">
+          <Upload size={18} /> {file ? file.name : 'Excel faylni tanlang (.xlsx)'}
+          <input type="file" accept=".xlsx,.xlsm" hidden onChange={(e) => check(e.target.files[0])} />
+        </label>
+        {busy && !preview && <p className="muted small">Fayl tekshirilmoqda…</p>}
+        {error && <Alert kind="error">{error}</Alert>}
+        {preview && (
+          <>
+            <div className="import-sum">
+              <span className="tag on">Qo'shiladi: {c.ok}</span>
+              <span className="tag off">O'tkaziladi: {c.skip}</span>
+              {c.error > 0 && <span className="tag err">Xato: {c.error}</span>}
+              {preview.new_departments.length > 0 && <span className="tag">Yangi bo'limlar: {preview.new_departments.join(', ')}</span>}
+            </div>
+            <div className="table-wrap import-table">
+              <table>
+                <thead><tr><th>#</th><th>Xodim</th><th>Bo'lim</th><th>Lavozim</th><th>Login</th><th>Holat</th></tr></thead>
+                <tbody>{preview.rows.map((r) => (
+                  <tr key={r.row} className={r.status === 'ok' ? '' : 'inactive'}>
+                    <td className="muted">{r.row}</td>
+                    <td>{[r.last_name, r.first_name, r.middle_name].filter(Boolean).join(' ') || '—'}</td>
+                    <td>{r.department || '—'}</td>
+                    <td>{r.position || '—'}</td>
+                    <td>{r.username ? <code>{r.username}</code> : '—'}</td>
+                    <td><span className={`tag ${STATUS[r.status][0]}`}>{STATUS[r.status][1]}</span>{r.note && <small className="muted import-note">{r.note}</small>}</td>
+                  </tr>
+                ))}</tbody>
+              </table>
+            </div>
+          </>
+        )}
+        <div className="modal-foot">
+          <button className="btn" onClick={onClose}>Bekor qilish</button>
+          <button className="btn primary" disabled={!c?.ok || busy} onClick={save}><UserPlus /> {c?.ok ? `${c.ok} ta xodimni qo'shish` : "Qo'shish"}</button>
+        </div>
+      </div>
+    </Modal>
+  )
+}
+
 export default function Users() {
   const { user: me } = useAuth()
   const [data, setData] = useState(null)
   const [departments, setDepartments] = useState([])
   const [filter, setFilter] = useState({ search: '', role: '', department: '' })
   const [editing, setEditing] = useState(null)
+  const [importing, setImporting] = useState(false)
 
   const load = useCallback(() => {
     get(`/users/${qs({ ...filter, page_size: 200 })}`).then((d) => setData(d.results))
@@ -100,7 +212,10 @@ export default function Users() {
           <h1>Foydalanuvchilar</h1>
           <div className="sub">Tizimga kira oladigan xodimlar{data ? ` · ${data.length} ta` : ''}</div>
         </div>
-        <button className="btn primary" onClick={() => setEditing({})}><UserPlus /> Qo'shish</button>
+        <div className="head-actions">
+          <button className="btn" onClick={() => setImporting(true)}><FileSpreadsheet /> Excel'dan qo'shish</button>
+          <button className="btn primary" onClick={() => setEditing({})}><UserPlus /> Qo'shish</button>
+        </div>
       </div>
       <div className="filters">
         <div className="input-wrap">
@@ -147,6 +262,7 @@ export default function Users() {
           </table>
         </div>
       )}
+      {importing && <ExcelImport onClose={() => setImporting(false)} onDone={load} />}
       {editing && (
         <UserForm
           initial={editing}

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
+  Gauge,
   Bell, Building2, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   MessageSquarePlus, Plus, Scale, Send, Stethoscope, Tags, Users, X,
 } from 'lucide-react'
 import { get } from '../api'
+import { canSeeKpi } from '../pages/Kpi'
 import { useAuth } from '../auth'
 import { ORG_SHORT, ROLES } from '../labels'
 
@@ -119,6 +121,7 @@ export default function Layout() {
           <NewMenu user={user} className="btn primary block nav-cta"><Plus /> Yangi</NewMenu>
           <Item to="/" end icon={House}>Bosh sahifa</Item>
           <Item to="/topshiriqlar" icon={ClipboardList} count={counts.tasks}>Topshiriqlar</Item>
+          {canSeeKpi(user) && <Item to="/kpi" icon={Gauge}>Xodimlar KPI</Item>}
           <Item to="/arizalar" icon={FileText} count={counts.applications}>Arizalar</Item>
           <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>AKT murojaatlari</Item>
           <Item to="/bildirishnomalar" icon={Bell} count={badge}>Bildirishnomalar</Item>

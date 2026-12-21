@@ -9,6 +9,7 @@ import ApplicationDetail from './pages/ApplicationDetail'
 import Notifications from './pages/Notifications'
 import Profile from './pages/Profile'
 import Users from './pages/admin/Users'
+import Kpi from './pages/Kpi'
 import Departments from './pages/admin/Departments'
 import Types from './pages/admin/Types'
 import Tasks from './pages/Tasks'
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="topshiriqlar/fayldan" element={<ImportTasks />} />
         <Route path="topshiriqlar/:id" element={<TaskDetail />} />
         <Route path="topshiriqlar/berilgan/:id" element={<GivenTaskDetail />} />
+        <Route path="kpi" element={<Kpi />} />
         <Route path="murojaatlar" element={<Tickets />} />
         <Route path="murojaatlar/yangi" element={<NewTicket />} />
         <Route path="murojaatlar/hisobot" element={<TicketReport />} />

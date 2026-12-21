@@ -949,3 +949,27 @@ tr.row-selected td { background: var(--primary-50); }
 .import-table tr.inactive td { color: var(--muted); }
 .import-note { display: block; margin-top: 3px; }
 @media (max-width: 640px) { .head-actions { width: 100%; } .head-actions .btn { flex: 1; } }
+
+/* Xodimlar KPI */
+.kpi-filters { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.kpi-nav { display: flex; align-items: center; gap: 8px; }
+.kpi-nav b { min-width: 170px; text-align: center; }
+.kpi-filters select { margin-left: auto; min-width: 200px; }
+.kpi-bar { display: inline-flex; align-items: center; gap: 8px; }
+.kpi-track { width: 90px; height: 8px; border-radius: 6px; background: #e9edf3; overflow: hidden; }
+.kpi-fill { display: block; height: 100%; border-radius: 6px; }
+.kpi-fill.green { background: var(--success); }
+.kpi-fill.teal { background: var(--primary); }
+.kpi-fill.amber { background: var(--warning); }
+.kpi-fill.red { background: var(--danger); }
+.kpi-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; }
+.kpi-note svg { flex: none; margin-top: 2px; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover td { background: var(--surface-2); }
+@media (max-width: 640px) { .kpi-filters select { margin-left: 0; width: 100%; } .kpi-nav { width: 100%; justify-content: space-between; } .kpi-nav b { min-width: 0; } }
+.kpi-table th { white-space: nowrap; }
+.kpi-table .primary-cell { min-width: 200px; }
+.kpi-range { display: flex; gap: 10px; }
+.kpi-range .field, .kpi-day { margin: 0; }
+.kpi-range input, .kpi-day input { height: 40px; }
+@media (max-width: 640px) { .kpi-range { width: 100%; } .kpi-range .field { flex: 1; } .kpi-day { width: 100%; } }

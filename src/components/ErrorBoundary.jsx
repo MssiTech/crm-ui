@@ -26,6 +26,11 @@ export default class ErrorBoundary extends Component {
             <button className="btn primary" onClick={() => window.location.reload()}>Qayta yuklash</button>
             <button className="btn" onClick={() => { window.location.href = '/' }}>Bosh sahifa</button>
           </div>
+          {/* Sababni aniqlash uchun: AKT xodimiga shu matnni yuborish mumkin */}
+          <details className="crash-details">
+            <summary className="muted small">Batafsil (AKT uchun)</summary>
+            <pre>{window.location.pathname}{'\n'}{String(this.state.error?.message || this.state.error)}</pre>
+          </details>
         </div>
       </div>
     )

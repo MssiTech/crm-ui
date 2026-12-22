@@ -980,3 +980,5 @@ tr.clickable:hover td { background: var(--surface-2); }
 .crash-card { max-width: 480px; padding: 28px; text-align: center; }
 .crash-card h1 { font-size: 1.3rem; margin-bottom: 10px; }
 .crash-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.crash-details { margin-top: 16px; text-align: left; }
+.crash-details pre { margin-top: 8px; padding: 10px; background: #f1f5f9; border-radius: 8px; font-size: .78rem; white-space: pre-wrap; word-break: break-word; }

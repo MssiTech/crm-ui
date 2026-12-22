@@ -17,7 +17,16 @@ const iso = (d) => {
 // KPI rangi: matn ham bahoni aytadi (faqat rangga tayanmaymiz)
 // Mezonlar: 85–100% a'lo, 70–85% yaxshi, 50–70% qoniqarli, 50% dan past — qoniqarsiz
 const tone = (k) => (k == null ? 'gray' : k >= 85 ? 'green' : k >= 70 ? 'teal' : k >= 50 ? 'amber' : 'red')
-const GRADE_TONE = { "A'lo": 'green', Yaxshi: 'teal', Qoniqarli: 'amber', Qoniqarsiz: 'red' }
+// [nomi, oraliq, rang, quyi chegara]
+const GRADES = [
+  ["A'lo", '85–100%', 'green', 85], ['Yaxshi', '70–85%', 'teal', 70], ['Qoniqarli', '50–70%', 'amber', 50],
+  ['Qoniqarsiz', '50% dan past', 'red', 0],
+]
+const GRADE_TONE = Object.fromEntries(GRADES.map(([g, , tone]) => [g, tone]))
+const gradeOf = (k) => (k == null ? '' : GRADES.find((g) => k >= g[3])[0])
+// Mezonlar bo'yicha xodimlar soni. Backend eski versiyada bo'lsa (summary.grades yo'q) — KPI foizidan hisoblanadi
+const gradeCounts = (data) => data.summary?.grades
+  || GRADES.map(([grade, range]) => ({ grade, range, count: data.rows.filter((r) => gradeOf(r.kpi) === grade).length }))
 const STATUS_TONE = { vaqtida: 'green', kech: 'amber', bajarilmagan: 'red', tekshiruvda: 'blue', jarayonda: 'gray' }
 
 export const canSeeKpi = (u) => ['bosh_vrach', 'rahbar', 'admin'].includes(u?.role)
@@ -184,7 +193,7 @@ export default function Kpi() {
 
           <div className="card kpi-grades">
             <span className="muted small">Baholash mezonlari:</span>
-            {s.grades.map((g) => (
+            {gradeCounts(data).map((g) => (
               <span key={g.grade} className={`pill ${GRADE_TONE[g.grade]}`}>
                 {g.grade} · {g.range} — <b>{g.count}</b> ta
               </span>

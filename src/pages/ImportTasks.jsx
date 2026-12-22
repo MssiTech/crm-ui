@@ -55,6 +55,11 @@ function PeopleField({ icon: Icon, label, from, people, list, onChange, exclude,
           </div>
         )
       })}
+      {people.filter((p) => p.guess && p.user && ids.includes(p.user.id)).map((p, i) => (
+        <span key={`g${i}`} className="pill amber" title={p.note}>
+          <TriangleAlert /> Faylda «{p.name}» → {p.user.full_name}: taxminan tanlandi, tekshiring
+        </span>
+      ))}
       {people.filter((p) => p.skip || p.group).map((p, i) => (
         <span key={i} className="pill gray">{p.name}: {p.note}</span>
       ))}

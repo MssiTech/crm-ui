@@ -43,6 +43,13 @@ function errorText(data) {
     .join('\n')
 }
 
+// Backend fayl/rasm havolalarini "/api/task-files/1/download/" ko'rinishida beradi.
+// VITE_API_URL to'liq manzil bo'lsa (".../api"), "/api" ikki marta qo'shilib 404 bo'lmasligi uchun olib tashlanadi.
+function fullUrl(path) {
+  if (/^https?:\/\//i.test(path) || path.startsWith(BASE)) return path
+  return `${BASE}${path.startsWith('/api/') ? path.slice(4) : path}`
+}
+
 let refreshing = null
 async function refreshAccess() {
   if (!tokens.refresh) return false
@@ -69,7 +76,7 @@ async function raw(path, { method = 'GET', body, retry = true } = {}) {
   const isForm = body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (tokens.access) headers.Authorization = `Bearer ${tokens.access}`
-  const url = path.startsWith(BASE) ? path : `${BASE}${path}`
+  const url = fullUrl(path)
   const res = await fetch(url, {
     method,
     headers,

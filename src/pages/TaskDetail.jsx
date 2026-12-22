@@ -5,6 +5,7 @@ import {
   FileText, Flag, History, LoaderCircle, Paperclip, Play, Repeat, Send, Sparkles, Undo2, User, UserCheck,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
+import { useAuth } from '../auth'
 import FilePicker from '../components/FilePicker'
 import { Confirm } from '../components/Modal'
 import Pill from '../components/Pill'
@@ -243,6 +244,8 @@ const VERDICTS = {
 }
 
 function AiCheck({ a }) {
+  const { user } = useAuth()
+  const mine = user.id === a.assignee // ijrochining o'zi ko'ryapti
   if (a.ai_status === 'pending') {
     return (
       <div className="ai-check">
@@ -259,7 +262,11 @@ function AiCheck({ a }) {
           <span className={`pill ${tone}`}>{label}{a.ai_score != null ? ` · ${a.ai_score}%` : ''}</span>
         </div>
         {a.ai_summary && <p>{a.ai_summary}</p>}
-        <small className="muted">AI yordamchi baho beradi — yakuniy qarorni o'zingiz qabul qilasiz.</small>
+        <small className="muted">
+          {mine
+            ? "Bu AI yordamchining dastlabki bahosi — yakuniy qarorni rahbar qabul qiladi."
+            : "AI yordamchi baho beradi — yakuniy qarorni o'zingiz qabul qilasiz."}
+        </small>
       </div>
     )
   }

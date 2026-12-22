@@ -962,6 +962,7 @@ tr.row-selected td { background: var(--primary-50); }
 .kpi-fill.teal { background: var(--primary); }
 .kpi-fill.amber { background: var(--warning); }
 .kpi-fill.red { background: var(--danger); }
+.kpi-grades { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 16px; margin-bottom: 16px; }
 .kpi-note { display: flex; gap: 6px; align-items: flex-start; margin-top: 12px; }
 .kpi-note svg { flex: none; margin-top: 2px; }
 tr.clickable { cursor: pointer; }

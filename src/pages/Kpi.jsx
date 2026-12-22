@@ -15,7 +15,9 @@ const iso = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 // KPI rangi: matn ham bahoni aytadi (faqat rangga tayanmaymiz)
-const tone = (k) => (k == null ? 'gray' : k >= 90 ? 'green' : k >= 75 ? 'teal' : k >= 60 ? 'amber' : 'red')
+// Mezonlar: 85–100% a'lo, 70–85% yaxshi, 50–70% qoniqarli, 50% dan past — qoniqarsiz
+const tone = (k) => (k == null ? 'gray' : k >= 85 ? 'green' : k >= 70 ? 'teal' : k >= 50 ? 'amber' : 'red')
+const GRADE_TONE = { "A'lo": 'green', Yaxshi: 'teal', Qoniqarli: 'amber', Qoniqarsiz: 'red' }
 const STATUS_TONE = { vaqtida: 'green', kech: 'amber', bajarilmagan: 'red', tekshiruvda: 'blue', jarayonda: 'gray' }
 
 export const canSeeKpi = (u) => ['bosh_vrach', 'rahbar', 'admin'].includes(u?.role)
@@ -180,6 +182,15 @@ export default function Kpi() {
             ))}
           </div>
 
+          <div className="card kpi-grades">
+            <span className="muted small">Baholash mezonlari:</span>
+            {s.grades.map((g) => (
+              <span key={g.grade} className={`pill ${GRADE_TONE[g.grade]}`}>
+                {g.grade} · {g.range} — <b>{g.count}</b> ta
+              </span>
+            ))}
+          </div>
+
           <div className="card flush report-block">
             <div className="card-head pad"><h2><Trophy size={19} /> Reyting</h2><span className="pill teal">{data.rows.length} ta xodim</span></div>
             {data.rows.length === 0 ? (
@@ -214,10 +225,10 @@ export default function Kpi() {
             )}
           </div>
 
-          <p className="muted small kpi-note">
+          <p className="text-danger small kpi-note">
             <Info size={14} /> Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib
             bajarilmagan — 0. Tekshiruvdagi va muddati hali kelmagan topshiriqlar hisoblanmaydi.
-            Baho: 90+ a'lo, 75+ yaxshi, 60+ qoniqarli, undan past — past.
+            Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.
           </p>
         </>
       )}

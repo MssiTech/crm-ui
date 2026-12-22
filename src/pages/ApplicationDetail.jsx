@@ -11,6 +11,7 @@ import { Confirm } from '../components/Modal'
 import StatusBadge from '../components/StatusBadge'
 import { Alert, Skeletons } from '../components/ui'
 import { ACTIONS, fmtDate, fmtDateTime, STAGES } from '../labels'
+import { t } from '../i18n'
 
 const STEP_LABELS = {
   bolim_boshligi: "Bo'lim boshlig'i",
@@ -46,7 +47,7 @@ function Progress({ app }) {
         return (
           <div key={s} className={`p-step ${cls}`}>
             <div className="p-dot">{done ? <Check /> : current && back ? <Undo2 /> : i + 1}</div>
-            <div className="p-label">{STEP_LABELS[s]}</div>
+            <div className="p-label">{t(STEP_LABELS[s])}</div>
           </div>
         )
       })}
@@ -97,27 +98,27 @@ function ActionBox({ app, onDone }) {
   }
 
   const click = (name) => {
-    if (name === 'reject' && !comment.trim()) return setError('Rad etish sababini yozing.')
-    if (name === 'approve' && kadrApprove && !route) return setError('Arizani kimga yuborishni tanlang.')
+    if (name === 'reject' && !comment.trim()) return setError(t('Rad etish sababini yozing.'))
+    if (name === 'approve' && kadrApprove && !route) return setError(t('Arizani kimga yuborishni tanlang.'))
     if (registering && ['approve', 'finalize'].includes(name)) {
-      if (!reg.reg_number.trim()) return setError('Ariza raqamini kiriting.')
+      if (!reg.reg_number.trim()) return setError(t('Ariza raqamini kiriting.'))
       if (app.needs_work_period && (!reg.work_period_start || !reg.work_period_end)) {
-        return setError("Ta'til qaysi ish davri uchun ekanini kiriting (…dan …gacha).")
+        return setError(t("Ta'til qaysi ish davri uchun ekanini kiriting (…dan …gacha)."))
       }
       if (app.needs_work_period && reg.work_period_end < reg.work_period_start) {
-        return setError("Ish davrining tugash sanasi boshlanishidan oldin bo'lmasin.")
+        return setError(t("Ish davrining tugash sanasi boshlanishidan oldin bo'lmasin."))
       }
     }
     if (name === 'reject') {
       return setConfirm({
-        name, kind: 'danger', icon: CircleX, title: 'Arizani rad etasizmi?', label: 'Ha, rad etish',
-        text: 'Ariza sabab bilan birga orqaga qaytariladi.',
+        name, kind: 'danger', icon: CircleX, title: t('Arizani rad etasizmi?'), label: t('Ha, rad etish'),
+        text: t('Ariza sabab bilan birga orqaga qaytariladi.'),
       })
     }
     if (name === 'finalize') {
       return setConfirm({
-        name, kind: 'success', icon: CheckCheck, title: 'Arizani yakunlaysizmi?', label: 'Ha, tasdiqlash',
-        text: "Ariza tasdiqlangan deb belgilanadi, xodim, bo'lim boshlig'i va katta hamshiraga xabar boradi.",
+        name, kind: 'success', icon: CheckCheck, title: t('Arizani yakunlaysizmi?'), label: t('Ha, tasdiqlash'),
+        text: t("Ariza tasdiqlangan deb belgilanadi, xodim, bo'lim boshlig'i va katta hamshiraga xabar boradi."),
       })
     }
     run(name)
@@ -126,21 +127,21 @@ function ActionBox({ app, onDone }) {
   if (actions.includes('resubmit')) {
     return (
       <div className="card action-card returned stack">
-        <h2 style={{ margin: 0 }}><RotateCcw size={19} /> Ariza sizga qaytarildi</h2>
-        {app.last_comment && <Alert kind="error"><b>Sabab:</b> {app.last_comment}</Alert>}
+        <h2 style={{ margin: 0 }}><RotateCcw size={19} /> {t('Ariza sizga qaytarildi')}</h2>
+        {app.last_comment && <Alert kind="error"><b>{t('Sabab:')}</b> {app.last_comment}</Alert>}
         {editing ? (
           <AppForm
             initial={app}
             layout="stack"
-            submitLabel="Qayta yuborish"
+            submitLabel={t('Qayta yuborish')}
             onSubmit={async (data) => onDone(await post(`/applications/${app.id}/resubmit/`, data))}
             onCancel={() => setEditing(false)}
           />
         ) : (
           <>
-            <p className="muted small">Arizani tuzatib qayta yuborsangiz, u yana boshidan ko'rib chiqiladi.</p>
+            <p className="muted small">{t("Arizani tuzatib qayta yuborsangiz, u yana boshidan ko'rib chiqiladi.")}</p>
             <div className="btn-group stretch">
-              <button className="btn primary" onClick={() => setEditing(true)}><Pencil /> Tuzatib qayta yuborish</button>
+              <button className="btn primary" onClick={() => setEditing(true)}><Pencil /> {t('Tuzatib qayta yuborish')}</button>
             </div>
           </>
         )}
@@ -149,24 +150,24 @@ function ActionBox({ app, onDone }) {
   }
 
   const routes = [
-    ['bosh_vrach', 'Bosh vrachga', "To'g'ridan-to'g'ri", Stethoscope],
-    ['iqtisodchi', 'Bosh iqtisodchiga', "So'ng Bosh vrachga", Landmark],
+    ['bosh_vrach', t('Bosh vrachga'), t("To'g'ridan-to'g'ri"), Stethoscope],
+    ['iqtisodchi', t('Bosh iqtisodchiga'), t("So'ng Bosh vrachga"), Landmark],
   ].filter(([v]) => app.allowed_routes.includes(v))
 
   return (
     <div className="card action-card stack">
-      <h2 style={{ margin: 0 }}><MessageSquare size={19} /> Sizning qaroringiz</h2>
-      {returning && app.last_comment && <Alert kind="warning"><b>Rad etish sababi:</b> {app.last_comment}</Alert>}
+      <h2 style={{ margin: 0 }}><MessageSquare size={19} /> {t('Sizning qaroringiz')}</h2>
+      {returning && app.last_comment && <Alert kind="warning"><b>{t('Rad etish sababi:')}</b> {app.last_comment}</Alert>}
       {returning && (
         <p className="muted small">
           {actions.includes('return_to_kadr')
-            ? "Ariza rad etildi. Uni Kadrlar bo'limiga qaytaring."
-            : "Ariza rad etildi. Uni xodimga qaytaring — xodim, bo'lim boshlig'i va katta hamshira xabar oladi."}
+            ? t("Ariza rad etildi. Uni Kadrlar bo'limiga qaytaring.")
+            : t("Ariza rad etildi. Uni xodimga qaytaring — xodim, bo'lim boshlig'i va katta hamshira xabar oladi.")}
         </p>
       )}
       {kadrApprove && (
         <div className="field">
-          <span><Route size={15} style={{ verticalAlign: -2 }} /> Kimga yuborilsin?</span>
+          <span><Route size={15} style={{ verticalAlign: -2 }} /> {t('Kimga yuborilsin?')}</span>
           <div className="route-choice">
             {routes.map(([v, l, sub, Icon]) => (
               <label key={v} className={`route-opt ${route === v ? 'on' : ''}`}>
@@ -181,22 +182,22 @@ function ActionBox({ app, onDone }) {
       {registering && (
         <div className="reg-box stack">
           <label className="field">
-            <span><Hash size={15} style={{ verticalAlign: -2 }} /> Ariza raqami</span>
-            <input value={reg.reg_number} onChange={setRegField('reg_number')} maxLength={30} placeholder="Masalan: 125" required />
+            <span><Hash size={15} style={{ verticalAlign: -2 }} /> {t('Ariza raqami')}</span>
+            <input value={reg.reg_number} onChange={setRegField('reg_number')} maxLength={30} placeholder={t('Masalan: 125')} required />
             {!app.reg_number && app.suggested_reg_number && (
-              <small className="hint">Keyingi bo'sh raqam taklif qilindi — o'zgartirishingiz mumkin</small>
+              <small className="hint">{t("Keyingi bo'sh raqam taklif qilindi — o'zgartirishingiz mumkin")}</small>
             )}
           </label>
           {app.needs_work_period && (
             <div className="field">
-              <span><Briefcase size={15} style={{ verticalAlign: -2 }} /> Ta'til qaysi ish davri uchun</span>
+              <span><Briefcase size={15} style={{ verticalAlign: -2 }} /> {t("Ta'til qaysi ish davri uchun")}</span>
               <div className="grid-2">
                 <label className="field">
-                  <small className="muted">dan</small>
+                  <small className="muted">{t('dan')}</small>
                   <input type="date" value={reg.work_period_start} onChange={setRegField('work_period_start')} required />
                 </label>
                 <label className="field">
-                  <small className="muted">gacha</small>
+                  <small className="muted">{t('gacha')}</small>
                   <input type="date" value={reg.work_period_end} min={reg.work_period_start} onChange={setRegField('work_period_end')} required />
                 </label>
               </div>
@@ -206,8 +207,8 @@ function ActionBox({ app, onDone }) {
       )}
       {actions.includes('reject') && (
         <label className="field">
-          <span>Izoh <span className="muted" style={{ fontWeight: 500 }}>— rad etishda majburiy</span></span>
-          <textarea value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder="Izoh yoki rad etish sababi…" />
+          <span>{t('Izoh')} <span className="muted" style={{ fontWeight: 500 }}>{t('— rad etishda majburiy')}</span></span>
+          <textarea value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Izoh yoki rad etish sababi…')} />
         </label>
       )}
       {error && <Alert kind="error">{error}</Alert>}
@@ -241,7 +242,7 @@ function Timeline({ items }) {
         const [Icon, tone] = HISTORY_STYLE[h.action] || [Clock, 'tone-blue']
         return (
           <li key={h.id}>
-            {sep && <div className="cycle-sep">{h.cycle + 1}-marta yuborish</div>}
+            {sep && <div className="cycle-sep">{t('{n}-marta yuborish', { n: h.cycle + 1 })}</div>}
             <div className={`t-icon ${tone}`}><Icon /></div>
             <div className="t-who">{h.actor_name} <span className="t-role">· {h.actor_role}</span></div>
             <div className="t-what">{h.action_display}{h.to_stage_display ? ` → ${h.to_stage_display}` : ''}</div>
@@ -271,7 +272,7 @@ export default function ApplicationDetail() {
   const [pdfBusy, setPdfBusy] = useState(false)
 
   const load = useCallback(() => {
-    get(`/applications/${id}/`).then(setApp).catch((e) => setError(e.status === 404 ? 'Ariza topilmadi.' : e.message))
+    get(`/applications/${id}/`).then(setApp).catch((e) => setError(e.status === 404 ? t('Ariza topilmadi.') : e.message))
   }, [id])
   useEffect(load, [load])
 
@@ -280,7 +281,7 @@ export default function ApplicationDetail() {
 
   const onDone = (updated) => {
     setApp(updated)
-    setMsg('Amal bajarildi. Ariza holati: ' + STAGES[updated.stage])
+    setMsg(t('Amal bajarildi. Ariza holati: {s}', { s: STAGES[updated.stage] }))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -291,7 +292,7 @@ export default function ApplicationDetail() {
 
   return (
     <>
-      <Link to="/arizalar" className="back-link"><ChevronLeft /> Arizalar</Link>
+      <Link to="/arizalar" className="back-link"><ChevronLeft /> {t('Arizalar')}</Link>
       <div className="detail-head">
         <div>
           <h1>{app.type_name} <span className="muted" style={{ fontWeight: 500 }}>#{app.id}</span></h1>
@@ -302,7 +303,7 @@ export default function ApplicationDetail() {
         </div>
         {app.status === 'tasdiqlandi' && (
           <button className="btn primary" onClick={pdf} disabled={pdfBusy}>
-            {pdfBusy ? <LoaderCircle className="spin" /> : <Printer />} PDF chop etish
+            {pdfBusy ? <LoaderCircle className="spin" /> : <Printer />} {t('PDF chop etish')}
           </button>
         )}
       </div>
@@ -315,32 +316,32 @@ export default function ApplicationDetail() {
         <div className="stack">
           {app.allowed_actions.length > 0 && <ActionBox app={app} onDone={onDone} />}
           <div className="card">
-            <h2><FileText size={19} /> Ariza ma'lumotlari</h2>
+            <h2><FileText size={19} /> {t("Ariza ma'lumotlari")}</h2>
             <dl className="info-list">
               {app.reg_number && (
-                <Info icon={Hash} label="Ariza raqami">
+                <Info icon={Hash} label={t('Ariza raqami')}>
                   № {app.reg_number}{app.reg_date ? ` · ${fmtDate(app.reg_date)}` : ''}
                 </Info>
               )}
-              <Info icon={User} label="Xodim">{app.author_name}</Info>
-              <Info icon={Building2} label="Bo'lim">{app.department_name || '—'}</Info>
-              <Info icon={FileText} label="Ariza turi">{app.type_name}</Info>
-              <Info icon={CalendarDays} label="Sana">
+              <Info icon={User} label={t('Xodim')}>{app.author_name}</Info>
+              <Info icon={Building2} label={t("Bo'lim")}>{app.department_name || '—'}</Info>
+              <Info icon={FileText} label={t('Ariza turi')}>{app.type_name}</Info>
+              <Info icon={CalendarDays} label={t('Sana')}>
                 {fmtDate(app.start_date)}{app.end_date ? ` — ${fmtDate(app.end_date)}` : ''}
               </Info>
               {app.work_period_start && (
-                <Info icon={Briefcase} label="Ish davri">
+                <Info icon={Briefcase} label={t('Ish davri')}>
                   {fmtDate(app.work_period_start)} — {fmtDate(app.work_period_end)}
                 </Info>
               )}
-              {app.route && <Info icon={Route} label="Yo'nalish">{app.route_display}</Info>}
-              <Info icon={Clock} label="Yuborilgan">{fmtDateTime(app.created_at)}</Info>
-              {app.approved_at && <Info icon={CheckCheck} label="Tasdiqlangan">{fmtDateTime(app.approved_at)}</Info>}
+              {app.route && <Info icon={Route} label={t("Yo'nalish")}>{app.route_display}</Info>}
+              <Info icon={Clock} label={t('Yuborilgan')}>{fmtDateTime(app.created_at)}</Info>
+              {app.approved_at && <Info icon={CheckCheck} label={t('Tasdiqlangan')}>{fmtDateTime(app.approved_at)}</Info>}
             </dl>
           </div>
           {app.body_text ? (
             <div>
-              <div className="preview-label"><FileText size={15} /> Hujjat matni</div>
+              <div className="preview-label"><FileText size={15} /> {t('Hujjat matni')}</div>
               <Letter
                 title={app.doc_title}
                 number={app.reg_number}
@@ -354,13 +355,13 @@ export default function ApplicationDetail() {
             </div>
           ) : (
             <div className="card">
-              <h2><MessageSquare size={19} /> Sabab</h2>
+              <h2><MessageSquare size={19} /> {t('Sabab')}</h2>
               <div className="reason">{app.reason}</div>
             </div>
           )}
         </div>
         <div className="card">
-          <h2><History size={19} /> Tarix</h2>
+          <h2><History size={19} /> {t('Tarix')}</h2>
           <Timeline items={app.history} />
         </div>
       </div>

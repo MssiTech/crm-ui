@@ -1,4 +1,5 @@
 import { spaced } from '../templating'
+import { t } from '../i18n'
 
 // Ariza "qog'oz varaq" ko'rinishida: o'ngda kimga/kimdan, o'rtada ARIZA (XABARNOMA...), matn, sana va imzo.
 // Bo'sh o'rinbosarlar (hali to'ldirilmagan sana va h.k.) ajratib ko'rsatiladi.
@@ -24,7 +25,7 @@ export default function Letter({ header, body, extra, fio, date, empty, title = 
       {body ? (
         <div className="letter-body"><Text value={body} /></div>
       ) : (
-        <div className="letter-body muted">{empty || 'Ariza matni shu yerda paydo bo\'ladi'}</div>
+        <div className="letter-body muted">{empty || t("Ariza matni shu yerda paydo bo'ladi")}</div>
       )}
       {extra && <div className="letter-body"><Text value={extra} /></div>}
       <div className="letter-sign">

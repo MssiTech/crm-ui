@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react'
 import { Check, ChevronDown, FileText, LoaderCircle, LogOut, ShieldCheck, Stethoscope } from 'lucide-react'
 import { get, post } from '../api'
 import { useAuth } from '../auth'
-import { fmtDate, ORG_NAME } from '../labels'
+import { fmtDate, orgName } from '../labels'
+import LangSwitch from './LangSwitch'
 import LegalText from './LegalText'
 import { Alert, Skeletons } from './ui'
+import { t } from '../i18n'
 
 const AGREE = {
   privacy: "Maxfiylik siyosati bilan tanishdim va shaxsga doir ma'lumotlarim unda ko'rsatilgan maqsadlarda qayta ishlanishiga roziman",
-  terms: 'Foydalanish shartlarini o\'qidim va ularga rioya qilishga roziman',
+  terms: "Foydalanish shartlarini o'qidim va ularga rioya qilishga roziman",
 }
 
 // Birinchi kirishda (yoki hujjat yangilanganda) tizimdan foydalanishdan oldin rozilik so'raydi.
@@ -47,16 +49,19 @@ export default function ConsentGate() {
   return (
     <div className="consent-page">
       <div className="consent-box">
-        <div className="consent-brand"><div className="logo"><Stethoscope /></div>{ORG_NAME}</div>
+        <div className="consent-top">
+          <div className="consent-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
+          <LangSwitch />
+        </div>
         <div className="card consent-card">
           <div className="consent-intro">
             <div className="legal-icon"><ShieldCheck /></div>
             <div>
-              <h1>{updated ? 'Hujjatlar yangilandi' : 'Tizimdan foydalanishdan oldin'}</h1>
+              <h1>{updated ? t('Hujjatlar yangilandi') : t('Tizimdan foydalanishdan oldin')}</h1>
               <p className="muted">
                 {user.first_name || user.username}, {updated
-                  ? "quyidagi hujjat yangilangan. Davom etish uchun yangi matn bilan tanishib, rozilik bering."
-                  : "iltimos, quyidagi hujjatlar bilan tanishib chiqing va rozilik bering. Bu faqat bir marta so'raladi."}
+                  ? t('quyidagi hujjat yangilangan. Davom etish uchun yangi matn bilan tanishib, rozilik bering.')
+                  : t("iltimos, quyidagi hujjatlar bilan tanishib chiqing va rozilik bering. Bu faqat bir marta so'raladi.")}
               </p>
             </div>
           </div>
@@ -66,26 +71,26 @@ export default function ConsentGate() {
             <div key={d.id} className={`consent-doc ${open[d.id] ? 'open' : ''}`}>
               <button type="button" className="consent-doc-head" onClick={() => setOpen({ ...open, [d.id]: !open[d.id] })}>
                 {d.kind === 'privacy' ? <ShieldCheck /> : <FileText />}
-                <span><b>{d.title}</b><small>{d.version}-versiya · {fmtDate(d.published_at)}</small></span>
+                <span><b>{d.title}</b><small>{t('{v}-versiya', { v: d.version })} · {fmtDate(d.published_at)}</small></span>
                 <ChevronDown className="chev" />
               </button>
               {open[d.id] && <div className="consent-doc-body"><LegalText body={d.body} /></div>}
               <label className={`consent-check ${agreed[d.id] ? 'on' : ''}`}>
                 <input type="checkbox" checked={!!agreed[d.id]} onChange={(e) => setAgreed({ ...agreed, [d.id]: e.target.checked })} />
                 <span className="p-check"><Check /></span>
-                <span>{AGREE[d.kind] || `«${d.title}» bilan tanishdim va roziman`}</span>
+                <span>{AGREE[d.kind] ? t(AGREE[d.kind]) : t('«{title}» bilan tanishdim va roziman', { title: d.title })}</span>
               </label>
             </div>
           ))}
 
           {error && <Alert kind="error">{error}</Alert>}
           <div className="consent-actions">
-            <button className="btn" onClick={logout}><LogOut /> Rozi emasman, chiqish</button>
+            <button className="btn" onClick={logout}><LogOut /> {t('Rozi emasman, chiqish')}</button>
             <button className="btn primary" disabled={!ready || busy} onClick={accept}>
-              {busy ? <LoaderCircle className="spin" /> : <Check />} Qabul qilish va davom etish
+              {busy ? <LoaderCircle className="spin" /> : <Check />} {t('Qabul qilish va davom etish')}
             </button>
           </div>
-          <p className="muted small">Roziligingiz sanasi va vaqti tizimda qayd etiladi. Hujjatlarni istalgan vaqtda Profil sahifasidan ko'rishingiz mumkin.</p>
+          <p className="muted small">{t("Roziligingiz sanasi va vaqti tizimda qayd etiladi. Hujjatlarni istalgan vaqtda Profil sahifasidan ko'rishingiz mumkin.")}</p>
         </div>
       </div>
     </div>

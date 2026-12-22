@@ -11,12 +11,14 @@ import GivenTaskList from '../components/GivenTaskList'
 import TicketList from '../components/TicketList'
 import { isAkt } from '../labels'
 import TelegramConnect from '../components/TelegramConnect'
+import Rating from '../components/Rating'
+import { t } from '../i18n'
 
 function greeting() {
   const h = new Date().getHours()
-  if (h < 11) return 'Xayrli tong'
-  if (h < 18) return 'Xayrli kun'
-  return 'Xayrli kech'
+  if (h < 11) return t('Xayrli tong')
+  if (h < 18) return t('Xayrli kun')
+  return t('Xayrli kech')
 }
 
 function Stat({ to, n, label, icon: Icon, tone, hero }) {
@@ -36,7 +38,7 @@ function Section({ icon: Icon, title, to, children }) {
     <section className="dash-section">
       <div className="section-title">
         <h2><Icon size={19} /> {title}</h2>
-        <Link to={to} className="btn ghost sm">Barchasi <ArrowRight /></Link>
+        <Link to={to} className="btn ghost sm">{t('Barchasi')} <ArrowRight /></Link>
       </div>
       {children}
     </section>
@@ -71,23 +73,23 @@ export default function Dashboard() {
   const cards = [
     ...(receives
       ? [
-          { to: '/topshiriqlar?box=mine', n: tasks.mine_open, label: 'Bajarilishi kerak topshiriqlar', icon: ClipboardList, hero: true },
-          { to: '/topshiriqlar?box=mine&overdue=1', n: tasks.mine_overdue, label: "Muddati o'tgan", icon: AlarmClock, tone: 'tone-red' },
+          { to: '/topshiriqlar?box=mine', n: tasks.mine_open, label: t('Bajarilishi kerak topshiriqlar'), icon: ClipboardList, hero: true },
+          { to: '/topshiriqlar?box=mine&overdue=1', n: tasks.mine_overdue, label: t("Muddati o'tgan"), icon: AlarmClock, tone: 'tone-red' },
         ]
       : [
-          { to: '/topshiriqlar?box=given', n: tasks.given_open, label: 'Ijrodagi topshiriqlar', icon: ClipboardList, hero: true },
-          { to: '/topshiriqlar?box=given', n: tasks.given_overdue, label: "Muddati o'tgan ijrolar", icon: AlarmClock, tone: 'tone-red' },
+          { to: '/topshiriqlar?box=given', n: tasks.given_open, label: t('Ijrodagi topshiriqlar'), icon: ClipboardList, hero: true },
+          { to: '/topshiriqlar?box=given', n: tasks.given_overdue, label: t("Muddati o'tgan ijrolar"), icon: AlarmClock, tone: 'tone-red' },
         ]),
-    ...(leader ? [{ to: '/topshiriqlar?box=given&status=bajarildi', n: tasks.given_review, label: 'Tekshirish kutilmoqda', icon: ClipboardCheck, tone: 'tone-amber' }] : []),
-    { to: '/arizalar?box=inbox', n: apps.inbox, label: "Ko'rib chiqiladigan arizalar", icon: Inbox, tone: 'tone-teal' },
-    { to: '/arizalar?box=mine', n: apps.mine, label: 'Mening arizalarim', icon: FileText, tone: 'tone-violet' },
+    ...(leader ? [{ to: '/topshiriqlar?box=given&status=bajarildi', n: tasks.given_review, label: t('Tekshirish kutilmoqda'), icon: ClipboardCheck, tone: 'tone-amber' }] : []),
+    { to: '/arizalar?box=inbox', n: apps.inbox, label: t("Ko'rib chiqiladigan arizalar"), icon: Inbox, tone: 'tone-teal' },
+    { to: '/arizalar?box=mine', n: apps.mine, label: t('Mening arizalarim'), icon: FileText, tone: 'tone-violet' },
     ...(akt
       ? [
-          { to: '/murojaatlar?box=new', n: tickets.new, label: 'Yangi murojaatlar', icon: Sparkles, tone: 'tone-blue' },
-          { to: '/murojaatlar?box=assigned', n: tickets.assigned_active, label: 'Mening ishlarim', icon: Wrench, tone: 'tone-amber' },
+          { to: '/murojaatlar?box=new', n: tickets.new, label: t('Yangi murojaatlar'), icon: Sparkles, tone: 'tone-blue' },
+          { to: '/murojaatlar?box=assigned', n: tickets.assigned_active, label: t('Mening ishlarim'), icon: Wrench, tone: 'tone-amber' },
         ]
-      : [{ to: '/murojaatlar?box=mine', n: tickets.mine_active, label: 'Ochiq murojaatlarim', icon: Headset, tone: 'tone-blue' }]),
-    ...(tickets.mine_to_confirm ? [{ to: '/murojaatlar?box=mine&status=hal_qilindi', n: tickets.mine_to_confirm, label: 'Tasdiqlashingiz kerak', icon: ThumbsUp, tone: 'tone-green' }] : []),
+      : [{ to: '/murojaatlar?box=mine', n: tickets.mine_active, label: t('Ochiq murojaatlarim'), icon: Headset, tone: 'tone-blue' }]),
+    ...(tickets.mine_to_confirm ? [{ to: '/murojaatlar?box=mine&status=hal_qilindi', n: tickets.mine_to_confirm, label: t('Tasdiqlashingiz kerak'), icon: ThumbsUp, tone: 'tone-green' }] : []),
   ]
 
   return (
@@ -95,7 +97,7 @@ export default function Dashboard() {
       <div className="page-head">
         <div>
           <h1>{greeting()}, {user.first_name || user.username}!</h1>
-          <div className="sub">Bugungi ishlaringiz bir qarashda</div>
+          <div className="sub">{t('Bugungi ishlaringiz bir qarashda')}</div>
         </div>
       </div>
 
@@ -106,27 +108,28 @@ export default function Dashboard() {
       </div>
 
       <div className="dash-grid">
+        <Rating />
         {akt && (
-          <Section icon={Sparkles} title="Yangi AKT murojaatlari" to="/murojaatlar?box=new">
-            <TicketList items={newTickets} empty="Yangi murojaat yo'q" emptyHint="Hamma murojaatlar olingan 👍" />
+          <Section icon={Sparkles} title={t('Yangi AKT murojaatlari')} to="/murojaatlar?box=new">
+            <TicketList items={newTickets} empty={t("Yangi murojaat yo'q")} emptyHint={t('Hamma murojaatlar olingan 👍')} />
           </Section>
         )}
         {receives ? (
-          <Section icon={ClipboardList} title="Mening topshiriqlarim" to="/topshiriqlar?box=mine">
-            <TaskList items={myTasks} empty="Ochiq topshiriq yo'q" emptyHint="Sizga berilgan barcha topshiriqlar bajarilgan" />
+          <Section icon={ClipboardList} title={t('Mening topshiriqlarim')} to="/topshiriqlar?box=mine">
+            <TaskList items={myTasks} empty={t("Ochiq topshiriq yo'q")} emptyHint={t('Sizga berilgan barcha topshiriqlar bajarilgan')} />
           </Section>
         ) : (
-          <Section icon={ClipboardList} title="Bergan topshiriqlarim" to="/topshiriqlar?box=given">
+          <Section icon={ClipboardList} title={t('Bergan topshiriqlarim')} to="/topshiriqlar?box=given">
             <GivenTaskList items={given} />
           </Section>
         )}
         {leader && (
-          <Section icon={ClipboardCheck} title="Tekshirish kutayotgan ijrolar" to="/topshiriqlar?box=given&status=bajarildi">
-            <TaskList items={review} showAssignee empty="Tekshiriladigan hisobot yo'q" />
+          <Section icon={ClipboardCheck} title={t('Tekshirish kutayotgan ijrolar')} to="/topshiriqlar?box=given&status=bajarildi">
+            <TaskList items={review} showAssignee empty={t("Tekshiriladigan hisobot yo'q")} />
           </Section>
         )}
-        <Section icon={Inbox} title="Sizdan amal kutayotgan arizalar" to="/arizalar?box=inbox">
-          <AppList items={inbox} empty="Hammasi ko'rib chiqilgan" emptyHint="Hozircha sizdan amal kutayotgan ariza yo'q" />
+        <Section icon={Inbox} title={t('Sizdan amal kutayotgan arizalar')} to="/arizalar?box=inbox">
+          <AppList items={inbox} empty={t("Hammasi ko'rib chiqilgan")} emptyHint={t("Hozircha sizdan amal kutayotgan ariza yo'q")} />
         </Section>
       </div>
     </>

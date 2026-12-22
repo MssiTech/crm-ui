@@ -4,7 +4,9 @@ import { ChevronLeft, FileText, ShieldCheck, Stethoscope } from 'lucide-react'
 import { get } from '../api'
 import LegalText from '../components/LegalText'
 import { Alert, Skeletons } from '../components/ui'
-import { fmtDate, ORG_NAME } from '../labels'
+import { fmtDate, orgName } from '../labels'
+import LangSwitch from '../components/LangSwitch'
+import { t } from '../i18n'
 
 export const LEGAL_PATHS = { privacy: '/maxfiylik-siyosati', terms: '/foydalanish-shartlari' }
 
@@ -18,18 +20,18 @@ export default function LegalPage({ kind, standalone }) {
     get(`/legal/?kind=${kind}`).then((d) => setDoc(d[0] || false)).catch((e) => setError(e.message))
   }, [kind])
 
-  const other = kind === 'privacy' ? ['terms', 'Foydalanish shartlari'] : ['privacy', 'Maxfiylik siyosati']
+  const other = kind === 'privacy' ? ['terms', t('Foydalanish shartlari')] : ['privacy', t('Maxfiylik siyosati')]
   const Icon = kind === 'privacy' ? ShieldCheck : FileText
 
   const content = error ? <Alert kind="error">{error}</Alert> : doc === null ? <Skeletons n={4} /> : !doc ? (
-    <Alert>Hujjat hali e'lon qilinmagan.</Alert>
+    <Alert>{t("Hujjat hali e'lon qilinmagan.")}</Alert>
   ) : (
     <article className="card legal-doc">
       <div className="legal-head">
         <div className="legal-icon"><Icon /></div>
         <div>
           <h1>{doc.title}</h1>
-          <div className="muted small">{doc.version}-versiya · {fmtDate(doc.published_at)} dan amalda</div>
+          <div className="muted small">{t('{v}-versiya · {date} dan amalda', { v: doc.version, date: fmtDate(doc.published_at) })}</div>
         </div>
       </div>
       <LegalText body={doc.body} />
@@ -43,8 +45,11 @@ export default function LegalPage({ kind, standalone }) {
   return (
     <div className="legal-standalone">
       <header>
-        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{ORG_NAME}</div>
-        <Link to="/" className="btn ghost sm"><ChevronLeft /> Kirish sahifasi</Link>
+        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
+        <div className="row" style={{ gap: 8 }}>
+          <LangSwitch />
+          <Link to="/" className="btn ghost sm"><ChevronLeft /> {t('Kirish sahifasi')}</Link>
+        </div>
       </header>
       <div className="legal-wrap">{content}</div>
     </div>

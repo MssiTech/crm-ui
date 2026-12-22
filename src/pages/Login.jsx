@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router-dom'
 import { BellRing, ClipboardList, Eye, EyeOff, FileCheck, Headset, LoaderCircle, Lock, LogIn, Stethoscope, User } from 'lucide-react'
 import { useAuth } from '../auth'
 import { Alert } from '../components/ui'
-import { ORG_NAME, ORG_SHORT } from '../labels'
+import { orgName, orgShort } from '../labels'
+import LangSwitch from '../components/LangSwitch'
+import { t } from '../i18n'
 
 export default function Login() {
   const { login } = useAuth()
@@ -22,7 +24,7 @@ export default function Login() {
       await login(username.trim(), password)
       nav('/', { replace: true })
     } catch (err) {
-      setError(err.status === 401 ? "Login yoki parol noto'g'ri." : err.message)
+      setError(t(err.status === 401 ? "Login yoki parol noto'g'ri." : err.message))
     } finally {
       setBusy(false)
     }
@@ -31,52 +33,53 @@ export default function Login() {
   return (
     <div className="login-page">
       <section className="login-hero">
-        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{ORG_NAME}</div>
+        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
         <div>
-          <h2>Xodimlar portali: arizalar, topshiriqlar va murojaatlar bir joyda</h2>
-          <p>Qog'ozsiz, tez va shaffof — har bir bosqich nazorat ostida.</p>
+          <h2>{t('Xodimlar portali: arizalar, topshiriqlar va murojaatlar bir joyda')}</h2>
+          <p>{t("Qog'ozsiz, tez va shaffof — har bir bosqich nazorat ostida.")}</p>
           <div className="hero-points">
-            <div><FileCheck /> Arizalarni elektron rasmiylashtirish</div>
-            <div><ClipboardList /> Rahbar topshiriqlari va ijro nazorati</div>
-            <div><Headset /> AKT xizmatiga murojaat — sayt yoki Telegram orqali</div>
-            <div><BellRing /> Har bir o'zgarish bo'yicha darhol xabar</div>
+            <div><FileCheck /> {t('Arizalarni elektron rasmiylashtirish')}</div>
+            <div><ClipboardList /> {t('Rahbar topshiriqlari va ijro nazorati')}</div>
+            <div><Headset /> {t('AKT xizmatiga murojaat — sayt yoki Telegram orqali')}</div>
+            <div><BellRing /> {t("Har bir o'zgarish bo'yicha darhol xabar")}</div>
           </div>
         </div>
-        <div style={{ color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>© {new Date().getFullYear()} {ORG_NAME}</div>
+        <div style={{ color: 'rgba(255,255,255,.6)', fontSize: '.85rem' }}>© {new Date().getFullYear()} {orgName()}</div>
       </section>
 
       <section className="login-side">
         <div style={{ width: '100%', maxWidth: 380 }}>
-          <div className="login-mobile-brand"><div className="logo"><Stethoscope /></div>{ORG_SHORT}</div>
+          <div className="login-lang"><LangSwitch /></div>
+          <div className="login-mobile-brand"><div className="logo"><Stethoscope /></div>{orgShort()}</div>
           <form className="login-card" onSubmit={submit}>
             <div>
-              <h1>Xush kelibsiz</h1>
-              <p className="muted" style={{ marginTop: 6 }}>Tizimga kirish uchun login va parolingizni kiriting</p>
+              <h1>{t('Xush kelibsiz')}</h1>
+              <p className="muted" style={{ marginTop: 6 }}>{t('Tizimga kirish uchun login va parolingizni kiriting')}</p>
             </div>
             <label className="field">
-              <span>Login</span>
+              <span>{t('Login')}</span>
               <div className="input-wrap">
                 <User />
-                <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder="Loginingiz" required autoFocus />
+                <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" placeholder={t('Loginingiz')} required autoFocus />
               </div>
             </label>
             <label className="field">
-              <span>Parol</span>
+              <span>{t('Parol')}</span>
               <div className="input-wrap">
                 <Lock />
                 <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" placeholder="••••••••" required style={{ paddingRight: 46 }} />
-                <button type="button" className="btn ghost sm icon eye" onClick={() => setShow(!show)} aria-label={show ? 'Parolni yashirish' : "Parolni ko'rsatish"}>
+                <button type="button" className="btn ghost sm icon eye" onClick={() => setShow(!show)} aria-label={show ? t('Parolni yashirish') : t("Parolni ko'rsatish")}>
                   {show ? <EyeOff /> : <Eye />}
                 </button>
               </div>
             </label>
             {error && <Alert kind="error">{error}</Alert>}
             <button className="btn primary lg block" disabled={busy}>
-              {busy ? <><LoaderCircle className="spin" /> Kirilmoqda…</> : <><LogIn /> Kirish</>}
+              {busy ? <><LoaderCircle className="spin" /> {t('Kirilmoqda…')}</> : <><LogIn /> {t('Kirish')}</>}
             </button>
-            <p className="muted small" style={{ textAlign: 'center' }}>Login yoki parolni unutgan bo'lsangiz, administratorga murojaat qiling.</p>
+            <p className="muted small" style={{ textAlign: 'center' }}>{t("Login yoki parolni unutgan bo'lsangiz, administratorga murojaat qiling.")}</p>
             <p className="muted small login-legal">
-              <Link to="/maxfiylik-siyosati">Maxfiylik siyosati</Link> · <Link to="/foydalanish-shartlari">Foydalanish shartlari</Link>
+              <Link to="/maxfiylik-siyosati">{t('Maxfiylik siyosati')}</Link> · <Link to="/foydalanish-shartlari">{t('Foydalanish shartlari')}</Link>
             </p>
           </form>
         </div>

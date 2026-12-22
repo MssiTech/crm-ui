@@ -4,6 +4,7 @@ import { BellOff, CheckCheck, CircleCheck, CircleX, ClipboardList, FileText, Hea
 import { get, patch, post } from '../api'
 import { Empty, Skeletons } from '../components/ui'
 import { fmtDateTime } from '../labels'
+import { t } from '../i18n'
 
 const changed = () => window.dispatchEvent(new Event('notifications-changed'))
 
@@ -54,20 +55,20 @@ export default function Notifications() {
     <>
       <div className="page-head">
         <div>
-          <h1>Bildirishnomalar</h1>
-          <div className="sub">{unread ? `${unread} ta o'qilmagan` : "Hammasi o'qilgan"}</div>
+          <h1>{t('Bildirishnomalar')}</h1>
+          <div className="sub">{unread ? t("{n} ta o'qilmagan", { n: unread }) : t("Hammasi o'qilgan")}</div>
         </div>
-        {unread > 0 && <button className="btn soft" onClick={readAll}><CheckCheck /> Hammasini o'qilgan qilish</button>}
+        {unread > 0 && <button className="btn soft" onClick={readAll}><CheckCheck /> {t("Hammasini o'qilgan qilish")}</button>}
       </div>
       {!items ? (
         <Skeletons />
       ) : !items.length ? (
-        <div className="card"><Empty icon={BellOff} title="Bildirishnomalar yo'q">Arizalar bo'yicha yangiliklar shu yerda paydo bo'ladi</Empty></div>
+        <div className="card"><Empty icon={BellOff} title={t("Bildirishnomalar yo'q")}>{t("Arizalar bo'yicha yangiliklar shu yerda paydo bo'ladi")}</Empty></div>
       ) : (
         <>
           <div className="card flush notif-list">
             {items.map((n) => {
-              const [Icon, tone] = style(n.message, n.kind)
+              const [Icon, tone] = style(n.message_uz || n.message, n.kind)
               return (
                 <div key={n.id} className={`notif ${n.is_read ? '' : 'unread'}`} onClick={() => open(n)}>
                   <div className={`n-icon ${tone}`}><Icon /></div>
@@ -83,7 +84,7 @@ export default function Notifications() {
           {next && (
             <div className="pager">
               <button className="btn" disabled={loadingMore} onClick={() => setPage(page + 1)}>
-                {loadingMore && <LoaderCircle className="spin" />} Yana ko'rsatish
+                {loadingMore && <LoaderCircle className="spin" />} {t("Yana ko'rsatish")}
               </button>
             </div>
           )}

@@ -1,4 +1,5 @@
 // Backend bilan ishlash: JWT tokenlar localStorage'da, access eskirsa refresh bilan yangilanadi.
+import { getLang, t } from './i18n'
 
 // API manzili .env dagi VITE_API_URL dan (bo'sh bo'lsa — shu sayt orqali /api, proksi).
 // "192.168.1.10:8000/api" kabi http:// siz yozilsa ham ishlaydi.
@@ -27,7 +28,7 @@ export const tokens = {
 
 export class ApiError extends Error {
   constructor(status, data) {
-    super(errorText(data) || `Xatolik (${status})`)
+    super(errorText(data) || t('Xatolik ({status})', { status }))
     this.status = status
     this.data = data
   }
@@ -72,7 +73,8 @@ let onUnauthorized = () => {}
 export function setUnauthorizedHandler(fn) { onUnauthorized = fn }
 
 async function raw(path, { method = 'GET', body, retry = true } = {}) {
-  const headers = {}
+  // Backend xabarlarni tanlangan tilda qaytaradi
+  const headers = { 'Accept-Language': getLang() }
   const isForm = body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (tokens.access) headers.Authorization = `Bearer ${tokens.access}`

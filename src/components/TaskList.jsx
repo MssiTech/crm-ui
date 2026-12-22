@@ -3,11 +3,12 @@ import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Repeat, User, U
 import { dueText, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
 import Pill from './Pill'
 import { Empty, Skeletons } from './ui'
+import { t } from '../i18n'
 
 // byAssignee: bitta topshiriq ijrochilari ro'yxati — sarlavha o'rnida ijrochi ismi
-export default function TaskList({ items, empty = "Topshiriqlar yo'q", emptyHint, showAssignee, byAssignee }) {
+export default function TaskList({ items, empty, emptyHint, showAssignee, byAssignee }) {
   if (!items) return <Skeletons />
-  if (!items.length) return <div className="card"><Empty icon={ClipboardList} title={empty}>{emptyHint}</Empty></div>
+  if (!items.length) return <div className="card"><Empty icon={ClipboardList} title={empty || t("Topshiriqlar yo'q")}>{emptyHint}</Empty></div>
   return (
     <div className="app-list">
       {items.map((a) => {
@@ -19,17 +20,17 @@ export default function TaskList({ items, empty = "Topshiriqlar yo'q", emptyHint
               <div className="app-top">
                 <span className="app-title">{byAssignee ? a.assignee_name : a.task.title}</span>
                 <Pill def={TASK_STATUSES[a.status]} />
-                {a.is_co && <span className="pill violet">Hamkor ijrochi</span>}
+                {a.is_co && <span className="pill violet">{t('Hamkor ijrochi')}</span>}
                 {a.task.priority !== 'oddiy' && <span className={`pill ${a.task.priority === 'shoshilinch' ? 'red' : 'amber'}`}>{pr.label}</span>}
-                {a.is_overdue && <span className="pill red solid"><AlarmClock size={13} /> Muddati o'tgan</span>}
-                {a.ai_status === 'pending' && a.status === 'bajarildi' && <span className="pill violet">AI tekshirmoqda</span>}
-                {a.ai_verdict === 'mos_emas' && <span className="pill red">AI: mos emas</span>}
-                {a.ai_verdict === 'qisman' && <span className="pill amber">AI: qisman mos</span>}
-                {a.allowed_actions.some((x) => x === 'accept') && <span className="needs">Tekshirishingiz kerak</span>}
+                {a.is_overdue && <span className="pill red solid"><AlarmClock size={13} />{' '}{t("Muddati o'tgan")}</span>}
+                {a.ai_status === 'pending' && a.status === 'bajarildi' && <span className="pill violet">{t('AI tekshirmoqda')}</span>}
+                {a.ai_verdict === 'mos_emas' && <span className="pill red">{t('AI: mos emas')}</span>}
+                {a.ai_verdict === 'qisman' && <span className="pill amber">{t('AI: qisman mos')}</span>}
+                {a.allowed_actions.some((x) => x === 'accept') && <span className="needs">{t('Tekshirishingiz kerak')}</span>}
               </div>
               <div className="app-meta">
                 {byAssignee
-                  ? <span><UserCheck />{a.assignee_department || "Bo'limsiz"}</span>
+                  ? <span><UserCheck />{a.assignee_department || t("Bo'limsiz")}</span>
                   : showAssignee
                   ? <span><UserCheck />{a.assignee_name}{a.assignee_department ? ` · ${a.assignee_department}` : ''}</span>
                   : <span><User />{a.task.created_by_name}</span>}

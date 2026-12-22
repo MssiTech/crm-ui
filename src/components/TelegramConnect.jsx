@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { BellRing, CircleCheck, ExternalLink, LoaderCircle, Send, Unlink, X } from 'lucide-react'
 import { del, get } from '../api'
 import { Confirm } from './Modal'
+import { t } from '../i18n'
 
 // Telegram botga ulanish: shaxsiy havola (t.me/<bot>?start=<token>) — bosilganda hisob botga ulanadi.
 // variant: 'card' (profil) | 'banner' (bosh sahifa, faqat ulanmagan bo'lsa)
@@ -46,13 +47,13 @@ export default function TelegramConnect({ variant = 'card' }) {
       <div className="tg-banner">
         <div className="tg-logo"><Send /></div>
         <div className="tg-text">
-          <b>Telegram botga ulaning</b>
-          <span>Topshiriq, ariza va murojaatlar bo'yicha xabarlar telefoningizga darhol keladi. Murojaatni botdan ham yuborish mumkin.</span>
+          <b>{t('Telegram botga ulaning')}</b>
+          <span>{t("Topshiriq, ariza va murojaatlar bo'yicha xabarlar telefoningizga darhol keladi. Murojaatni botdan ham yuborish mumkin.")}</span>
         </div>
         <a className="btn tg-btn" href={d.link} target="_blank" rel="noreferrer" onClick={startWaiting}>
-          {waiting ? <LoaderCircle className="spin" /> : <Send />} {waiting ? 'Ulanish kutilmoqda…' : 'Botga ulanish'}
+          {waiting ? <LoaderCircle className="spin" /> : <Send />} {waiting ? t('Ulanish kutilmoqda…') : t('Botga ulanish')}
         </a>
-        <button className="btn ghost sm icon tg-close" aria-label="Yopish"
+        <button className="btn ghost sm icon tg-close" aria-label={t('Yopish')}
           onClick={() => { sessionStorage.setItem('tg_banner_hidden', '1'); setHidden(true) }}><X /></button>
       </div>
     )
@@ -61,36 +62,36 @@ export default function TelegramConnect({ variant = 'card' }) {
   return (
     <div className="card tg-card" id="telegram">
       <div className="card-head">
-        <h2><Send size={19} /> Telegram bot</h2>
+        <h2><Send size={19} /> {t('Telegram bot')}</h2>
         {d.linked
-          ? <span className="pill green"><CircleCheck size={12} /> Ulangan</span>
-          : <span className="pill gray">Ulanmagan</span>}
+          ? <span className="pill green"><CircleCheck size={12} /> {t('Ulangan')}</span>
+          : <span className="pill gray">{t('Ulanmagan')}</span>}
       </div>
       {d.linked ? (
         <>
-          <p className="muted small">Hisobingiz <b>{handle}</b> botiga ulangan. Barcha bildirishnomalar Telegram'ga ham keladi.</p>
+          <p className="muted small">{t("Hisobingiz {bot} botiga ulangan. Barcha bildirishnomalar Telegram'ga ham keladi.", { bot: handle })}</p>
           <div className="btn-group">
-            <a className="btn soft" href={d.bot_url} target="_blank" rel="noreferrer"><ExternalLink /> Botni ochish</a>
-            <button className="btn danger-outline" onClick={() => setConfirm(true)}><Unlink /> Botdan uzish</button>
+            <a className="btn soft" href={d.bot_url} target="_blank" rel="noreferrer"><ExternalLink /> {t('Botni ochish')}</a>
+            <button className="btn danger-outline" onClick={() => setConfirm(true)}><Unlink /> {t('Botdan uzish')}</button>
           </div>
         </>
       ) : (
         <>
           <ul className="tg-points">
-            <li><BellRing size={15} /> Topshiriq, ariza va murojaatlar bo'yicha xabarlar darhol keladi</li>
-            <li><Send size={15} /> AKT ga murojaatni botdan yuborish mumkin</li>
+            <li><BellRing size={15} /> {t("Topshiriq, ariza va murojaatlar bo'yicha xabarlar darhol keladi")}</li>
+            <li><Send size={15} /> {t('AKT ga murojaatni botdan yuborish mumkin')}</li>
           </ul>
-          <p className="muted small">Tugmani bosing — Telegram ochiladi, unda <b>«Start»</b> ni bosing. Hisobingiz avtomatik ulanadi.</p>
+          <p className="muted small">{t('Tugmani bosing — Telegram ochiladi, unda «Start» ni bosing. Hisobingiz avtomatik ulanadi.')}</p>
           <div className="btn-group">
             <a className="btn tg-btn" href={d.link} target="_blank" rel="noreferrer" onClick={startWaiting}>
-              {waiting ? <LoaderCircle className="spin" /> : <Send />} {waiting ? 'Ulanish kutilmoqda…' : `${handle} ga ulanish`}
+              {waiting ? <LoaderCircle className="spin" /> : <Send />} {waiting ? t('Ulanish kutilmoqda…') : t('{bot} ga ulanish', { bot: handle })}
             </a>
           </div>
         </>
       )}
       {confirm && (
-        <Confirm title="Botdan uzasizmi?" text="Telegram'ga xabarlar kelmay qoladi. Keyin istalgan vaqtda qayta ulash mumkin."
-          confirmLabel="Ha, uzish" kind="danger" icon={Unlink} onConfirm={unlink} onClose={() => setConfirm(false)} />
+        <Confirm title={t('Botdan uzasizmi?')} text={t("Telegram'ga xabarlar kelmay qoladi. Keyin istalgan vaqtda qayta ulash mumkin.")}
+          confirmLabel={t('Ha, uzish')} kind="danger" icon={Unlink} onConfirm={unlink} onClose={() => setConfirm(false)} />
       )}
     </div>
   )

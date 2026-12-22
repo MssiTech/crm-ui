@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, FilePlus, FileText, Inbox, Layers, Search } 
 import { get, qs } from '../api'
 import AppList from '../components/AppList'
 import { STATUSES } from '../labels'
+import { t } from '../i18n'
 
 const TABS = [
   ['inbox', "Ko'rib chiqish", Inbox],
@@ -37,10 +38,10 @@ export default function Applications() {
 
   // Qidiruvni yozish to'xtagandan keyin qo'llash
   useEffect(() => {
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (search !== (params.get('search') || '')) update({ search })
     }, 400)
-    return () => clearTimeout(t)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search])
 
@@ -50,28 +51,28 @@ export default function Applications() {
     <>
       <div className="page-head">
         <div>
-          <h1>Arizalar</h1>
-          <div className="sub">{data ? `Jami: ${data.count} ta` : 'Yuklanmoqda…'}</div>
+          <h1>{t('Arizalar')}</h1>
+          <div className="sub">{data ? t('Jami: {n} ta', { n: data.count }) : t('Yuklanmoqda…')}</div>
         </div>
-        <Link className="btn primary hide-mobile" to="/arizalar/yangi"><FilePlus /> Yangi ariza</Link>
+        <Link className="btn primary hide-mobile" to="/arizalar/yangi"><FilePlus /> {t('Yangi ariza')}</Link>
       </div>
       <div className="tabs">
         {TABS.map(([k, label, Icon]) => (
-          <button key={k} className={box === k ? 'active' : ''} onClick={() => update({ box: k })}><Icon />{label}</button>
+          <button key={k} className={box === k ? 'active' : ''} onClick={() => update({ box: k })}><Icon />{t(label)}</button>
         ))}
       </div>
       <div className="filters">
         <div className="input-wrap">
           <Search />
-          <input placeholder="Qidirish: ism, sabab…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder={t('Qidirish: ism, sabab…')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select value={status} onChange={(e) => update({ status: e.target.value })}>
-          <option value="">Barcha holatlar</option>
+          <option value="">{t('Barcha holatlar')}</option>
           {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
         </select>
         <select value={type} onChange={(e) => update({ type: e.target.value })}>
-          <option value="">Barcha turlar</option>
-          {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          <option value="">{t('Barcha turlar')}</option>
+          {types.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
       </div>
 
@@ -79,9 +80,9 @@ export default function Applications() {
 
       {data && pages > 1 && (
         <div className="pager">
-          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> Oldingi</button>
+          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
           <span className="muted small">{page} / {pages}</span>
-          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>Keyingi <ChevronRight /></button>
+          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
         </div>
       )}
     </>

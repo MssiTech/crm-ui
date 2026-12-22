@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, Flag, History, LoaderCircle, Paperclip, Play, Repeat, Send, Sparkles, Undo2, User, UserCheck,
+  FileText, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, Sparkles, Undo2, User,
+  UserCheck, X,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
 import { useAuth } from '../auth'
@@ -11,10 +12,11 @@ import { Confirm } from '../components/Modal'
 import Pill from '../components/Pill'
 import { Alert, Skeletons } from '../components/ui'
 import { dueText, fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
+import { t } from '../i18n'
 
 const EVENT_STYLE = {
   assign: [Send, 'tone-blue'], start: [Play, 'tone-violet'], report: [ClipboardCheck, 'tone-amber'],
-  accept: [CircleCheck, 'tone-green'], return: [Undo2, 'tone-red'],
+  accept: [CircleCheck, 'tone-green'], return: [Undo2, 'tone-red'], edit: [Pencil, 'tone-amber'],
 }
 
 function Files({ items }) {
@@ -26,11 +28,70 @@ function Files({ items }) {
         <li key={f.id}>
           <Paperclip size={14} />
           <span className="fname">{f.name}</span>
-          <button className="btn ghost sm" onClick={() => download(f.url, f.name).catch((e) => setErr(e.message))}><Download /> Yuklab olish</button>
+          <button className="btn ghost sm" onClick={() => download(f.url, f.name).catch((e) => setErr(e.message))}><Download /> {t('Yuklab olish')}</button>
         </li>
       ))}
       {err && <Alert kind="error">{err}</Alert>}
     </ul>
+  )
+}
+
+// Xodim yuborgan hisobotini rahbar qabul qilgunga qadar o'zgartiradi: matn, fayl qo'shish/olib tashlash
+function EditReport({ a, onDone, onCancel }) {
+  const [comment, setComment] = useState(a.report)
+  const [files, setFiles] = useState([])
+  const [remove, setRemove] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const toggle = (id) => setRemove((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]))
+
+  const save = async () => {
+    if (!comment.trim()) return setError(t('Bajarilgan ish haqida qisqacha hisobot yozing.'))
+    setBusy(true)
+    setError('')
+    try {
+      onDone(await upload(`/task-assignments/${a.id}/edit/`, { comment, files, remove_files: remove }), 'edit')
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="stack edit-report">
+      <p className="muted small">{t("Rahbar qabul qilgunga qadar hisobotni o'zgartirishingiz mumkin. O'zgartirilgan hisobotni AI qayta tekshiradi.")}</p>
+      <label className="field">
+        <span>{t('Hisobot')}</span>
+        <textarea rows={4} value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} />
+      </label>
+      {a.report_files?.length > 0 && (
+        <ul className="file-list">
+          {a.report_files.map((f) => {
+            const gone = remove.includes(f.id)
+            return (
+              <li key={f.id} className={gone ? 'removed' : ''}>
+                <Paperclip size={14} />
+                <span className="fname">{f.name}</span>
+                {gone && <span className="muted small">{t('olib tashlanadi')}</span>}
+                <button type="button" className="btn ghost sm icon" onClick={() => toggle(f.id)}
+                  aria-label={gone ? t('Qaytarish') : t('Olib tashlash')} title={gone ? t('Qaytarish') : t('Olib tashlash')}>
+                  {gone ? <RotateCcw /> : <X />}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      <div className="field"><FilePicker files={files} onChange={setFiles} label={t("Yangi fayl qo'shish")} /></div>
+      {error && <Alert kind="error">{error}</Alert>}
+      <div className="btn-group stretch">
+        <button className="btn success" disabled={busy} onClick={save}>
+          {busy ? <LoaderCircle className="spin" /> : <Send />} {t('Saqlash va qayta yuborish')}
+        </button>
+        <button className="btn soft" disabled={busy} onClick={onCancel}>{t('Bekor qilish')}</button>
+      </div>
+    </div>
   )
 }
 
@@ -54,7 +115,7 @@ function ActionBox({ a, onDone }) {
   const run = async (name) => {
     setConfirm(false)
     if ((name === 'report' || name === 'return') && !comment.trim()) {
-      return setError(name === 'report' ? 'Bajarilgan ish haqida qisqacha hisobot yozing.' : 'Qaytarish sababini yozing.')
+      return setError(name === 'report' ? t('Bajarilgan ish haqida qisqacha hisobot yozing.') : t('Qaytarish sababini yozing.'))
     }
     setBusy(name)
     setError('')
@@ -80,20 +141,20 @@ function ActionBox({ a, onDone }) {
   if (acts.includes('accept')) {
     return (
       <div className="card action-card stack">
-        <h2 style={{ margin: 0 }}><ClipboardCheck size={19} /> Ijroni tekshiring</h2>
-        <p className="muted small">Xodim hisobot yubordi. Ishni qabul qiling yoki izoh bilan qayta ishlashga qaytaring.</p>
+        <h2 style={{ margin: 0 }}><ClipboardCheck size={19} /> {t('Ijroni tekshiring')}</h2>
+        <p className="muted small">{t('Xodim hisobot yubordi. Ishni qabul qiling yoki izoh bilan qayta ishlashga qaytaring.')}</p>
         <label className="field">
-          <span>Izoh <span className="muted" style={{ fontWeight: 500 }}>— qaytarishda majburiy</span></span>
-          <textarea value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder="Izoh yoki kamchiliklar…" />
+          <span>{t('Izoh')} <span className="muted" style={{ fontWeight: 500 }}>{t('— qaytarishda majburiy')}</span></span>
+          <textarea value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Izoh yoki kamchiliklar…')} />
         </label>
         {error && <Alert kind="error">{error}</Alert>}
         <div className="btn-group stretch">
-          <Btn name="accept" kind="success" icon={Check}>Qabul qilish</Btn>
-          <Btn name="return" kind="danger-outline" icon={Undo2} onClick={() => (comment.trim() ? setConfirm(true) : run('return'))}>Qayta ishlashga qaytarish</Btn>
+          <Btn name="accept" kind="success" icon={Check}>{t('Qabul qilish')}</Btn>
+          <Btn name="return" kind="danger-outline" icon={Undo2} onClick={() => (comment.trim() ? setConfirm(true) : run('return'))}>{t('Qayta ishlashga qaytarish')}</Btn>
         </div>
         {confirm && (
-          <Confirm title="Qayta ishlashga qaytarasizmi?" text="Xodim izohingizni ko'radi va ishni qayta topshiradi."
-            confirmLabel="Ha, qaytarish" kind="danger" icon={Undo2} onConfirm={() => run('return')} onClose={() => setConfirm(false)} />
+          <Confirm title={t('Qayta ishlashga qaytarasizmi?')} text={t("Xodim izohingizni ko'radi va ishni qayta topshiradi.")}
+            confirmLabel={t('Ha, qaytarish')} kind="danger" icon={Undo2} onConfirm={() => run('return')} onClose={() => setConfirm(false)} />
         )}
       </div>
     )
@@ -101,19 +162,19 @@ function ActionBox({ a, onDone }) {
 
   return (
     <div className="card action-card stack">
-      <h2 style={{ margin: 0 }}><ClipboardList size={19} /> Ijro</h2>
+      <h2 style={{ margin: 0 }}><ClipboardList size={19} /> {t('Ijro')}</h2>
       {acts.includes('start') && a.status === 'yangi' && (
-        <p className="muted small">Ishni boshlaganingizni belgilang — rahbar ko'radi. Tayyor bo'lgach hisobot yuboring.</p>
+        <p className="muted small">{t("Ishni boshlaganingizni belgilang — rahbar ko'radi. Tayyor bo'lgach hisobot yuboring.")}</p>
       )}
       <label className="field">
-        <span>Hisobot</span>
-        <textarea rows={4} value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder="Nima qilindi, natija…" />
+        <span>{t('Hisobot')}</span>
+        <textarea rows={4} value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Nima qilindi, natija…')} />
       </label>
-      <div className="field"><FilePicker files={files} onChange={setFiles} label="Hisobotga fayl" /></div>
+      <div className="field"><FilePicker files={files} onChange={setFiles} label={t('Hisobotga fayl')} /></div>
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
-        {acts.includes('start') && <Btn name="start" kind="soft" icon={Play}>Bajarishni boshladim</Btn>}
-        <Btn name="report" kind="success" icon={Send}>Bajarildi — hisobot yuborish</Btn>
+        {acts.includes('start') && <Btn name="start" kind="soft" icon={Play}>{t('Bajarishni boshladim')}</Btn>}
+        <Btn name="report" kind="success" icon={Send}>{t('Bajarildi — hisobot yuborish')}</Btn>
       </div>
     </div>
   )
@@ -124,49 +185,53 @@ export default function TaskDetail() {
   const [a, setA] = useState(null)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
+  const [editing, setEditing] = useState(false)
 
   const load = useCallback(() => {
-    get(`/task-assignments/${id}/`).then(setA).catch((e) => setError(e.status === 404 ? 'Topshiriq topilmadi.' : e.message))
+    get(`/task-assignments/${id}/`).then(setA).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
   }, [id])
   useEffect(load, [load])
   // AI hisobotni tekshirayotgan paytda natijani kutamiz
   const pending = a?.ai_status === 'pending'
   useEffect(() => {
     if (!pending) return
-    const t = setInterval(() => get(`/task-assignments/${id}/`).then(setA).catch(() => {}), 5000)
-    return () => clearInterval(t)
+    const timer = setInterval(() => get(`/task-assignments/${id}/`).then(setA).catch(() => {}), 5000)
+    return () => clearInterval(timer)
   }, [pending, id])
 
   if (error && !a) return <Alert kind="error">{error}</Alert>
   if (!a) return <Skeletons n={3} />
 
-  const t = a.task
-  const pr = PRIORITIES[t.priority]
+  const tk = a.task
+  const pr = PRIORITIES[tk.priority]
   const MSG = {
-    start: 'Bajarish boshlandi.', report: 'Hisobot rahbarga yuborildi.',
-    accept: 'Ijro qabul qilindi.', return: 'Topshiriq qayta ishlashga qaytarildi.',
+    start: t('Bajarish boshlandi.'), report: t('Hisobot rahbarga yuborildi.'),
+    accept: t('Ijro qabul qilindi.'), return: t('Topshiriq qayta ishlashga qaytarildi.'),
+    edit: t("Hisobot o'zgartirildi va rahbarga yuborildi."),
   }
   const onDone = (d, name) => {
     window.dispatchEvent(new Event('notifications-changed')) // menyudagi sonlarni yangilash
     setA(d)
-    setMsg(name === 'report' && d.ai_status === 'pending'
-      ? 'Hisobot yuborildi. Avval AI topshiriqqa mosligini tekshiradi, keyin rahbarga boradi.'
-      : MSG[name])
+    setEditing(false)
+    const aiFirst = d.ai_status === 'pending'
+    setMsg(name === 'report' && aiFirst ? t('Hisobot yuborildi. Avval AI topshiriqqa mosligini tekshiradi, keyin rahbarga boradi.')
+      : name === 'edit' && aiFirst ? t("Hisobot o'zgartirildi. AI uni qayta tekshiradi, keyin rahbarga boradi.")
+        : MSG[name])
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
     <>
-      <Link to="/topshiriqlar" className="back-link"><ChevronLeft /> Topshiriqlar</Link>
+      <Link to="/topshiriqlar" className="back-link"><ChevronLeft /> {t('Topshiriqlar')}</Link>
       <div className="detail-head">
         <div>
-          <h1>{t.title}</h1>
+          <h1>{tk.title}</h1>
           <div className="row">
             <Pill def={TASK_STATUSES[a.status]} />
             <span className={`pill ${pr.tone.replace('tone-', '')}`}><Flag size={12} /> {pr.label}</span>
-            {a.is_co && <span className="pill violet">Hamkor ijrochi</span>}
-            {t.recurrence !== 'once' && <span className="pill gray"><Repeat size={12} /> {RECURRENCES[t.recurrence]}</span>}
-            {a.is_overdue && <span className="pill red solid"><AlarmClock size={12} /> Muddati o'tgan</span>}
+            {a.is_co && <span className="pill violet">{t('Hamkor ijrochi')}</span>}
+            {tk.recurrence !== 'once' && <span className="pill gray"><Repeat size={12} /> {RECURRENCES[tk.recurrence]}</span>}
+            {a.is_overdue && <span className="pill red solid"><AlarmClock size={12} /> {t("Muddati o'tgan")}</span>}
           </div>
         </div>
       </div>
@@ -176,49 +241,58 @@ export default function TaskDetail() {
 
       <div className="detail-grid">
         <div className="stack">
-          {a.allowed_actions.length > 0 && <ActionBox a={a} onDone={onDone} />}
+          {a.allowed_actions.some((x) => x !== 'edit') && <ActionBox a={a} onDone={onDone} />}
           <div className="card">
-            <h2><FileText size={19} /> Topshiriq</h2>
-            {t.description ? <div className="reason">{t.description}</div> : <p className="muted">Matn kiritilmagan.</p>}
+            <h2><FileText size={19} /> {t('Topshiriq')}</h2>
+            {tk.description ? <div className="reason">{tk.description}</div> : <p className="muted">{t('Matn kiritilmagan.')}</p>}
             <Files items={a.task_files} />
             <div className="divider" />
             <dl className="info-list">
-              <Info icon={User} label="Topshiriq berdi">{t.created_by_name}</Info>
-              <Info icon={UserCheck} label="Ijrochi">{a.assignee_name}{a.assignee_department ? ` · ${a.assignee_department}` : ''}</Info>
+              <Info icon={User} label={t('Topshiriq berdi')}>{tk.created_by_name}</Info>
+              <Info icon={UserCheck} label={t('Ijrochi')}>{a.assignee_name}{a.assignee_department ? ` · ${a.assignee_department}` : ''}</Info>
               {a.due_at && (
-                <Info icon={CalendarClock} label="Muddat">
+                <Info icon={CalendarClock} label={t('Muddat')}>
                   {fmtDateTime(a.due_at)}
                   {['yangi', 'bajarilmoqda', 'qaytarildi'].includes(a.status) && (
                     <div className={`small ${a.is_overdue ? 'text-danger' : 'muted'}`}>{dueText(a.due_at)}</div>
                   )}
                 </Info>
               )}
-              {a.period_start && <Info icon={Repeat} label="Davr">{fmtDate(a.period_start)} dan</Info>}
-              <Info icon={Clock} label="Berilgan">{fmtDateTime(a.created_at)}</Info>
+              {a.period_start && <Info icon={Repeat} label={t('Davr')}>{t('{date} dan', { date: fmtDate(a.period_start) })}</Info>}
+              <Info icon={Clock} label={t('Berilgan')}>{fmtDateTime(a.created_at)}</Info>
             </dl>
           </div>
           {a.report && (
             <div className="card">
-              <h2><ClipboardCheck size={19} /> Hisobot <span className="muted small" style={{ fontWeight: 500 }}>· {fmtDateTime(a.reported_at)}</span></h2>
-              <div className="reason">{a.report}</div>
-              <Files items={a.report_files} />
+              <div className="card-head-row">
+                <h2><ClipboardCheck size={19} /> {t('Hisobot')} <span className="muted small" style={{ fontWeight: 500 }}>· {fmtDateTime(a.reported_at)}</span></h2>
+                {a.allowed_actions.includes('edit') && !editing && (
+                  <button className="btn soft sm" onClick={() => { setEditing(true); setMsg('') }}><Pencil /> {t("O'zgartirish")}</button>
+                )}
+              </div>
+              {editing ? <EditReport a={a} onDone={onDone} onCancel={() => setEditing(false)} /> : (
+                <>
+                  <div className="reason">{a.report}</div>
+                  <Files items={a.report_files} />
+                </>
+              )}
               {a.old_report_files?.length > 0 && (
                 <details className="old-files">
-                  <summary className="muted small">Oldingi (qaytarilgan) hisobot fayllari · {a.old_report_files.length}</summary>
+                  <summary className="muted small">{t('Oldingi (qaytarilgan) hisobot fayllari')} · {a.old_report_files.length}</summary>
                   <Files items={a.old_report_files} />
                 </details>
               )}
               <AiCheck a={a} />
               {a.review_comment && (
                 <Alert kind={a.status === 'qaytarildi' ? 'error' : 'success'} style={{ marginTop: 12 }}>
-                  <b>Rahbar izohi:</b> {a.review_comment}
+                  <b>{t('Rahbar izohi:')}</b> {a.review_comment}
                 </Alert>
               )}
             </div>
           )}
         </div>
         <div className="card">
-          <h2><History size={19} /> Tarix</h2>
+          <h2><History size={19} /> {t('Tarix')}</h2>
           <ul className="timeline">
             {a.events.map((e) => {
               const [Icon, tone] = EVENT_STYLE[e.action] || [Clock, 'tone-blue']
@@ -249,7 +323,7 @@ function AiCheck({ a }) {
   if (a.ai_status === 'pending') {
     return (
       <div className="ai-check">
-        <LoaderCircle className="spin" size={16} /> AI hisobotni topshiriqqa mosligini tekshirmoqda…
+        <LoaderCircle className="spin" size={16} /> {t('AI hisobotni topshiriqqa mosligini tekshirmoqda…')}
       </div>
     )
   }
@@ -258,20 +332,20 @@ function AiCheck({ a }) {
     return (
       <div className={`ai-check ${tone}`}>
         <div className="ai-head">
-          <Sparkles size={16} /> <b>AI xulosasi:</b>
-          <span className={`pill ${tone}`}>{label}{a.ai_score != null ? ` · ${a.ai_score}%` : ''}</span>
+          <Sparkles size={16} /> <b>{t('AI xulosasi:')}</b>
+          <span className={`pill ${tone}`}>{t(label)}{a.ai_score != null ? ` · ${a.ai_score}%` : ''}</span>
         </div>
         {a.ai_summary && <p>{a.ai_summary}</p>}
         <small className="muted">
           {mine
-            ? "Bu AI yordamchining dastlabki bahosi — yakuniy qarorni rahbar qabul qiladi."
-            : "AI yordamchi baho beradi — yakuniy qarorni o'zingiz qabul qilasiz."}
+            ? t('Bu AI yordamchining dastlabki bahosi — yakuniy qarorni rahbar qabul qiladi.')
+            : t("AI yordamchi baho beradi — yakuniy qarorni o'zingiz qabul qilasiz.")}
         </small>
       </div>
     )
   }
   if (a.ai_status === 'error' && a.ai_summary) {
-    return <div className="ai-check"><Sparkles size={16} /> AI tekshira olmadi: {a.ai_summary}</div>
+    return <div className="ai-check"><Sparkles size={16} /> {t('AI tekshira olmadi:')} {a.ai_summary}</div>
   }
   return null
 }

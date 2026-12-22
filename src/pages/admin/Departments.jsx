@@ -1,5 +1,6 @@
 import { Building2 } from 'lucide-react'
 import SimpleCrud from './SimpleCrud'
+import { t } from '../../i18n'
 
 export default function Departments() {
   return (
@@ -15,7 +16,7 @@ export default function Departments() {
       ]}
       columns={[
         { key: 'name', label: 'Nomi', primary: true, render: (d) => <b>{d.name}</b> },
-        { key: 'is_active', label: 'Holati', render: (d) => <span className={`tag ${d.is_active ? 'on' : 'off'}`}>{d.is_active ? 'Faol' : 'Nofaol'}</span> },
+        { key: 'is_active', label: 'Holati', render: (d) => <span className={`tag ${d.is_active ? 'on' : 'off'}`}>{d.is_active ? t('Faol') : t('Nofaol')}</span> },
       ]}
     />
   )

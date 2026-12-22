@@ -3,6 +3,7 @@ import { FolderOpen, Pencil, Plus, Save } from 'lucide-react'
 import { get, patch, post } from '../../api'
 import Modal from '../../components/Modal'
 import { Alert, Empty, Skeletons } from '../../components/ui'
+import { t } from '../../i18n'
 
 /**
  * Bo'limlar va ariza turlari uchun umumiy ro'yxat + forma.
@@ -37,27 +38,27 @@ export default function SimpleCrud({ title, subtitle, icon, endpoint, fields, co
     <>
       <div className="page-head">
         <div>
-          <h1>{title}</h1>
-          <div className="sub">{subtitle}{items ? ` · ${items.length} ta` : ''}</div>
+          <h1>{t(title)}</h1>
+          <div className="sub">{t(subtitle)}{items ? ` · ${t('{n} ta', { n: items.length })}` : ''}</div>
         </div>
-        <button className="btn primary" onClick={() => openEdit({ ...defaults })}><Plus /> Qo'shish</button>
+        <button className="btn primary" onClick={() => openEdit({ ...defaults })}><Plus /> {t("Qo'shish")}</button>
       </div>
       {!items ? <Skeletons n={2} /> : !items.length ? (
-        <div className="card"><Empty icon={FolderOpen} title="Hali hech narsa qo'shilmagan">"Qo'shish" tugmasini bosing</Empty></div>
+        <div className="card"><Empty icon={FolderOpen} title={t("Hali hech narsa qo'shilmagan")}>{t("«Qo'shish» tugmasini bosing")}</Empty></div>
       ) : (
         <div className="card flush table-wrap">
           <table className="responsive">
-            <thead><tr>{columns.map((c) => <th key={c.key}>{c.label}</th>)}<th /></tr></thead>
+            <thead><tr>{columns.map((c) => <th key={c.key}>{t(c.label)}</th>)}<th /></tr></thead>
             <tbody>
               {items.map((it) => (
                 <tr key={it.id} className={it.is_active === false ? 'inactive' : ''}>
                   {columns.map((c) => (
-                    <td key={c.key} data-label={c.label} className={c.primary ? 'primary-cell' : ''}>
+                    <td key={c.key} data-label={t(c.label)} className={c.primary ? 'primary-cell' : ''}>
                       {c.render ? c.render(it) : it[c.key]}
                     </td>
                   ))}
                   <td className="actions">
-                    <button className="btn sm" onClick={() => openEdit(it)}><Pencil /> Tahrirlash</button>
+                    <button className="btn sm" onClick={() => openEdit(it)}><Pencil /> {t('Tahrirlash')}</button>
                   </td>
                 </tr>
               ))}
@@ -66,27 +67,27 @@ export default function SimpleCrud({ title, subtitle, icon, endpoint, fields, co
         </div>
       )}
       {editing && (
-        <Modal title={editing.id ? 'Tahrirlash' : "Qo'shish"} icon={icon} onClose={() => setEditing(null)}>
+        <Modal title={editing.id ? t('Tahrirlash') : t("Qo'shish")} icon={icon} onClose={() => setEditing(null)}>
           <form className="stack" onSubmit={save}>
             {fields.map((f) =>
               f.type === 'checkbox' ? (
                 <label key={f.key} className="check">
-                  <input type="checkbox" checked={!!editing[f.key]} onChange={set(f.key, 'checkbox')} /> {f.label}
+                  <input type="checkbox" checked={!!editing[f.key]} onChange={set(f.key, 'checkbox')} /> {t(f.label)}
                 </label>
               ) : (
                 <label key={f.key} className="field">
-                  <span>{f.label}</span>
+                  <span>{t(f.label)}</span>
                   {f.type === 'textarea'
                     ? <textarea value={editing[f.key] || ''} onChange={set(f.key)} />
                     : <input value={editing[f.key] || ''} onChange={set(f.key)} required={f.required} />}
-                  {f.hint && <small className="hint">{f.hint}</small>}
+                  {f.hint && <small className="hint">{t(f.hint)}</small>}
                 </label>
               ),
             )}
             {error && <Alert kind="error">{error}</Alert>}
             <div className="modal-foot">
-              <button type="button" className="btn" onClick={() => setEditing(null)}>Bekor qilish</button>
-              <button className="btn primary"><Save /> Saqlash</button>
+              <button type="button" className="btn" onClick={() => setEditing(null)}>{t('Bekor qilish')}</button>
+              <button className="btn primary"><Save /> {t('Saqlash')}</button>
             </div>
           </form>
         </Modal>

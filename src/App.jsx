@@ -24,6 +24,7 @@ import TicketReport from './pages/TicketReport'
 import LegalPage, { LEGAL_PATHS } from './pages/LegalPage'
 import Legal from './pages/admin/Legal'
 import ConsentGate from './components/ConsentGate'
+import { t } from './i18n'
 
 function RequireAdmin({ children }) {
   const { user } = useAuth()
@@ -38,7 +39,7 @@ function RequireManager({ children }) {
 
 export default function App() {
   const { user, loading } = useAuth()
-  if (loading) return <div className="center-screen">Yuklanmoqda…</div>
+  if (loading) return <div className="center-screen">{t('Yuklanmoqda…')}</div>
   if (!user) {
     return (
       <Routes>

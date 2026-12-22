@@ -982,3 +982,69 @@ tr.clickable:hover td { background: var(--surface-2); }
 .crash-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
 .crash-details { margin-top: 16px; text-align: left; }
 .crash-details pre { margin-top: 8px; padding: 10px; background: #f1f5f9; border-radius: 8px; font-size: .78rem; white-space: pre-wrap; word-break: break-word; }
+
+/* ---- Til tanlash (UZ / ЎЗ / RU) ---- */
+.lang-switch {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px; flex-shrink: 0;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.lang-switch .lang-icon { width: 16px; height: 16px; color: var(--muted); margin: 0 4px 0 5px; }
+.lang-switch button {
+  border: 0; background: none; cursor: pointer; font: inherit; font-size: .78rem; font-weight: 700;
+  color: var(--muted); padding: 5px 8px; border-radius: 7px; line-height: 1; letter-spacing: .02em;
+}
+.lang-switch button:hover { color: var(--text, #0f1b2a); background: var(--primary-50); }
+.lang-switch button.active { background: var(--primary); color: #fff; }
+.login-lang { display: flex; justify-content: flex-end; margin-bottom: 14px; }
+.consent-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 960px) {
+  /* Telefonda topbar to'q yashil — tugmalar shaffof fonda */
+  .topbar .lang-switch { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.18); }
+  .topbar .lang-switch .lang-icon { display: none; }
+  .topbar .lang-switch button { color: rgba(255,255,255,.8); padding: 5px 6px; }
+  .topbar .lang-switch button:hover { background: rgba(255,255,255,.12); color: #fff; }
+  .topbar .lang-switch button.active { background: #fff; color: var(--primary-700); }
+  .topbar-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .login-lang .lang-switch { background: rgba(255,255,255,.95); }
+}
+@media (max-width: 380px) {
+  .topbar .lang-switch button { padding: 5px 4px; font-size: .72rem; }
+}
+@media print { .lang-switch { display: none !important; } }
+
+/* Hisobotni o'zgartirish (rahbar qabul qilgunga qadar) */
+.card-head-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.card-head-row h2 { margin: 0; }
+.edit-report .file-list li.removed { opacity: .6; border-style: dashed; }
+.edit-report .file-list li.removed .fname { text-decoration: line-through; }
+
+/* Bosh sahifa: xodimlar reytingi */
+.rating-card { padding: 16px; }
+.rating-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.rating-nav { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 600; font-size: .9rem; white-space: nowrap; }
+.rating-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.rating-mine { margin-top: 6px; }
+.rating-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.rating-row.me { border-color: var(--primary-100); background: var(--primary-50); }
+.rating-place { width: 30px; flex: none; text-align: center; font-weight: 700; color: var(--text-2); font-size: 1.05rem; }
+.rating-who { flex: 1; min-width: 0; }
+.rating-name { font-weight: 600; display: flex; align-items: center; gap: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rating-who .small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rating-score { display: flex; align-items: center; gap: 8px; flex: none; }
+.rating-score b { min-width: 40px; text-align: right; }
+.rating-bar { width: 90px; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.rating-bar span { display: block; height: 100%; border-radius: inherit; }
+.rating-bar .green { background: var(--success); }
+.rating-bar .teal { background: var(--primary); }
+.rating-bar .amber { background: var(--warning); }
+.rating-bar .red { background: var(--danger); }
+.rating-done { min-width: 34px; text-align: right; }
+.rating-gap { text-align: center; color: var(--muted); line-height: 1; }
+.rating-foot { margin-top: 12px; line-height: 1.5; }
+.rating-empty { margin: 8px 0; }
+@media (max-width: 640px) {
+  .rating-nav { margin-left: 0; width: 100%; justify-content: space-between; }
+  .rating-bar, .rating-done { display: none; }
+  .rating-score .pill { display: none; }
+  .rating-row { gap: 8px; padding: 8px; }
+}

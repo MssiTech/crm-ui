@@ -5,10 +5,12 @@ import {
   Bell, Building2, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   MessageSquarePlus, Plus, Scale, Send, Stethoscope, Tags, Users, X,
 } from 'lucide-react'
-import { get } from '../api'
+import { get, patch } from '../api'
 import { canSeeKpi } from '../pages/Kpi'
 import { useAuth } from '../auth'
-import { ORG_SHORT, ROLES } from '../labels'
+import { orgShort, ROLES } from '../labels'
+import LangSwitch from './LangSwitch'
+import { t, useLang } from '../i18n'
 
 const TITLES = [
   ['/topshiriqlar/yangi', 'Topshiriq berish'],
@@ -51,9 +53,9 @@ function NewMenu({ user, className = '', children, up }) {
   }, [open])
   const go = (to) => { setOpen(false); nav(to) }
   const items = [
-    ['/arizalar/yangi', FilePlus, 'Ariza yozish', "Ta'til, ishga kirish va boshqalar", 'tone-teal'],
-    ['/murojaatlar/yangi', MessageSquarePlus, 'AKT ga murojaat', 'Internet, kompyuter, printer…', 'tone-blue'],
-    ...(user.can_assign_tasks ? [['/topshiriqlar/yangi', ClipboardPlus, 'Topshiriq berish', 'Xodimlarga topshiriq', 'tone-violet']] : []),
+    ['/arizalar/yangi', FilePlus, t('Ariza yozish'), t("Ta'til, ishga kirish va boshqalar"), 'tone-teal'],
+    ['/murojaatlar/yangi', MessageSquarePlus, t('AKT ga murojaat'), t('Internet, kompyuter, printer…'), 'tone-blue'],
+    ...(user.can_assign_tasks ? [['/topshiriqlar/yangi', ClipboardPlus, t('Topshiriq berish'), t('Xodimlarga topshiriq'), 'tone-violet']] : []),
   ]
   return (
     <div className={`new-menu ${up ? 'up' : ''}`} ref={ref}>
@@ -74,6 +76,11 @@ function NewMenu({ user, className = '', children, up }) {
 
 export default function Layout() {
   const { user, logout } = useAuth()
+  const { lang } = useLang()
+  // Til tanlovini profilga ham saqlash — Telegram bot xabarlari shu tilda keladi
+  useEffect(() => {
+    if (user && user.lang !== lang) patch('/auth/me/', { lang }).then((u) => { user.lang = u?.lang ?? lang }).catch(() => {})
+  }, [user, lang])
   const [open, setOpen] = useState(false)
   const [counts, setCounts] = useState({})
   const unread = counts.unread || 0
@@ -87,18 +94,19 @@ export default function Layout() {
     let alive = true
     const load = () => get('/notifications/counters/').then((d) => alive && setCounts(d)).catch(() => {})
     load()
-    const t = setInterval(load, 30000)
+    const timer = setInterval(load, 30000)
     window.addEventListener('notifications-changed', load)
     return () => {
       alive = false
-      clearInterval(t)
+      clearInterval(timer)
       window.removeEventListener('notifications-changed', load)
     }
   }, [loc.pathname])
 
   const isAdmin = user.role === 'admin'
   const canManage = user.can_manage // Admin va Kadr
-  const title = TITLES.find(([p]) => loc.pathname.startsWith(p))?.[1] || ORG_SHORT
+  const found = TITLES.find(([p]) => loc.pathname.startsWith(p))?.[1]
+  const title = found ? t(found) : orgShort()
   const badge = unread > 99 ? '99+' : unread
 
   const Item = ({ to, icon: Icon, children, end, count }) => (
@@ -114,32 +122,32 @@ export default function Layout() {
       <aside className="sidebar">
         <div className="sidebar-head">
           <div className="logo"><Stethoscope /></div>
-          <div className="logo-text">{ORG_SHORT}<small>Xodimlar portali</small></div>
-          <button className="btn ghost icon sidebar-close" onClick={() => setOpen(false)} aria-label="Yopish"><X /></button>
+          <div className="logo-text">{orgShort()}<small>{t('Xodimlar portali')}</small></div>
+          <button className="btn ghost icon sidebar-close" onClick={() => setOpen(false)} aria-label={t('Yopish')}><X /></button>
         </div>
         <nav>
-          <NewMenu user={user} className="btn primary block nav-cta"><Plus /> Yangi</NewMenu>
-          <Item to="/" end icon={House}>Bosh sahifa</Item>
-          <Item to="/topshiriqlar" icon={ClipboardList} count={counts.tasks}>Topshiriqlar</Item>
-          {canSeeKpi(user) && <Item to="/kpi" icon={Gauge}>Xodimlar KPI</Item>}
-          <Item to="/arizalar" icon={FileText} count={counts.applications}>Arizalar</Item>
-          <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>AKT murojaatlari</Item>
-          <Item to="/bildirishnomalar" icon={Bell} count={badge}>Bildirishnomalar</Item>
+          <NewMenu user={user} className="btn primary block nav-cta"><Plus /> {t('Yangi')}</NewMenu>
+          <Item to="/" end icon={House}>{t('Bosh sahifa')}</Item>
+          <Item to="/topshiriqlar" icon={ClipboardList} count={counts.tasks}>{t('Topshiriqlar')}</Item>
+          {canSeeKpi(user) && <Item to="/kpi" icon={Gauge}>{t('Xodimlar KPI')}</Item>}
+          <Item to="/arizalar" icon={FileText} count={counts.applications}>{t('Arizalar')}</Item>
+          <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>{t('AKT murojaatlari')}</Item>
+          <Item to="/bildirishnomalar" icon={Bell} count={badge}>{t('Bildirishnomalar')}</Item>
           {canManage && (
             <>
-              <div className="nav-section">Boshqaruv</div>
-              <Item to="/admin/foydalanuvchilar" icon={Users}>Foydalanuvchilar</Item>
-              <Item to="/admin/bolimlar" icon={Building2}>Bo'limlar</Item>
-              <Item to="/admin/ariza-turlari" icon={Tags}>Ariza turlari</Item>
-              {isAdmin && <Item to="/admin/huquqiy-hujjatlar" icon={Scale}>Huquqiy hujjatlar</Item>}
+              <div className="nav-section">{t('Boshqaruv')}</div>
+              <Item to="/admin/foydalanuvchilar" icon={Users}>{t('Foydalanuvchilar')}</Item>
+              <Item to="/admin/bolimlar" icon={Building2}>{t("Bo'limlar")}</Item>
+              <Item to="/admin/ariza-turlari" icon={Tags}>{t('Ariza turlari')}</Item>
+              {isAdmin && <Item to="/admin/huquqiy-hujjatlar" icon={Scale}>{t('Huquqiy hujjatlar')}</Item>}
             </>
           )}
-          <div className="nav-section">Hisob</div>
-          <Item to="/profil" icon={KeyRound}>Profil va parol</Item>
-          <Link to="/profil#telegram" className="nav-link"><Send /><span>Telegram bot</span></Link>
+          <div className="nav-section">{t('Hisob')}</div>
+          <Item to="/profil" icon={KeyRound}>{t('Profil va parol')}</Item>
+          <Link to="/profil#telegram" className="nav-link"><Send /><span>{t('Telegram bot')}</span></Link>
           <div className="nav-legal">
-            <Link to="/maxfiylik-siyosati">Maxfiylik siyosati</Link>
-            <Link to="/foydalanish-shartlari">Foydalanish shartlari</Link>
+            <Link to="/maxfiylik-siyosati">{t('Maxfiylik siyosati')}</Link>
+            <Link to="/foydalanish-shartlari">{t('Foydalanish shartlari')}</Link>
           </div>
         </nav>
         <div className="sidebar-foot">
@@ -149,7 +157,7 @@ export default function Layout() {
               <div className="me-name">{user.full_name || user.username}</div>
               <div className="me-role">{ROLES[user.role]}{user.department_name ? ` · ${user.department_name}` : ''}</div>
             </div>
-            <button className="btn ghost sm icon" onClick={logout} title="Chiqish" aria-label="Chiqish"><LogOut /></button>
+            <button className="btn ghost sm icon" onClick={logout} title={t('Chiqish')} aria-label={t('Chiqish')}><LogOut /></button>
           </div>
         </div>
       </aside>
@@ -157,34 +165,36 @@ export default function Layout() {
 
       <div className="main">
         <header className="topbar">
-          <button className="btn ghost icon menu-btn" onClick={() => setOpen(true)} aria-label="Menyu">
+          <button className="btn ghost icon menu-btn" onClick={() => setOpen(true)} aria-label={t('Menyu')}>
             <Menu />
           </button>
           <div className="topbar-title">{title}</div>
           <div className="topbar-spacer" />
-          <NavLink to="/bildirishnomalar" className="btn ghost icon bell" aria-label="Bildirishnomalar">
+          <LangSwitch />
+          <NavLink to="/bildirishnomalar" className="btn ghost icon bell" aria-label={t('Bildirishnomalar')}>
             <Bell />
             {unread > 0 && <span className="dot">{badge}</span>}
           </NavLink>
         </header>
         <main className="content">
-          <Outlet />
+          {/* til almashganda sahifa qayta o'rnatiladi — backend matnlari ham yangi tilda keladi */}
+          <Outlet key={lang} />
         </main>
       </div>
 
       {/* Telefon uchun pastki menyu */}
       <nav className="bottom-nav">
-        <NavLink to="/" end><House />Bosh sahifa</NavLink>
+        <NavLink to="/" end><House />{t('Bosh sahifa')}</NavLink>
         <NavLink to="/topshiriqlar">
-          <ClipboardList />Topshiriqlar
+          <ClipboardList />{t('Topshiriqlar')}
           {counts.tasks > 0 && <span className="bn-dot">{counts.tasks}</span>}
         </NavLink>
         <NewMenu user={user} className="fab-btn" up><span className="fab"><Plus /></span></NewMenu>
         <NavLink to="/murojaatlar">
-          <Headset />Murojaatlar
+          <Headset />{t('Murojaatlar')}
           {counts.tickets > 0 && <span className="bn-dot">{counts.tickets}</span>}
         </NavLink>
-        <button onClick={() => setOpen(true)}><Menu />Menyu</button>
+        <button onClick={() => setOpen(true)}><Menu />{t('Menyu')}</button>
       </nav>
     </div>
   )

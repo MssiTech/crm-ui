@@ -5,6 +5,7 @@ import { useAuth } from '../auth'
 import { capitalize, renderTemplate, templateValues, usesDate, usesReason } from '../templating'
 import Letter from './Letter'
 import { Alert } from './ui'
+import { t } from '../i18n'
 
 // Ariza turidagi qo'shimcha maydon (hissa, bo'lim, oy va h.k.)
 function ExtraField({ field, value, onChange, departments }) {
@@ -14,14 +15,14 @@ function ExtraField({ field, value, onChange, departments }) {
   if (field.type === 'select') {
     input = (
       <select value={value} onChange={set} required={required}>
-        <option value="">— Tanlang —</option>
+        <option value="">{t('— Tanlang —')}</option>
         {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
     )
   } else if (field.type === 'department') {
     input = (
       <select value={value} onChange={set} required={required}>
-        <option value="">— Bo'limni tanlang —</option>
+        <option value="">{t("— Bo'limni tanlang —")}</option>
         {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
       </select>
     )
@@ -36,7 +37,7 @@ function ExtraField({ field, value, onChange, departments }) {
   }
   return (
     <label className="field">
-      <span>{field.label}{!required && <small className="muted"> (ixtiyoriy)</small>}</span>
+      <span>{field.label}{!required && <small className="muted"> {t('(ixtiyoriy)')}</small>}</span>
       {input}
     </label>
   )
@@ -64,7 +65,7 @@ export default function AppForm({ initial, submitLabel, onSubmit, onCancel, layo
     get('/departments/?is_active=true&page_size=200').then((d) => setDepartments(d.results)).catch(() => {})
   }, [])
 
-  const selected = types.find((t) => String(t.id) === String(form.type))
+  const selected = types.find((x) => String(x.id) === String(form.type))
   const fields = selected?.extra_fields || []
   const needReason = selected ? usesReason(selected) : true
   const needDate = usesDate(selected)
@@ -100,10 +101,10 @@ export default function AppForm({ initial, submitLabel, onSubmit, onCancel, layo
   const formEl = (
     <form className="stack" onSubmit={submit}>
       <label className="field">
-        <span>Ariza turi</span>
+        <span>{t('Ariza turi')}</span>
         <select value={form.type} onChange={set('type')} required>
-          <option value="">— Tanlang —</option>
-          {types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+          <option value="">{t('— Tanlang —')}</option>
+          {types.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
         {selected?.description && <small className="hint">{selected.description}</small>}
       </label>
@@ -112,12 +113,12 @@ export default function AppForm({ initial, submitLabel, onSubmit, onCancel, layo
           {needDate && (
             <div className="grid-2">
               <label className="field">
-                <span>{selected.has_end_date ? 'Boshlanish sanasi' : 'Qaysi sanadan'}</span>
+                <span>{selected.has_end_date ? t('Boshlanish sanasi') : t('Qaysi sanadan')}</span>
                 <input type="date" value={form.start_date || ''} onChange={set('start_date')} required />
               </label>
               {selected.has_end_date && (
                 <label className="field">
-                  <span>Tugash sanasi</span>
+                  <span>{t('Tugash sanasi')}</span>
                   <input type="date" value={form.end_date || ''} min={form.start_date} onChange={set('end_date')} required />
                 </label>
               )}
@@ -135,12 +136,12 @@ export default function AppForm({ initial, submitLabel, onSubmit, onCancel, layo
           )}
           {needReason && (
             <label className="field">
-              <span>Sabab</span>
+              <span>{t('Sabab')}</span>
               <textarea
                 value={form.reason} onChange={set('reason')} required rows={3}
-                placeholder={selected.body_template ? 'Masalan: oilaviy sharoit' : 'Arizangiz matnini yozing'}
+                placeholder={selected.body_template ? t('Masalan: oilaviy sharoit') : t('Arizangiz matnini yozing')}
               />
-              {selected.body_template && <small className="hint">Sabab ariza matniga avtomatik qo'yiladi</small>}
+              {selected.body_template && <small className="hint">{t("Sabab ariza matniga avtomatik qo'yiladi")}</small>}
             </label>
           )}
         </>
@@ -148,23 +149,23 @@ export default function AppForm({ initial, submitLabel, onSubmit, onCancel, layo
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
         <button className="btn primary" disabled={busy || !selected}>
-          {busy ? <LoaderCircle className="spin" /> : <Send />} {busy ? 'Yuborilmoqda…' : submitLabel}
+          {busy ? <LoaderCircle className="spin" /> : <Send />} {busy ? t('Yuborilmoqda…') : submitLabel}
         </button>
-        {onCancel && <button type="button" className="btn" onClick={onCancel}>Bekor qilish</button>}
+        {onCancel && <button type="button" className="btn" onClick={onCancel}>{t('Bekor qilish')}</button>}
       </div>
     </form>
   )
 
   const preview = (
     <div className="preview-col">
-      <div className="preview-label"><Eye size={15} /> Arizangiz shunday ko'rinadi</div>
+      <div className="preview-label"><Eye size={15} /> {t("Arizangiz shunday ko'rinadi")}</div>
       <Letter
         title={selected?.doc_title}
         header={header}
         body={selected ? (body || (needReason ? form.reason : '')) : ''}
         fio={vals.fio}
         date={vals.bugun}
-        empty={selected ? "Maydonlarni to'ldiring" : 'Avval ariza turini tanlang'}
+        empty={selected ? t("Maydonlarni to'ldiring") : t('Avval ariza turini tanlang')}
       />
     </div>
   )

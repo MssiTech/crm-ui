@@ -6,6 +6,7 @@ import { useAuth } from '../auth'
 import TaskList from '../components/TaskList'
 import GivenTaskList from '../components/GivenTaskList'
 import { PRIORITIES, TASK_STATUSES } from '../labels'
+import { t } from '../i18n'
 
 export default function Tasks() {
   const { user } = useAuth()
@@ -33,25 +34,25 @@ export default function Tasks() {
   }
 
   useEffect(() => {
-    const t = setTimeout(() => { if (search !== (params.get('search') || '')) update({ search }) }, 400)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => { if (search !== (params.get('search') || '')) update({ search }) }, 400)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search])
 
   const pages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1
-  const tabs = onlyGiven ? [] : [['mine', 'Menga berilgan', Inbox], ...(leader ? [['given', 'Men bergan', Send]] : [])]
+  const tabs = onlyGiven ? [] : [['mine', t('Menga berilgan'), Inbox], ...(leader ? [['given', t('Men bergan'), Send]] : [])]
 
   return (
     <>
       <div className="page-head">
         <div>
-          <h1>Topshiriqlar</h1>
-          <div className="sub">{data ? `Jami: ${data.count} ta` : 'Yuklanmoqda…'}</div>
+          <h1>{t('Topshiriqlar')}</h1>
+          <div className="sub">{data ? t('Jami: {n} ta', { n: data.count }) : t('Yuklanmoqda…')}</div>
         </div>
         {leader && (
           <div className="btn-group">
-            <Link className="btn soft" to="/topshiriqlar/fayldan"><FileUp /> Fayldan</Link>
-            <Link className="btn primary" to="/topshiriqlar/yangi"><ClipboardPlus /> Topshiriq berish</Link>
+            <Link className="btn soft" to="/topshiriqlar/fayldan"><FileUp /> {t('Fayldan')}</Link>
+            <Link className="btn primary" to="/topshiriqlar/yangi"><ClipboardPlus /> {t('Topshiriq berish')}</Link>
           </div>
         )}
       </div>
@@ -65,34 +66,34 @@ export default function Tasks() {
       <div className="filters four">
         <div className="input-wrap">
           <Search />
-          <input placeholder="Qidirish: sarlavha, ijrochi…" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input placeholder={t('Qidirish: sarlavha, ijrochi…')} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         {box !== 'given' && <select value={status} onChange={(e) => update({ status: e.target.value })}>
-          <option value="">Barcha holatlar</option>
+          <option value="">{t('Barcha holatlar')}</option>
           {Object.entries(TASK_STATUSES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>}
         <select value={priority} onChange={(e) => update({ priority: e.target.value })}>
-          <option value="">Har qanday muhimlik</option>
+          <option value="">{t('Har qanday muhimlik')}</option>
           {Object.entries(PRIORITIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         {box !== 'given' && <label className="check filter-check">
           <input type="checkbox" checked={!!overdue} onChange={(e) => update({ overdue: e.target.checked ? '1' : '' })} />
-          Muddati o'tganlar
+          {t("Muddati o'tganlar")}
         </label>}
       </div>
 
       {box === 'given' ? <GivenTaskList items={data?.results} /> : <TaskList
         items={data?.results}
         showAssignee={box === 'given'}
-        empty={box === 'given' ? "Siz hali topshiriq bermagansiz" : "Sizga topshiriq berilmagan"}
-        emptyHint={box === 'given' ? <Link to="/topshiriqlar/yangi" className="btn soft sm" style={{ marginTop: 12 }}><ClipboardList /> Topshiriq berish</Link> : null}
+        empty={box === 'given' ? t('Siz hali topshiriq bermagansiz') : t('Sizga topshiriq berilmagan')}
+        emptyHint={box === 'given' ? <Link to="/topshiriqlar/yangi" className="btn soft sm" style={{ marginTop: 12 }}><ClipboardList /> {t('Topshiriq berish')}</Link> : null}
       />}
 
       {data && pages > 1 && (
         <div className="pager">
-          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> Oldingi</button>
+          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
           <span className="muted small">{page} / {pages}</span>
-          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>Keyingi <ChevronRight /></button>
+          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
         </div>
       )}
     </>

@@ -10,6 +10,7 @@ import { Confirm } from '../components/Modal'
 import TaskList from '../components/TaskList'
 import { Alert, Skeletons } from '../components/ui'
 import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
+import { t } from '../i18n'
 
 export default function GivenTaskDetail() {
   const { id } = useParams()
@@ -25,7 +26,7 @@ export default function GivenTaskDetail() {
   const [confirm, setConfirm] = useState(false)
 
   const loadTask = useCallback(() => {
-    get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? 'Topshiriq topilmadi.' : e.message))
+    get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
   }, [id])
   const loadSum = useCallback(() => {
     get(`/tasks/${id}/summary/${qs({ period })}`).then((d) => { setSum(d); if (!period && d.period_start) setPeriod(d.period_start) })
@@ -39,8 +40,8 @@ export default function GivenTaskDetail() {
   useEffect(loadSum, [loadSum])
   useEffect(loadList, [loadList])
   useEffect(() => {
-    const t = setTimeout(() => setFilter((f) => (f.search === search ? f : { ...f, search, page: 1 })), 400)
-    return () => clearTimeout(t)
+    const timer = setTimeout(() => setFilter((f) => (f.search === search ? f : { ...f, search, page: 1 })), 400)
+    return () => clearTimeout(timer)
   }, [search])
 
   if (error && !task) return <Alert kind="error">{error}</Alert>
@@ -56,7 +57,7 @@ export default function GivenTaskDetail() {
     setBusy(true)
     try {
       const r = await post(`/tasks/${id}/accept-all/`, { period })
-      setMsg(`${r.accepted} ta hisobot qabul qilindi.`)
+      setMsg(t('{n} ta hisobot qabul qilindi.', { n: r.accepted }))
       loadSum()
       loadList()
       loadTask()
@@ -70,17 +71,17 @@ export default function GivenTaskDetail() {
   const toggleStop = async () => setTask(await post(`/tasks/${id}/stop/`))
 
   const cards = [
-    ['Jami ijrochi', s.total, Users, 'tone-teal', ''],
-    ['Qabul qilingan', s.qabul_qilindi, CircleCheck, 'tone-green', 'qabul_qilindi'],
-    ['Tekshiruvda', s.bajarildi, ClipboardCheck, 'tone-amber', 'bajarildi'],
-    ['Bajarilmoqda', s.bajarilmoqda, Hourglass, 'tone-violet', 'bajarilmoqda'],
-    ['Boshlanmagan', s.yangi, FileText, 'tone-blue', 'yangi'],
-    ["Muddati o'tgan", s.overdue, AlarmClock, 'tone-red', ''],
+    [t('Jami ijrochi'), s.total, Users, 'tone-teal', ''],
+    [t('Qabul qilingan'), s.qabul_qilindi, CircleCheck, 'tone-green', 'qabul_qilindi'],
+    [t('Tekshiruvda'), s.bajarildi, ClipboardCheck, 'tone-amber', 'bajarildi'],
+    [t('Bajarilmoqda'), s.bajarilmoqda, Hourglass, 'tone-violet', 'bajarilmoqda'],
+    [t('Boshlanmagan'), s.yangi, FileText, 'tone-blue', 'yangi'],
+    [t("Muddati o'tgan"), s.overdue, AlarmClock, 'tone-red', ''],
   ]
 
   return (
     <>
-      <Link to="/topshiriqlar?box=given" className="back-link"><ChevronLeft /> Men bergan topshiriqlar</Link>
+      <Link to="/topshiriqlar?box=given" className="back-link"><ChevronLeft /> {t('Men bergan topshiriqlar')}</Link>
       <div className="detail-head">
         <div>
           <h1>{task.title}</h1>
@@ -88,17 +89,17 @@ export default function GivenTaskDetail() {
             <span className={`pill ${pr.tone.replace('tone-', '')}`}>{pr.label}</span>
             <span className="pill gray"><Repeat size={12} /> {RECURRENCES[task.recurrence]}</span>
             {task.deadline && <span className="pill gray"><CalendarClock size={12} /> {fmtDateTime(task.deadline)}</span>}
-            {!task.is_active && <span className="pill gray"><Pause size={12} /> To'xtatilgan</span>}
+            {!task.is_active && <span className="pill gray"><Pause size={12} /> {t("To'xtatilgan")}</span>}
           </div>
           <div className="muted small" style={{ marginTop: 8 }}><Users size={13} style={{ verticalAlign: -2 }} /> {task.audience_text}</div>
         </div>
         <div className="btn-group">
           {task.recurrence !== 'once' && (
-            <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> To'xtatish</> : <><Play /> Davom ettirish</>}</button>
+            <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
           )}
           {s.bajarildi > 0 && (
             <button className="btn success" disabled={busy} onClick={() => setConfirm(true)}>
-              {busy ? <LoaderCircle className="spin" /> : <CheckCheck />} Hammasini qabul qilish ({s.bajarildi})
+              {busy ? <LoaderCircle className="spin" /> : <CheckCheck />} {t('Hammasini qabul qilish')} ({s.bajarildi})
             </button>
           )}
         </div>
@@ -109,9 +110,9 @@ export default function GivenTaskDetail() {
 
       {sum.periods.length > 0 && (
         <div className="period-pick">
-          <span className="muted small">Davr:</span>
+          <span className="muted small">{t('Davr:')}</span>
           <select value={period} onChange={(e) => setPeriod(e.target.value)}>
-            {sum.periods.map((p) => <option key={p} value={p}>{fmtDate(p)} dan</option>)}
+            {sum.periods.map((p) => <option key={p} value={p}>{t('{date} dan', { date: fmtDate(p) })}</option>)}
           </select>
         </div>
       )}
@@ -121,9 +122,9 @@ export default function GivenTaskDetail() {
       <div className="card ijro-head">
         <ProgressBar s={s} />
         <div className="ijro-legend">
-          <span><i className="ib-done" /> Qabul qilingan</span>
-          <span><i className="ib-review" /> Tekshiruvda</span>
-          <span><i /> Ochiq</span>
+          <span><i className="ib-done" /> {t('Qabul qilingan')}</span>
+          <span><i className="ib-review" /> {t('Tekshiruvda')}</span>
+          <span><i /> {t('Ochiq')}</span>
         </div>
       </div>
 
@@ -139,23 +140,23 @@ export default function GivenTaskDetail() {
 
       {sum.by_department.length > 1 && (
         <div className="card flush report-block">
-          <div className="card-head pad"><h2><Building2 size={19} /> Bo'limlar bo'yicha</h2></div>
+          <div className="card-head pad"><h2><Building2 size={19} /> {t("Bo'limlar bo'yicha")}</h2></div>
           <div className="table-wrap">
             <table className="responsive">
-              <thead><tr><th>Bo'lim</th><th>Jami</th><th>Qabul qilingan</th><th>Tekshiruvda</th><th>Ochiq</th><th>Muddati o'tgan</th><th /></tr></thead>
+              <thead><tr><th>{t("Bo'lim")}</th><th>{t('Jami')}</th><th>{t('Qabul qilingan')}</th><th>{t('Tekshiruvda')}</th><th>{t('Ochiq')}</th><th>{t("Muddati o'tgan")}</th><th /></tr></thead>
               <tbody>
                 {sum.by_department.map((d) => (
                   <tr key={d.department_id ?? 'none'} className={String(filter.department) === String(d.department_id ?? 'none') ? 'row-selected' : ''}>
                     <td className="primary-cell"><b>{d.department}</b>
                       <div className="mini-bar"><span style={{ width: `${(100 * d.done) / d.total}%` }} /></div></td>
-                    <td data-label="Jami">{d.total}</td>
-                    <td data-label="Qabul qilingan" className="text-success"><b>{d.done}</b></td>
-                    <td data-label="Tekshiruvda">{d.review}</td>
-                    <td data-label="Ochiq">{d.open}</td>
-                    <td data-label="Muddati o'tgan" className={d.overdue ? 'text-danger' : ''}>{d.overdue}</td>
+                    <td data-label={t('Jami')}>{d.total}</td>
+                    <td data-label={t('Qabul qilingan')} className="text-success"><b>{d.done}</b></td>
+                    <td data-label={t('Tekshiruvda')}>{d.review}</td>
+                    <td data-label={t('Ochiq')}>{d.open}</td>
+                    <td data-label={t("Muddati o'tgan")} className={d.overdue ? 'text-danger' : ''}>{d.overdue}</td>
                     <td className="actions">
                       <button className="btn ghost sm" onClick={() => setF({ department: String(filter.department) === String(d.department_id ?? 'none') ? '' : (d.department_id ?? 'none') })}>
-                        Ko'rish <ChevronRight />
+                        {t("Ko'rish")} <ChevronRight />
                       </button>
                     </td>
                   </tr>
@@ -167,31 +168,31 @@ export default function GivenTaskDetail() {
       )}
 
       <div className="section-title" style={{ marginTop: 8 }}>
-        <h2><Users size={19} /> Ijrochilar {list && <span className="muted small">({list.count})</span>}</h2>
+        <h2><Users size={19} /> {t('Ijrochilar')} {list && <span className="muted small">({list.count})</span>}</h2>
       </div>
       <div className="filters">
-        <div className="input-wrap"><Search /><input placeholder="Ijrochini qidirish…" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
+        <div className="input-wrap"><Search /><input placeholder={t('Ijrochini qidirish…')} value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <select value={filter.status} onChange={(e) => setF({ status: e.target.value })}>
-          <option value="">Barcha holatlar</option>
+          <option value="">{t('Barcha holatlar')}</option>
           {Object.entries(TASK_STATUSES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <select value={filter.department} onChange={(e) => setF({ department: e.target.value })}>
-          <option value="">Barcha bo'limlar</option>
+          <option value="">{t("Barcha bo'limlar")}</option>
           {sum.by_department.map((d) => <option key={d.department_id ?? 'none'} value={d.department_id ?? 'none'}>{d.department}</option>)}
         </select>
       </div>
-      <TaskList items={list?.results} byAssignee empty="Bu filtr bo'yicha ijrochi yo'q" />
+      <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")} />
       {list && pages > 1 && (
         <div className="pager">
-          <button className="btn sm" disabled={filter.page <= 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}><ChevronLeft /> Oldingi</button>
+          <button className="btn sm" disabled={filter.page <= 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
           <span className="muted small">{filter.page} / {pages}</span>
-          <button className="btn sm" disabled={filter.page >= pages} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>Keyingi <ChevronRight /></button>
+          <button className="btn sm" disabled={filter.page >= pages} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
         </div>
       )}
 
       {confirm && (
-        <Confirm title="Barcha hisobotlarni qabul qilasizmi?" kind="success" icon={CheckCheck} confirmLabel="Ha, qabul qilish"
-          text={`Tekshiruvdagi ${s.bajarildi} ta hisobot qabul qilinadi va xodimlarga xabar boradi.`}
+        <Confirm title={t('Barcha hisobotlarni qabul qilasizmi?')} kind="success" icon={CheckCheck} confirmLabel={t('Ha, qabul qilish')}
+          text={t('Tekshiruvdagi {n} ta hisobot qabul qilinadi va xodimlarga xabar boradi.', { n: s.bajarildi })}
           onConfirm={acceptAll} onClose={() => setConfirm(false)} />
       )}
     </>

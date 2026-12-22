@@ -5,10 +5,13 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './auth'
 import ErrorBoundary from './components/ErrorBoundary'
+import { I18nProvider, useLang } from './i18n'
 import './styles.css'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
+// Til almashganda butun daraxt qayta chiziladi (sahifa qayta yuklanmaydi)
+function Root() {
+  useLang()
+  return (
     <ErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
@@ -16,5 +19,13 @@ createRoot(document.getElementById('root')).render(
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
+  )
+}
+
+createRoot(document.getElementById('root')).render(
+  <StrictMode>
+    <I18nProvider>
+      <Root />
+    </I18nProvider>
   </StrictMode>,
 )

@@ -21,6 +21,8 @@ export const ROLES = translated({
 // Funksiya — til almashganda yangi matn qaytishi uchun
 export const orgName = () => t("Buxoro viloyat ko'p tarmoqli tibbiyot markazi")
 export const orgShort = () => t('Tibbiyot markazi')
+// Tizim (loyiha) nomi — tarjima qilinmaydi
+export const APP_NAME = 'Mezon'
 
 // --- Topshiriqlar ---
 export const PRIORITIES = translated({

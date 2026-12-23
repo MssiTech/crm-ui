@@ -3,12 +3,13 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Gauge,
   Bell, Building2, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
-  FileUp, MessageSquarePlus, Plus, Scale, Send, Stethoscope, Tags, Users, X,
+  FileUp, MessageSquarePlus, Plus, Scale, Send, Tags, Users, X,
 } from 'lucide-react'
 import { get, patch } from '../api'
 import { canSeeKpi } from '../pages/Kpi'
 import { useAuth } from '../auth'
-import { canImportTasks, orgShort, ROLES } from '../labels'
+import { APP_NAME, canImportTasks, ROLES } from '../labels'
+import MezonMark from './MezonMark'
 import LangSwitch from './LangSwitch'
 import { t, useLang } from '../i18n'
 
@@ -108,7 +109,7 @@ export default function Layout() {
   const isAdmin = user.role === 'admin'
   const canManage = user.can_manage // Admin va Kadr
   const found = TITLES.find(([p]) => loc.pathname.startsWith(p))?.[1]
-  const title = found ? t(found) : orgShort()
+  const title = found ? t(found) : APP_NAME
   const badge = unread > 99 ? '99+' : unread
 
   const Item = ({ to, icon: Icon, children, end, count }) => (
@@ -123,8 +124,8 @@ export default function Layout() {
     <div className={open ? 'menu-open' : ''}>
       <aside className="sidebar">
         <div className="sidebar-head">
-          <div className="logo"><Stethoscope /></div>
-          <div className="logo-text">{orgShort()}<small>{t('Xodimlar portali')}</small></div>
+          <div className="logo"><MezonMark /></div>
+          <div className="logo-text">{APP_NAME}<small>{t('Xodimlar portali')}</small></div>
           <button className="btn ghost icon sidebar-close" onClick={() => setOpen(false)} aria-label={t('Yopish')}><X /></button>
         </div>
         <nav>

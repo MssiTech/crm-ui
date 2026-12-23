@@ -1020,10 +1020,12 @@ tr.clickable:hover td { background: var(--surface-2); }
 
 /* Bosh sahifa: xodimlar reytingi */
 .rating-card { padding: 16px; }
+.rating-groups { display: flex; flex-wrap: wrap; width: fit-content; margin-bottom: 12px; }
 .rating-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .rating-nav { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font-weight: 600; font-size: .9rem; white-space: nowrap; }
 .rating-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .rating-mine { margin-top: 6px; }
+.rating-scroll { max-height: 560px; overflow-y: auto; padding-right: 4px; overscroll-behavior: contain; }
 .rating-row { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .rating-row.me { border-color: var(--primary-100); background: var(--primary-50); }
 .rating-place { width: 30px; flex: none; text-align: center; font-weight: 700; color: var(--text-2); font-size: 1.05rem; }
@@ -1052,3 +1054,5 @@ tr.clickable:hover td { background: var(--surface-2); }
 /* Profil: parol maydonidagi «ko'z» tugmasi (chap ikonkasiz) */
 .input-wrap.pw-wrap > input { padding-left: 12px; }
 .field input:disabled, .field select:disabled { background: var(--surface-2); color: var(--text-2); cursor: not-allowed; }
+/* Mezon: kirish sahifasida nom + tashkilot nomi */
+.hero-brand small { display: block; font-weight: 500; font-size: .78rem; color: rgba(255,255,255,.72); margin-top: 2px; }

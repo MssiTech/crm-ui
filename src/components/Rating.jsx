@@ -1,9 +1,8 @@
 // Bosh sahifadagi xodimlar reytingi: har kim o'z guruhini ko'radi (katta hamshiralar / bo'lim boshliqlari /
-// ma'muriy xodimlar); Bosh vrach, o'rinbosar va Admin — guruhni almashtiradi. Oy/hafta, guruh/bo'lim.
-import { useEffect, useState } from 'react'
+// ma'muriy xodimlar); Bosh vrach, o'rinbosar va Admin — barcha xodimlar yoki guruh. Oy/hafta.
+import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Trophy } from 'lucide-react'
 import { get, qs } from '../api'
-import { useAuth } from '../auth'
 import { t } from '../i18n'
 import { Alert } from './ui'
 
@@ -31,22 +30,31 @@ function Row({ r }) {
 }
 
 export default function Rating() {
-  const { user } = useAuth()
   const [period, setPeriod] = useState('month')
-  const [scope, setScope] = useState('all')
   const [group, setGroup] = useState('')
   const [day, setDay] = useState('')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const listRef = useRef(null)
 
   useEffect(() => {
     let alive = true
     setError('')
-    get(`/task-assignments/rating/${qs({ period, scope, date: day, group })}`)
+    get(`/task-assignments/rating/${qs({ period, date: day, group })}`)
       .then((d) => alive && setData(d))
       .catch((e) => alive && setError(e.message))
     return () => { alive = false }
-  }, [period, scope, day, group])
+  }, [period, day, group])
+
+  // Ro'yxat yangilanganda — o'z qatoriga aylantirish (ro'yxat uzun bo'lsa)
+  useEffect(() => {
+    const box = listRef.current
+    const mine = box?.querySelector('.rating-row.me')
+    if (!box) return
+    box.scrollTop = mine
+      ? Math.max(0, mine.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - box.clientHeight / 2)
+      : 0
+  }, [data])
 
   const today = iso(new Date())
   const isCurrent = data && today >= data.start && today <= data.end
@@ -58,7 +66,7 @@ export default function Rating() {
       </div>
       <div className="card rating-card">
         {data?.groups?.length > 0 && (
-          <div className="tabs" style={{ marginBottom: 12 }}>
+          <div className="tabs rating-groups">
             {data.groups.map((g) => (
               <button key={g.key} className={data.group === g.key ? 'active' : ''} onClick={() => setGroup(g.key)}>{g.label}</button>
             ))}
@@ -69,12 +77,6 @@ export default function Rating() {
             <button className={period === 'month' ? 'active' : ''} onClick={() => { setPeriod('month'); setDay('') }}>{t('Oylik')}</button>
             <button className={period === 'week' ? 'active' : ''} onClick={() => { setPeriod('week'); setDay('') }}>{t('Haftalik')}</button>
           </div>
-          {user.department && (
-            <div className="tabs" style={{ marginBottom: 0 }}>
-              <button className={scope === 'all' ? 'active' : ''} onClick={() => setScope('all')}>{t('Barchasi')}</button>
-              <button className={scope === 'department' ? 'active' : ''} onClick={() => setScope('department')}>{t("Bo'limim")}</button>
-            </div>
-          )}
           {data && (
             <div className="rating-nav">
               <button className="btn ghost sm icon" aria-label={t('Oldingi')} onClick={() => setDay(data.prev)}><ChevronLeft /></button>
@@ -90,7 +92,7 @@ export default function Rating() {
           <p className="muted rating-empty">{t("Bu davrda hali baholangan topshiriq yo'q.")}</p>
         ) : (
           <>
-            <ol className="rating-list">
+            <ol className="rating-list rating-scroll" ref={listRef}>
               {data.top.map((r) => <Row key={r.user.id} r={r} />)}
             </ol>
             {data.me && (

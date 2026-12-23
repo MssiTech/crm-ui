@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronLeft, FileText, ShieldCheck, Stethoscope } from 'lucide-react'
+import { ChevronLeft, FileText, ShieldCheck } from 'lucide-react'
 import { get } from '../api'
 import LegalText from '../components/LegalText'
 import { Alert, Skeletons } from '../components/ui'
 import { fmtDate, orgName } from '../labels'
 import LangSwitch from '../components/LangSwitch'
 import { t } from '../i18n'
+import MezonMark from '../components/MezonMark'
 
 export const LEGAL_PATHS = { privacy: '/maxfiylik-siyosati', terms: '/foydalanish-shartlari' }
 
@@ -45,7 +46,7 @@ export default function LegalPage({ kind, standalone }) {
   return (
     <div className="legal-standalone">
       <header>
-        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
+        <div className="hero-brand"><div className="logo"><MezonMark /></div>{orgName()}</div>
         <div className="row" style={{ gap: 8 }}>
           <LangSwitch />
           <Link to="/" className="btn ghost sm"><ChevronLeft /> {t('Kirish sahifasi')}</Link>

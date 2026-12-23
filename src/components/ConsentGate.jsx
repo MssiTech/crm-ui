@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Check, ChevronDown, FileText, LoaderCircle, LogOut, ShieldCheck, Stethoscope } from 'lucide-react'
+import { Check, ChevronDown, FileText, LoaderCircle, LogOut, ShieldCheck } from 'lucide-react'
 import { get, post } from '../api'
 import { useAuth } from '../auth'
 import { fmtDate, orgName } from '../labels'
@@ -7,6 +7,7 @@ import LangSwitch from './LangSwitch'
 import LegalText from './LegalText'
 import { Alert, Skeletons } from './ui'
 import { t } from '../i18n'
+import MezonMark from './MezonMark'
 
 const AGREE = {
   privacy: "Maxfiylik siyosati bilan tanishdim va shaxsga doir ma'lumotlarim unda ko'rsatilgan maqsadlarda qayta ishlanishiga roziman",
@@ -50,7 +51,7 @@ export default function ConsentGate() {
     <div className="consent-page">
       <div className="consent-box">
         <div className="consent-top">
-          <div className="consent-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
+          <div className="consent-brand"><div className="logo"><MezonMark /></div>{orgName()}</div>
           <LangSwitch />
         </div>
         <div className="card consent-card">

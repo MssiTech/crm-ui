@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BellRing, ClipboardList, Eye, EyeOff, FileCheck, Headset, LoaderCircle, Lock, LogIn, Stethoscope, User } from 'lucide-react'
+import { BellRing, ClipboardList, Eye, EyeOff, FileCheck, Headset, LoaderCircle, Lock, LogIn, User } from 'lucide-react'
 import { useAuth } from '../auth'
 import { Alert } from '../components/ui'
-import { orgName, orgShort } from '../labels'
+import { APP_NAME, orgName } from '../labels'
+import MezonMark from '../components/MezonMark'
 import LangSwitch from '../components/LangSwitch'
 import { t } from '../i18n'
 
@@ -33,7 +34,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <section className="login-hero">
-        <div className="hero-brand"><div className="logo"><Stethoscope /></div>{orgName()}</div>
+        <div className="hero-brand"><div className="logo"><MezonMark /></div><div>{APP_NAME}<small>{orgName()}</small></div></div>
         <div>
           <h2>{t('Xodimlar portali: arizalar, topshiriqlar va murojaatlar bir joyda')}</h2>
           <p>{t("Qog'ozsiz, tez va shaffof — har bir bosqich nazorat ostida.")}</p>
@@ -50,7 +51,7 @@ export default function Login() {
       <section className="login-side">
         <div style={{ width: '100%', maxWidth: 380 }}>
           <div className="login-lang"><LangSwitch /></div>
-          <div className="login-mobile-brand"><div className="logo"><Stethoscope /></div>{orgShort()}</div>
+          <div className="login-mobile-brand"><div className="logo"><MezonMark /></div>{APP_NAME}</div>
           <form className="login-card" onSubmit={submit}>
             <div>
               <h1>{t('Xush kelibsiz')}</h1>

@@ -5,6 +5,7 @@ import {
   FileText, Hourglass, LoaderCircle, Pause, Play, Repeat, Search, Users,
 } from 'lucide-react'
 import { get, post, qs } from '../api'
+import { useAuth } from '../auth'
 import { ProgressBar } from '../components/GivenTaskList'
 import { Confirm } from '../components/Modal'
 import TaskList from '../components/TaskList'
@@ -13,6 +14,7 @@ import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '..
 import { t } from '../i18n'
 
 export default function GivenTaskDetail() {
+  const { user } = useAuth()
   const { id } = useParams()
   const [task, setTask] = useState(null)
   const [sum, setSum] = useState(null)
@@ -48,6 +50,7 @@ export default function GivenTaskDetail() {
   if (!task || !sum) return <Skeletons n={3} />
 
   const s = sum.stats
+  const owner = task.created_by === user.id || user.role === 'admin' // kotiba faqat kuzatadi
   const pr = PRIORITIES[task.priority]
   const setF = (patch) => setFilter({ ...filter, page: 1, ...patch })
   const pages = list ? Math.max(1, Math.ceil(list.count / 20)) : 1
@@ -85,6 +88,11 @@ export default function GivenTaskDetail() {
       <div className="detail-head">
         <div>
           <h1>{task.title}</h1>
+          {task.entered_by && (
+            <div className="muted small" style={{ marginBottom: 6 }}>
+              {t('Topshiriq berdi')}: <b>{task.created_by_name}</b> · {t('Kiritdi')}: {task.entered_by_name}
+            </div>
+          )}
           <div className="row">
             <span className={`pill ${pr.tone.replace('tone-', '')}`}>{pr.label}</span>
             <span className="pill gray"><Repeat size={12} /> {RECURRENCES[task.recurrence]}</span>
@@ -93,7 +101,7 @@ export default function GivenTaskDetail() {
           </div>
           <div className="muted small" style={{ marginTop: 8 }}><Users size={13} style={{ verticalAlign: -2 }} /> {task.audience_text}</div>
         </div>
-        <div className="btn-group">
+        {owner && <div className="btn-group">
           {task.recurrence !== 'once' && (
             <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
           )}
@@ -102,7 +110,7 @@ export default function GivenTaskDetail() {
               {busy ? <LoaderCircle className="spin" /> : <CheckCheck />} {t('Hammasini qabul qilish')} ({s.bajarildi})
             </button>
           )}
-        </div>
+        </div>}
       </div>
 
       {msg && <Alert kind="success" style={{ marginBottom: 16 }}>{msg}</Alert>}

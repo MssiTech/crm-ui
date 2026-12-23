@@ -9,7 +9,7 @@ import {
 import { get, qs, upload } from '../api'
 import { useAuth } from '../auth'
 import { Alert } from '../components/ui'
-import { PRIORITIES } from '../labels'
+import { canImportTasks, PRIORITIES } from '../labels'
 import { t } from '../i18n'
 
 const nowLocal = () => {
@@ -182,14 +182,20 @@ export default function ImportTasks() {
   const [useAi, setUseAi] = useState(false)
   const [autoSend, setAutoSend] = useState(true)
   const [sent, setSent] = useState(0)
+  const [onBehalf, setOnBehalf] = useState('') // kotiba: qaysi rahbar nomidan yuboriladi
 
   useEffect(() => {
-    get('/tasks/import-config/').then((c) => { setCfg(c); setUseAi(c.ai) }).catch(() => {})
+    get('/tasks/import-config/').then((c) => {
+      setCfg(c); setUseAi(c.ai)
+      if (c.leaders?.length) setOnBehalf(String(c.leaders[0].id))
+    }).catch(() => {})
   }, [])
+  const leaders = cfg.leaders || []
+  const behalf = leaders.find((l) => String(l.id) === onBehalf)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  if (!user.can_assign_tasks) return <Navigate to="/topshiriqlar" replace />
+  if (!canImportTasks(user)) return <Navigate to="/topshiriqlar" replace />
 
   const read = async () => {
     if (!file) return setError(t('Faylni tanlang.'))
@@ -222,7 +228,7 @@ export default function ImportTasks() {
       // AI rejimi: aniq topilganlari darhol yuboriladi, shubhalilari Bosh vrachga ko'rsatiladi
       const ready = useAi && autoSend ? parsed.filter(isCertain) : []
       if (ready.length) {
-        await upload('/tasks/import/', { items: JSON.stringify(ready.map(toItem)), file: attach ? file : undefined })
+        await upload('/tasks/import/', { items: JSON.stringify(ready.map(toItem)), file: attach ? file : undefined, on_behalf: onBehalf || undefined })
         const rest = parsed.filter((r) => !ready.includes(r))
         if (!rest.some((r) => r.include)) return nav('/topshiriqlar?box=given', { replace: true })
         setSent(ready.length)
@@ -255,7 +261,7 @@ export default function ImportTasks() {
     setRowErrors({})
     try {
       const items = chosen.map(toItem)
-      await upload('/tasks/import/', { items: JSON.stringify(items), file: attach ? file : undefined })
+      await upload('/tasks/import/', { items: JSON.stringify(items), file: attach ? file : undefined, on_behalf: onBehalf || undefined })
       nav('/topshiriqlar?box=given', { replace: true })
     } catch (e) {
       const errs = e.data?.errors
@@ -271,7 +277,9 @@ export default function ImportTasks() {
 
   return (
     <>
-      <Link to="/topshiriqlar/yangi" className="back-link"><ChevronLeft /> {t('Topshiriq berish')}</Link>
+      {user.can_assign_tasks
+        ? <Link to="/topshiriqlar/yangi" className="back-link"><ChevronLeft /> {t('Topshiriq berish')}</Link>
+        : <Link to="/topshiriqlar?box=given" className="back-link"><ChevronLeft /> {t('Topshiriqlar')}</Link>}
       <div className="page-head">
         <div>
           <h1>{t('Fayldan topshiriqlar')}</h1>
@@ -281,6 +289,15 @@ export default function ImportTasks() {
 
       {!rows ? (
         <div className="card stack imp-upload">
+          {leaders.length > 0 && (
+            <label className="field">
+              <span>{t('Kimning nomidan')}</span>
+              <select value={onBehalf} onChange={(e) => setOnBehalf(e.target.value)}>
+                {leaders.map((l) => <option key={l.id} value={l.id}>{l.name} — {l.position || l.role_display}</option>)}
+              </select>
+              <small className="hint">{t("Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.")}</small>
+            </label>
+          )}
           {cfg.ai && (
             <div className="segmented imp-mode">
               <button type="button" className={useAi ? 'on' : ''} onClick={() => { setUseAi(true); setError('') }}><Sparkles size={15} /> {t("AI bilan o'qish")}</button>
@@ -325,6 +342,7 @@ export default function ImportTasks() {
         </div>
       ) : (
         <div className="stack">
+          {behalf && <Alert kind="info">{t('Topshiriqlar {name} nomidan yuboriladi.', { name: behalf.name })}</Alert>}
           <div className="card imp-summary">
             <span><FileText size={16} /> <b>{file?.name}</b></span>
             <span className="pill teal">{t('{n} ta topshiriq', { n: rows.length })}</span>

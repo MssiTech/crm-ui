@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Pause, Repeat, Users } from 'lucide-react'
+import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Pause, Repeat, User, Users } from 'lucide-react'
+import { useAuth } from '../auth'
 import { fmtDateTime, PRIORITIES, RECURRENCES } from '../labels'
 import { Empty, Skeletons } from './ui'
 import { t } from '../i18n'
@@ -17,11 +18,14 @@ export function ProgressBar({ s }) {
 }
 
 export default function GivenTaskList({ items }) {
+  const { user } = useAuth()
   if (!items) return <Skeletons />
   if (!items.length) {
+    // Kotiba qo'lda topshiriq bermaydi — faqat fayldan (AI) yuklaydi
+    const to = user?.can_assign_tasks ? '/topshiriqlar/yangi' : '/topshiriqlar/fayldan'
     return (
       <div className="card"><Empty icon={ClipboardList} title={t('Siz hali topshiriq bermagansiz')}>
-        <Link to="/topshiriqlar/yangi" className="btn soft sm" style={{ marginTop: 12 }}><ClipboardList /> {t('Topshiriq berish')}</Link>
+        <Link to={to} className="btn soft sm" style={{ marginTop: 12 }}><ClipboardList /> {user?.can_assign_tasks ? t('Topshiriq berish') : t('Fayldan topshiriq yuklash (AI)')}</Link>
       </Empty></div>
     )
   }
@@ -44,6 +48,7 @@ export default function GivenTaskList({ items }) {
               </div>
               <div className="app-meta">
                 <span><Users />{tk.audience_text} · {t('{n} ta xodim', { n: s.total })}</span>
+                {tk.entered_by && tk.created_by !== user?.id && <span><User />{tk.created_by_name}</span>}
                 {tk.deadline && <span><CalendarClock />{fmtDateTime(tk.deadline)}</span>}
                 {s.overdue > 0 && <span className="text-danger"><AlarmClock /><b>{t("{n} ta muddati o'tgan", { n: s.overdue })}</b></span>}
               </div>

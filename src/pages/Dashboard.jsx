@@ -9,7 +9,7 @@ import AppList from '../components/AppList'
 import TaskList from '../components/TaskList'
 import GivenTaskList from '../components/GivenTaskList'
 import TicketList from '../components/TicketList'
-import { isAkt } from '../labels'
+import { canImportTasks, isAkt } from '../labels'
 import TelegramConnect from '../components/TelegramConnect'
 import Rating from '../components/Rating'
 import { t } from '../i18n'
@@ -48,7 +48,7 @@ function Section({ icon: Icon, title, to, children }) {
 export default function Dashboard() {
   const { user } = useAuth()
   const akt = isAkt(user)
-  const leader = user.can_assign_tasks
+  const leader = user.can_assign_tasks || canImportTasks(user) // kotiba ham o'zi yuklagan topshiriqlar hisobotini tekshiradi
   const receives = user.receives_tasks // Bosh vrach topshiriq olmaydi, faqat beradi
   const [apps, setApps] = useState({})
   const [tasks, setTasks] = useState({})

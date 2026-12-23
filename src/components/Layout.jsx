@@ -3,12 +3,12 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Gauge,
   Bell, Building2, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
-  MessageSquarePlus, Plus, Scale, Send, Stethoscope, Tags, Users, X,
+  FileUp, MessageSquarePlus, Plus, Scale, Send, Stethoscope, Tags, Users, X,
 } from 'lucide-react'
 import { get, patch } from '../api'
 import { canSeeKpi } from '../pages/Kpi'
 import { useAuth } from '../auth'
-import { orgShort, ROLES } from '../labels'
+import { canImportTasks, orgShort, ROLES } from '../labels'
 import LangSwitch from './LangSwitch'
 import { t, useLang } from '../i18n'
 
@@ -56,6 +56,8 @@ function NewMenu({ user, className = '', children, up }) {
     ['/arizalar/yangi', FilePlus, t('Ariza yozish'), t("Ta'til, ishga kirish va boshqalar"), 'tone-teal'],
     ['/murojaatlar/yangi', MessageSquarePlus, t('AKT ga murojaat'), t('Internet, kompyuter, printer…'), 'tone-blue'],
     ...(user.can_assign_tasks ? [['/topshiriqlar/yangi', ClipboardPlus, t('Topshiriq berish'), t('Xodimlarga topshiriq'), 'tone-violet']] : []),
+    // Kotiba: topshiriqlarni ijro rejasi faylidan (AI) yuklaydi
+    ...(!user.can_assign_tasks && canImportTasks(user) ? [['/topshiriqlar/fayldan', FileUp, t('Fayldan topshiriq yuklash (AI)'), t('Word, PDF yoki rasmdan'), 'tone-violet']] : []),
   ]
   return (
     <div className={`new-menu ${up ? 'up' : ''}`} ref={ref}>

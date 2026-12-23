@@ -706,4 +706,11 @@ export default {
   "Bu davrda sizning baholangan topshiriqlaringiz hali yo'q.": "Бу даврда сизнинг баҳоланган топшириқларингиз ҳали йўқ.",
   "Ball: o'z vaqtida — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0.": "Балл: ўз вақтида — 100, кечикиб — 60, ҳар бир қайтариш −10, муддати ўтиб бажарилмаган — 0.",
   "Bo'lim va lavozimni faqat Kadr yoki Admin o'zgartiradi.": "Бўлим ва лавозимни фақат Кадр ёки Админ ўзгартиради.",
+  "Kotiba": "Котиба",
+  "Fayldan topshiriq yuklash (AI)": "Файлдан топшириқ юклаш (AI)",
+  "Word, PDF yoki rasmdan": "Word, PDF ёки расмдан",
+  "Kimning nomidan": "Кимнинг номидан",
+  "Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.": "Топшириқлар шу раҳбар номидан юборилади, ҳисоботларни ҳам у қабул қилади. Сиз ижросини кузатиб борасиз.",
+  "Topshiriqlar {name} nomidan yuboriladi.": "Топшириқлар {name} номидан юборилади.",
+  "Kiritdi": "Киритди",
 }

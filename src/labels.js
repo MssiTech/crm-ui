@@ -2,6 +2,8 @@ import { t, translated } from './i18n'
 
 // Admin — AKT xodimi ham (murojaatlarni qabul qiladi)
 export const isAkt = (user) => ['akt', 'admin'].includes(user?.role)
+// Fayldan (AI) topshiriq yuklay oladi: rahbarlar va kotiba. Eski backendda maydon yo'q bo'lsa — rahbarlar
+export const canImportTasks = (user) => user?.can_import_tasks ?? !!user?.can_assign_tasks
 
 export const ROLES = translated({
   admin: 'Admin (AKT)',
@@ -12,6 +14,7 @@ export const ROLES = translated({
   bosh_vrach: 'Bosh vrach',
   rahbar: "Rahbar (o'rinbosar)",
   akt: 'AKT xodimi',
+  kotiba: 'Kotiba',
   xodim: 'Xodim',
 })
 

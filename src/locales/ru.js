@@ -706,4 +706,11 @@ export default {
   "Bu davrda sizning baholangan topshiriqlaringiz hali yo'q.": "За этот период у вас пока нет оценённых поручений.",
   "Ball: o'z vaqtida — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0.": "Баллы: вовремя — 100, с опозданием — 60, каждый возврат −10, не выполнено после срока — 0.",
   "Bo'lim va lavozimni faqat Kadr yoki Admin o'zgartiradi.": "Отделение и должность может изменить только отдел кадров или администратор.",
+  "Kotiba": "Секретарь",
+  "Fayldan topshiriq yuklash (AI)": "Загрузить поручения из файла (AI)",
+  "Word, PDF yoki rasmdan": "Из Word, PDF или изображения",
+  "Kimning nomidan": "От чьего имени",
+  "Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.": "Поручения отправляются от имени этого руководителя, отчёты тоже принимает он. Вы следите за исполнением.",
+  "Topshiriqlar {name} nomidan yuboriladi.": "Поручения отправляются от имени: {name}.",
+  "Kiritdi": "Внёс(ла)",
 }

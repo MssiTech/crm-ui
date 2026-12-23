@@ -5,12 +5,13 @@ import { get, qs } from '../api'
 import { useAuth } from '../auth'
 import TaskList from '../components/TaskList'
 import GivenTaskList from '../components/GivenTaskList'
-import { PRIORITIES, TASK_STATUSES } from '../labels'
+import { canImportTasks, PRIORITIES, TASK_STATUSES } from '../labels'
 import { t } from '../i18n'
 
 export default function Tasks() {
   const { user } = useAuth()
   const leader = user.can_assign_tasks
+  const importer = canImportTasks(user) // kotiba: faqat fayldan (AI) topshiriq yuklaydi
   const [params, setParams] = useSearchParams()
   const onlyGiven = !user.receives_tasks // Bosh vrach: faqat topshiriq beradi
   const box = onlyGiven ? 'given' : (params.get('box') || 'mine')
@@ -40,7 +41,7 @@ export default function Tasks() {
   }, [search])
 
   const pages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1
-  const tabs = onlyGiven ? [] : [['mine', t('Menga berilgan'), Inbox], ...(leader ? [['given', t('Men bergan'), Send]] : [])]
+  const tabs = onlyGiven ? [] : [['mine', t('Menga berilgan'), Inbox], ...(leader || importer ? [['given', t('Men bergan'), Send]] : [])]
 
   return (
     <>
@@ -49,10 +50,10 @@ export default function Tasks() {
           <h1>{t('Topshiriqlar')}</h1>
           <div className="sub">{data ? t('Jami: {n} ta', { n: data.count }) : t('Yuklanmoqda…')}</div>
         </div>
-        {leader && (
+        {(leader || importer) && (
           <div className="btn-group">
-            <Link className="btn soft" to="/topshiriqlar/fayldan"><FileUp /> {t('Fayldan')}</Link>
-            <Link className="btn primary" to="/topshiriqlar/yangi"><ClipboardPlus /> {t('Topshiriq berish')}</Link>
+            {importer && <Link className={`btn ${leader ? 'soft' : 'primary'}`} to="/topshiriqlar/fayldan"><FileUp /> {leader ? t('Fayldan') : t('Fayldan topshiriq yuklash (AI)')}</Link>}
+            {leader && <Link className="btn primary" to="/topshiriqlar/yangi"><ClipboardPlus /> {t('Topshiriq berish')}</Link>}
           </div>
         )}
       </div>

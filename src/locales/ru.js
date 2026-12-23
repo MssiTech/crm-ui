@@ -705,4 +705,5 @@ export default {
   "Sizning o'rningiz: {place} / {count}": "Ваше место: {place} из {count}",
   "Bu davrda sizning baholangan topshiriqlaringiz hali yo'q.": "За этот период у вас пока нет оценённых поручений.",
   "Ball: o'z vaqtida — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0.": "Баллы: вовремя — 100, с опозданием — 60, каждый возврат −10, не выполнено после срока — 0.",
+  "Bo'lim va lavozimni faqat Kadr yoki Admin o'zgartiradi.": "Отделение и должность может изменить только отдел кадров или администратор.",
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Briefcase, Building2, FileText, KeyRound, LogOut, Save, ShieldCheck, UserCog } from 'lucide-react'
+import { Briefcase, Building2, Eye, EyeOff, FileText, KeyRound, LogOut, Save, ShieldCheck, UserCog } from 'lucide-react'
 import { get, patch, post } from '../api'
 import { useAuth } from '../auth'
 import { Avatar } from '../components/Layout'
@@ -9,14 +9,25 @@ import TelegramConnect from '../components/TelegramConnect'
 import { fmtDateTime, ROLES } from '../labels'
 import { t } from '../i18n'
 
+// Parol maydoni: «ko'z» tugmasi bilan kiritilgan parolni ko'rish mumkin
+function PasswordInput({ autoComplete, ...rest }) {
+  const [show, setShow] = useState(false)
+  return (
+    <div className="input-wrap pw-wrap">
+      <input type={show ? 'text' : 'password'} autoComplete={autoComplete} required style={{ paddingRight: 46 }} {...rest} />
+      <button type="button" className="btn ghost sm icon eye" onClick={() => setShow(!show)}
+        aria-label={show ? t('Parolni yashirish') : t("Parolni ko'rsatish")} title={show ? t('Parolni yashirish') : t("Parolni ko'rsatish")}>
+        {show ? <EyeOff /> : <Eye />}
+      </button>
+    </div>
+  )
+}
+
 export default function Profile() {
   const { user, setUser, logout } = useAuth()
   const [info, setInfo] = useState({
     first_name: user.first_name, last_name: user.last_name, middle_name: user.middle_name, phone: user.phone,
-    department: user.department || '', position: user.position || '',
   })
-  const [deps, setDeps] = useState([])
-  useEffect(() => { get('/departments/?is_active=true&page_size=200').then((d) => setDeps(d.results)).catch(() => {}) }, [])
   const [pw, setPw] = useState({ old_password: '', new_password: '', confirm: '' })
   const [msg, setMsg] = useState({})
   const { hash } = useLocation()
@@ -31,7 +42,7 @@ export default function Profile() {
   const saveInfo = async (e) => {
     e.preventDefault()
     try {
-      setUser(await patch('/auth/me/', { ...info, department: info.department || null }))
+      setUser(await patch('/auth/me/', info))
       setMsg({ info: ['success', t('Saqlandi.')] })
     } catch (err) {
       setMsg({ info: ['error', err.message] })
@@ -85,24 +96,21 @@ export default function Profile() {
           <label className="field"><span>{t('Familiya')}</span><input {...fi('last_name')} /></label>
           <label className="field"><span>{t('Ism')}</span><input {...fi('first_name')} /></label>
           <label className="field"><span>{t('Otasining ismi')}</span><input {...fi('middle_name')} /></label>
+          {/* Bo'lim va lavozim — faqat ko'rish uchun: ularni Kadr yoki Admin «Foydalanuvchilar» sahifasida o'zgartiradi */}
+          <label className="field"><span>{t("Bo'lim")}</span><input value={user.department_name || t("Bo'lim ko'rsatilmagan")} disabled readOnly /></label>
           <label className="field">
-            <span>{t("Bo'lim")}</span>
-            <select {...fi('department')} disabled={user.department_locked}>
-              <option value="">{t("— Bo'limsiz —")}</option>
-              {deps.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </select>
-            {user.department_locked && <small className="hint">{t("Bo'limingizni faqat Admin o'zgartira oladi")}</small>}
+            <span>{t('Lavozim')}</span><input value={user.position || t("Lavozim ko'rsatilmagan")} disabled readOnly />
+            <small className="hint">{t("Bo'lim va lavozimni faqat Kadr yoki Admin o'zgartiradi.")}</small>
           </label>
-          <label className="field"><span>{t('Lavozim')}</span><input placeholder={t('Masalan: hamshira, shifokor')} maxLength={200} {...fi('position')} /></label>
           <label className="field"><span>{t('Telefon')}</span><input type="tel" placeholder="+998 __ ___ __ __" {...fi('phone')} /></label>
           {msg.info && <Alert kind={msg.info[0]}>{msg.info[1]}</Alert>}
           <div className="btn-group stretch"><button className="btn primary"><Save /> {t('Saqlash')}</button></div>
         </form>
         <form className="card stack" onSubmit={savePw}>
           <h2 style={{ margin: 0 }}><KeyRound size={19} /> {t("Parolni o'zgartirish")}</h2>
-          <label className="field"><span>{t('Eski parol')}</span><input type="password" autoComplete="current-password" required {...fp('old_password')} /></label>
-          <label className="field"><span>{t('Yangi parol')}</span><input type="password" autoComplete="new-password" required {...fp('new_password')} /><small className="hint">{t('Kamida 8 ta belgi')}</small></label>
-          <label className="field"><span>{t('Yangi parol (takror)')}</span><input type="password" autoComplete="new-password" required {...fp('confirm')} /></label>
+          <div className="field"><span>{t('Eski parol')}</span><PasswordInput autoComplete="current-password" aria-label={t('Eski parol')} {...fp('old_password')} /></div>
+          <div className="field"><span>{t('Yangi parol')}</span><PasswordInput autoComplete="new-password" aria-label={t('Yangi parol')} {...fp('new_password')} /><small className="hint">{t('Kamida 8 ta belgi')}</small></div>
+          <div className="field"><span>{t('Yangi parol (takror)')}</span><PasswordInput autoComplete="new-password" aria-label={t('Yangi parol (takror)')} {...fp('confirm')} /></div>
           {msg.pw && <Alert kind={msg.pw[0]}>{msg.pw[1]}</Alert>}
           <div className="btn-group stretch"><button className="btn primary"><KeyRound /> {t("Parolni o'zgartirish")}</button></div>
         </form>

@@ -705,4 +705,5 @@ export default {
   "Sizning o'rningiz: {place} / {count}": "Сизнинг ўрнингиз: {place} / {count}",
   "Bu davrda sizning baholangan topshiriqlaringiz hali yo'q.": "Бу даврда сизнинг баҳоланган топшириқларингиз ҳали йўқ.",
   "Ball: o'z vaqtida — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0.": "Балл: ўз вақтида — 100, кечикиб — 60, ҳар бир қайтариш −10, муддати ўтиб бажарилмаган — 0.",
+  "Bo'lim va lavozimni faqat Kadr yoki Admin o'zgartiradi.": "Бўлим ва лавозимни фақат Кадр ёки Админ ўзгартиради.",
 }

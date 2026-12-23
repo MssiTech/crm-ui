@@ -1048,3 +1048,7 @@ tr.clickable:hover td { background: var(--surface-2); }
   .rating-score .pill { display: none; }
   .rating-row { gap: 8px; padding: 8px; }
 }
+
+/* Profil: parol maydonidagi «ko'z» tugmasi (chap ikonkasiz) */
+.input-wrap.pw-wrap > input { padding-left: 12px; }
+.field input:disabled, .field select:disabled { background: var(--surface-2); color: var(--text-2); cursor: not-allowed; }

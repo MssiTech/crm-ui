@@ -713,4 +713,12 @@ export default {
   "Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.": "Топшириқлар шу раҳбар номидан юборилади, ҳисоботларни ҳам у қабул қилади. Сиз ижросини кузатиб борасиз.",
   "Topshiriqlar {name} nomidan yuboriladi.": "Топшириқлар {name} номидан юборилади.",
   "Kiritdi": "Киритди",
+  "Katta hamshiralar": "Катта ҳамширалар",
+  "Bo'lim boshliqlari": "Бўлим бошлиқлари",
+  "Ma'muriy xodimlar": "Маъмурий ходимлар",
+  "Barcha xodimlar": "Барча ходимлар",
+  "Xodimlar guruhi": "Ходимлар гуруҳи",
+  "Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.": "Файл матни таҳлил учун AI хизматига ({provider}) юборилади. Ходимлар рўйхати юборилмайди — исмлар шу серверда мосланади. Масъул ёки ҳамкори шубҳали қаторлар юборилмайди, уларни ўзингиз текширасиз.",
+  "Hisobotni yana {n} marta o'zgartirish mumkin": "Ҳисоботни яна {n} марта ўзгартириш мумкин",
+  "O'zgartirish imkoniyati tugadi": "Ўзгартириш имконияти тугади",
 }

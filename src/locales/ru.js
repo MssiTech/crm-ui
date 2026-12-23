@@ -713,4 +713,12 @@ export default {
   "Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.": "Поручения отправляются от имени этого руководителя, отчёты тоже принимает он. Вы следите за исполнением.",
   "Topshiriqlar {name} nomidan yuboriladi.": "Поручения отправляются от имени: {name}.",
   "Kiritdi": "Внёс(ла)",
+  "Katta hamshiralar": "Старшие медсёстры",
+  "Bo'lim boshliqlari": "Заведующие отделениями",
+  "Ma'muriy xodimlar": "Административный персонал",
+  "Barcha xodimlar": "Все сотрудники",
+  "Xodimlar guruhi": "Группа сотрудников",
+  "Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.": "Текст файла отправляется на анализ в AI-сервис ({provider}). Список сотрудников не отправляется — имена сопоставляются на этом сервере. Строки с сомнительным ответственным или соисполнителем не отправляются, их проверяете вы.",
+  "Hisobotni yana {n} marta o'zgartirish mumkin": "Отчёт можно изменить ещё {n} раз(а)",
+  "O'zgartirish imkoniyati tugadi": "Лимит изменений исчерпан",
 }

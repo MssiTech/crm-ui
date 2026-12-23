@@ -1,4 +1,5 @@
-// Bosh sahifadagi xodimlar reytingi: hamma bir-birining KPI ballini ko'radi (oy/hafta, markaz/bo'lim)
+// Bosh sahifadagi xodimlar reytingi: har kim o'z guruhini ko'radi (katta hamshiralar / bo'lim boshliqlari /
+// ma'muriy xodimlar); Bosh vrach, o'rinbosar va Admin — guruhni almashtiradi. Oy/hafta, guruh/bo'lim.
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Trophy } from 'lucide-react'
 import { get, qs } from '../api'
@@ -33,6 +34,7 @@ export default function Rating() {
   const { user } = useAuth()
   const [period, setPeriod] = useState('month')
   const [scope, setScope] = useState('all')
+  const [group, setGroup] = useState('')
   const [day, setDay] = useState('')
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -40,11 +42,11 @@ export default function Rating() {
   useEffect(() => {
     let alive = true
     setError('')
-    get(`/task-assignments/rating/${qs({ period, scope, date: day })}`)
+    get(`/task-assignments/rating/${qs({ period, scope, date: day, group })}`)
       .then((d) => alive && setData(d))
       .catch((e) => alive && setError(e.message))
     return () => { alive = false }
-  }, [period, scope, day])
+  }, [period, scope, day, group])
 
   const today = iso(new Date())
   const isCurrent = data && today >= data.start && today <= data.end
@@ -52,9 +54,16 @@ export default function Rating() {
   return (
     <section className="dash-section rating-section">
       <div className="section-title">
-        <h2><Trophy size={19} /> {t('Xodimlar reytingi')}</h2>
+        <h2><Trophy size={19} /> {t('Xodimlar reytingi')}{data?.group_label && <span className="muted" style={{ fontWeight: 500 }}> · {data.group_label}</span>}</h2>
       </div>
       <div className="card rating-card">
+        {data?.groups?.length > 0 && (
+          <div className="tabs" style={{ marginBottom: 12 }}>
+            {data.groups.map((g) => (
+              <button key={g.key} className={data.group === g.key ? 'active' : ''} onClick={() => setGroup(g.key)}>{g.label}</button>
+            ))}
+          </div>
+        )}
         <div className="rating-filters">
           <div className="tabs" style={{ marginBottom: 0 }}>
             <button className={period === 'month' ? 'active' : ''} onClick={() => { setPeriod('month'); setDay('') }}>{t('Oylik')}</button>

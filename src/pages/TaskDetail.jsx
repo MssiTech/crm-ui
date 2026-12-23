@@ -267,8 +267,10 @@ export default function TaskDetail() {
               <div className="card-head-row">
                 <h2><ClipboardCheck size={19} /> {t('Hisobot')} <span className="muted small" style={{ fontWeight: 500 }}>· {fmtDateTime(a.reported_at)}</span></h2>
                 {a.allowed_actions.includes('edit') && !editing && (
-                  <button className="btn soft sm" onClick={() => { setEditing(true); setMsg('') }}><Pencil /> {t("O'zgartirish")}</button>
+                  <button className="btn soft sm" title={t("Hisobotni yana {n} marta o'zgartirish mumkin", { n: a.edits_left })}
+                    onClick={() => { setEditing(true); setMsg('') }}><Pencil /> {t("O'zgartirish")}{a.edits_left != null && ` (${a.edits_left})`}</button>
                 )}
+                {a.edits_left === 0 && <span className="muted small">{t("O'zgartirish imkoniyati tugadi")}</span>}
               </div>
               {editing ? <EditReport a={a} onDone={onDone} onCancel={() => setEditing(false)} /> : (
                 <>

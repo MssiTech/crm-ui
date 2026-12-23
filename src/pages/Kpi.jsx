@@ -91,22 +91,23 @@ function Detail({ row, params, onClose }) {
   )
 }
 
+// Xodimlar guruhi (backend: tasks/kpi.py RATING_GROUPS)
+const KPI_GROUPS = [['mamuriy', "Ma'muriy xodimlar"], ['bolim_boshligi', "Bo'lim boshliqlari"], ['katta_hamshira', 'Katta hamshiralar']]
+
 export default function Kpi() {
   const { user } = useAuth()
   const today = iso(new Date())
   const monthStart = today.slice(0, 8) + '01'
-  const [params, setParams] = useState({ period: 'week', date: today, department: '', from: monthStart, to: today })
+  const [params, setParams] = useState({ period: 'week', date: today, group: '', from: monthStart, to: today })
   const [data, setData] = useState(null)
-  const [departments, setDepartments] = useState([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(null)
   const allowed = canSeeKpi(user)
   const query = useMemo(() => (params.period === 'range'
-    ? { period: 'range', from: params.from, to: params.to, department: params.department }
-    : { period: params.period, date: params.date, department: params.department }), [params])
+    ? { period: 'range', from: params.from, to: params.to, group: params.group }
+    : { period: params.period, date: params.date, group: params.group }), [params])
 
-  useEffect(() => { if (allowed) get('/departments/?page_size=500').then((d) => setDepartments(d.results)) }, [allowed])
   useEffect(() => {
     if (!allowed) return
     setData(null); setError('')
@@ -172,9 +173,9 @@ export default function Kpi() {
           <button className="btn icon" onClick={() => shift(1)} disabled={!data} aria-label={t('Keyingi davr')}><ChevronRight /></button>
           {!isRange && <button className="btn sm" onClick={() => set({ date: today })}>{t('Joriy')}</button>}
         </div>
-        <select value={params.department} onChange={(e) => set({ department: e.target.value })}>
-          <option value="">{t("Barcha bo'limlar")}</option>
-          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+        <select value={params.group} onChange={(e) => set({ group: e.target.value })} aria-label={t('Xodimlar guruhi')}>
+          <option value="">{t('Barcha xodimlar')}</option>
+          {KPI_GROUPS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
         </select>
       </div>
 

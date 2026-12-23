@@ -328,7 +328,7 @@ export default function ImportTasks() {
                 {t('Asl faylni har bir topshiriqqa biriktirish')}
               </label>
               <span className="hint">
-                {t("Fayl matni tahlil uchun AI xizmatiga (Anthropic) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.")}
+                {t("Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.", { provider: cfg.provider || 'AI' })}
               </span>
             </>
           )}

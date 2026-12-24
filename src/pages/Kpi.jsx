@@ -28,7 +28,7 @@ const gradeOf = (k) => (k == null ? '' : GRADES.find((g) => k >= g[3])[0])
 // Mezonlar bo'yicha xodimlar soni. Backend eski versiyada bo'lsa (summary.grades yo'q) — KPI foizidan hisoblanadi
 const gradeCounts = (data) => data.summary?.grades
   || GRADES.map(([grade, range]) => ({ grade, range, count: data.rows.filter((r) => gradeOf(r.kpi) === grade).length }))
-const STATUS_TONE = { vaqtida: 'green', kech: 'amber', bajarilmagan: 'red', tekshiruvda: 'blue', jarayonda: 'gray' }
+const STATUS_TONE = { vaqtida: 'green', kech: 'amber', bajarilmagan: 'red', qaytarildi: 'amber', tekshiruvda: 'blue', jarayonda: 'gray' }
 
 export const canSeeKpi = (u) => ['bosh_vrach', 'rahbar', 'admin'].includes(u?.role)
 
@@ -262,7 +262,7 @@ export default function Kpi() {
           </div>}
 
           <p className="text-danger small kpi-note">
-            <Info size={14} /> {t("Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0. Tekshiruvdagi va muddati hali kelmagan topshiriqlar hisoblanmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
+            <Info size={14} /> {t("Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0. Rahbar qaytarsa yoki hisobot kech yuborilsa — ball darhol ayiriladi; qaytarilib muddatdan keyin qayta yuborilsa — kechikkan hisoblanadi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
             {' '}{t("Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.")}
           </p>
         </>

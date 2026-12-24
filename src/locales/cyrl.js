@@ -729,4 +729,6 @@ export default {
   "Kim bergan": "Ким берган",
   "Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.": "Ойлик устама: аъло — 100%, яхши — 50%, қониқарли — 30%.",
   "Baho": "Баҳо",
+  "Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0. Rahbar qaytarsa yoki hisobot kech yuborilsa — ball darhol ayiriladi; qaytarilib muddatdan keyin qayta yuborilsa — kechikkan hisoblanadi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.": "Балл: ўз вақтида бажарилган — 100, кечикиб — 60, ҳар бир қайтариш −10, муддати ўтиб бажарилмаган — 0. Раҳбар қайтарса ёки ҳисобот кеч юборилса — балл дарҳол айирилади; қайтарилиб муддатдан кейин қайта юборилса — кечиккан ҳисобланади. Баҳо: 85–100% — аъло, 70–85% — яхши, 50–70% — қониқарли, 50% дан паст — қониқарсиз.",
+  "Qaytarilgan (ball ayirildi)": "Қайтарилган (балл айирилди)",
 }

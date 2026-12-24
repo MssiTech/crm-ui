@@ -729,4 +729,6 @@ export default {
   "Kim bergan": "Кто поручил",
   "Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.": "Ежемесячная надбавка: отлично — 100%, хорошо — 50%, удовлетворительно — 30%.",
   "Baho": "Оценка",
+  "Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0. Rahbar qaytarsa yoki hisobot kech yuborilsa — ball darhol ayiriladi; qaytarilib muddatdan keyin qayta yuborilsa — kechikkan hisoblanadi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.": "Баллы: вовремя — 100, с опозданием — 60, каждый возврат −10, не выполнено после срока — 0. При возврате руководителем или поздней отправке отчёта баллы снимаются сразу; если после возврата отчёт отправлен после срока — считается опозданием. Оценка: 85–100% — отлично, 70–85% — хорошо, 50–70% — удовлетворительно, ниже 50% — неудовлетворительно.",
+  "Qaytarilgan (ball ayirildi)": "Возвращено (баллы сняты)",
 }

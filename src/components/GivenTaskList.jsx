@@ -17,9 +17,12 @@ export function ProgressBar({ s }) {
   )
 }
 
-export default function GivenTaskList({ items }) {
+export default function GivenTaskList({ items, filtered }) {
   const { user } = useAuth()
   if (!items) return <Skeletons />
+  if (!items.length && filtered) {
+    return <div className="card"><Empty icon={ClipboardList} title={t("Bu bo'limda topshiriq yo'q")} /></div>
+  }
   if (!items.length) {
     // Kotiba qo'lda topshiriq bermaydi — faqat fayldan (AI) yuklaydi
     const to = user?.can_assign_tasks ? '/topshiriqlar/yangi' : '/topshiriqlar/fayldan'

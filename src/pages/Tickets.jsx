@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { BarChart3, ChevronLeft, ChevronRight, Headset, Inbox, Layers, MessageSquarePlus, Search, Sparkles, Wrench } from 'lucide-react'
+import { BarChart3, Headset, Inbox, Layers, MessageSquarePlus, Search, Sparkles, Wrench } from 'lucide-react'
+import Pager from '../components/Pager'
 import { get, qs } from '../api'
 import { useAuth } from '../auth'
 import TicketList from '../components/TicketList'
@@ -94,13 +95,7 @@ export default function Tickets() {
         ) : null}
       />
 
-      {data && pages > 1 && (
-        <div className="pager">
-          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
-          <span className="muted small">{page} / {pages}</span>
-          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
-        </div>
-      )}
+      {data && <Pager page={page} pages={pages} total={data.count} onChange={(p) => update({ page: p })} />}
     </>
   )
 }

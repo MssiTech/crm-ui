@@ -19,7 +19,7 @@ const EVENT_STYLE = {
   accept: [CircleCheck, 'tone-green'], return: [Undo2, 'tone-red'], edit: [Pencil, 'tone-amber'],
 }
 
-function Files({ items }) {
+export function Files({ items }) {
   const [err, setErr] = useState('')
   if (!items?.length) return null
   return (
@@ -319,7 +319,7 @@ const VERDICTS = {
   mos: ['green', 'Topshiriqqa mos'], qisman: ['amber', 'Qisman mos'], mos_emas: ['red', 'Topshiriqqa mos emas'],
 }
 
-function AiCheck({ a }) {
+export function AiCheck({ a }) {
   const { user } = useAuth()
   const mine = user.id === a.assignee // ijrochining o'zi ko'ryapti
   if (a.ai_status === 'pending') {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Gauge,
-  Bell, Building2, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
+  Bell, Building2, ClipboardCheck, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   FileUp, MessageSquarePlus, Plus, Scale, Send, Tags, Users, X,
 } from 'lucide-react'
 import { get, patch } from '../api'
@@ -16,6 +16,7 @@ import { t, useLang } from '../i18n'
 const TITLES = [
   ['/topshiriqlar/yangi', 'Topshiriq berish'],
   ['/topshiriqlar/fayldan', 'Fayldan topshiriqlar'],
+  ['/topshiriqlar/tekshirish', 'Hisobotlarni tekshirish'],
   ['/topshiriqlar/berilgan/', 'Topshiriq ijrosi'],
   ['/topshiriqlar/', 'Topshiriq'],
   ['/topshiriqlar', 'Topshiriqlar'],
@@ -112,8 +113,9 @@ export default function Layout() {
   const title = found ? t(found) : APP_NAME
   const badge = unread > 99 ? '99+' : unread
 
-  const Item = ({ to, icon: Icon, children, end, count }) => (
-    <NavLink to={to} end={end} className="nav-link">
+  // not — shu yo'l ochiq bo'lsa band faol ko'rinmaydi (uning o'z bandi bor)
+  const Item = ({ to, icon: Icon, children, end, count, not }) => (
+    <NavLink to={to} end={end} className={({ isActive }) => `nav-link ${isActive && !(not && loc.pathname.startsWith(not)) ? 'active' : ''}`}>
       <Icon />
       <span>{children}</span>
       {count > 0 && <span className="count">{count}</span>}
@@ -131,7 +133,8 @@ export default function Layout() {
         <nav>
           <NewMenu user={user} className="btn primary block nav-cta"><Plus /> {t('Yangi')}</NewMenu>
           <Item to="/" end icon={House}>{t('Bosh sahifa')}</Item>
-          <Item to="/topshiriqlar" icon={ClipboardList} count={counts.tasks}>{t('Topshiriqlar')}</Item>
+          <Item to="/topshiriqlar" not="/topshiriqlar/tekshirish" icon={ClipboardList} count={counts.tasks}>{t('Topshiriqlar')}</Item>
+          {user.can_assign_tasks && <Item to="/topshiriqlar/tekshirish" icon={ClipboardCheck} count={counts.review}>{t('Tekshirish')}</Item>}
           <Item to="/kpi" icon={Gauge}>{canSeeKpi(user) ? t('Xodimlar KPI') : t('Mening KPI')}</Item>
           <Item to="/arizalar" icon={FileText} count={counts.applications}>{t('Arizalar')}</Item>
           <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>{t('AKT murojaatlari')}</Item>

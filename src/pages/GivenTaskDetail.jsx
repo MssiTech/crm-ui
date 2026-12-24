@@ -1,19 +1,95 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlarmClock, Building2, CalendarClock, CheckCheck, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
-  FileText, Hourglass, LoaderCircle, Pause, Play, Repeat, Search, Users,
+  FileText, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, Users,
 } from 'lucide-react'
-import { get, post, qs } from '../api'
+import Pager from '../components/Pager'
+import { del, get, patch, post, qs } from '../api'
 import { useAuth } from '../auth'
 import { ProgressBar } from '../components/GivenTaskList'
-import { Confirm } from '../components/Modal'
+import Modal, { Confirm } from '../components/Modal'
 import TaskList from '../components/TaskList'
 import { Alert, Skeletons } from '../components/ui'
 import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
 import { t } from '../i18n'
 
+const toLocal = (iso) => {
+  const d = new Date(iso)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+// Rahbar topshiriqni tahrirlaydi: sarlavha, matn, muhimlik, muddat (faqat bir martalik). Ijrochilarga botga xabar boradi.
+function EditTask({ task, onSaved, onClose }) {
+  const [f, setF] = useState({
+    title: task.title, description: task.description || '', priority: task.priority,
+    deadline: task.deadline ? toLocal(task.deadline) : '',
+  })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const once = task.recurrence === 'once'
+  const save = async (e) => {
+    e.preventDefault()
+    if (!f.title.trim()) return setError(t("Sarlavha bo'sh"))
+    const body = { title: f.title.trim(), description: f.description, priority: f.priority }
+    if (once) {
+      if (!f.deadline) return setError(t('Muddat kiritilmagan'))
+      const dl = new Date(f.deadline)
+      if (toLocal(task.deadline) !== f.deadline) {
+        if (dl <= new Date()) return setError(t("Muddat o'tgan vaqt bo'lmasin."))
+        body.deadline = dl.toISOString()
+      }
+    }
+    setBusy(true)
+    setError('')
+    try {
+      onSaved(await patch(`/tasks/${task.id}/`, body))
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal title={t('Topshiriqni tahrirlash')} icon={Pencil} onClose={onClose} width={560}>
+      <form className="stack" onSubmit={save}>
+        <label className="field">
+          <span>{t('Sarlavha')}</span>
+          <input value={f.title} maxLength={300} onChange={(e) => setF({ ...f, title: e.target.value })} />
+        </label>
+        <label className="field">
+          <span>{t('Topshiriq matni')}</span>
+          <textarea rows={6} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+        </label>
+        <div className="grid-2">
+          <label className="field">
+            <span>{t('Muhimlik')}</span>
+            <select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}>
+              {Object.entries(PRIORITIES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+            </select>
+          </label>
+          {once && (
+            <label className="field">
+              <span><CalendarClock size={14} /> {t('Muddat')}</span>
+              <input type="datetime-local" value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} />
+            </label>
+          )}
+        </div>
+        <span className="hint">{once
+          ? t("Muddat o'zgarsa, hali qabul qilinmagan barcha ijrochilarning muddati ham o'zgaradi. Ijrochilarga botga xabar boradi.")
+          : t("Takroriy topshiriqning muddati har davrda avtomatik belgilanadi. Ijrochilarga botga xabar boradi.")}</span>
+        {error && <Alert kind="error">{error}</Alert>}
+        <div className="modal-foot">
+          <button type="button" className="btn" onClick={onClose}>{t('Bekor qilish')}</button>
+          <button type="submit" className="btn primary" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : <Pencil />} {t('Saqlash')}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 export default function GivenTaskDetail() {
+  const nav = useNavigate()
   const { user } = useAuth()
   const { id } = useParams()
   const [task, setTask] = useState(null)
@@ -26,6 +102,8 @@ export default function GivenTaskDetail() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   const loadTask = useCallback(() => {
     get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
@@ -72,6 +150,17 @@ export default function GivenTaskDetail() {
     }
   }
   const toggleStop = async () => setTask(await post(`/tasks/${id}/stop/`))
+  const remove = async () => {
+    setDeleting(false)
+    setBusy(true)
+    try {
+      await del(`/tasks/${id}/`)
+      nav('/topshiriqlar?box=given', { replace: true })
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
 
   const cards = [
     [t('Jami ijrochi'), s.total, Users, 'tone-teal', ''],
@@ -102,8 +191,13 @@ export default function GivenTaskDetail() {
           <div className="muted small" style={{ marginTop: 8 }}><Users size={13} style={{ verticalAlign: -2 }} /> {task.audience_text}</div>
         </div>
         {owner && <div className="btn-group">
+          <button className="btn" onClick={() => setEditing(true)}><Pencil /> {t('Tahrirlash')}</button>
+          <button className="btn danger-outline" disabled={busy} onClick={() => setDeleting(true)}><Trash2 /> {t("O'chirish")}</button>
           {task.recurrence !== 'once' && (
             <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
+          )}
+          {s.bajarildi > 0 && (
+            <Link className="btn primary" to={`/topshiriqlar/tekshirish?task=${task.id}`}><ClipboardCheck /> {t('Tekshirish')} ({s.bajarildi})</Link>
           )}
           {s.bajarildi > 0 && (
             <button className="btn success" disabled={busy} onClick={() => setConfirm(true)}>
@@ -190,14 +284,17 @@ export default function GivenTaskDetail() {
         </select>
       </div>
       <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")} />
-      {list && pages > 1 && (
-        <div className="pager">
-          <button className="btn sm" disabled={filter.page <= 1} onClick={() => setFilter({ ...filter, page: filter.page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
-          <span className="muted small">{filter.page} / {pages}</span>
-          <button className="btn sm" disabled={filter.page >= pages} onClick={() => setFilter({ ...filter, page: filter.page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
-        </div>
-      )}
+      {list && <Pager page={filter.page} pages={pages} total={list.count} onChange={(p) => setFilter({ ...filter, page: p })} />}
 
+      {editing && (
+        <EditTask task={task} onClose={() => setEditing(false)}
+          onSaved={(tk) => { setTask(tk); setEditing(false); setMsg(t("O'zgarishlar saqlandi, ijrochilarga xabar yuborildi.")); loadList() }} />
+      )}
+      {deleting && (
+        <Confirm title={t("Topshiriqni o'chirasizmi?")} kind="danger" icon={Trash2} confirmLabel={t("Ha, o'chirish")}
+          text={t("«{title}» butunlay o'chiriladi: {n} ta ijro, yuborilgan hisobotlar va KPI bali ham o'chadi. Tugallanmagan ijrochilarga «bekor qilindi» xabari boradi. Buni qaytarib bo'lmaydi.", { title: task.title, n: s.total })}
+          onConfirm={remove} onClose={() => setDeleting(false)} />
+      )}
       {confirm && (
         <Confirm title={t('Barcha hisobotlarni qabul qilasizmi?')} kind="success" icon={CheckCheck} confirmLabel={t('Ha, qabul qilish')}
           text={t('Tekshiruvdagi {n} ta hisobot qabul qilinadi va xodimlarga xabar boradi.', { n: s.bajarildi })}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, FilePlus, FileText, Inbox, Layers, Search } from 'lucide-react'
+import { FilePlus, FileText, Inbox, Layers, Search } from 'lucide-react'
+import Pager from '../components/Pager'
 import { get, qs } from '../api'
 import AppList from '../components/AppList'
 import { STATUSES } from '../labels'
@@ -78,13 +79,7 @@ export default function Applications() {
 
       <AppList items={data?.results} />
 
-      {data && pages > 1 && (
-        <div className="pager">
-          <button className="btn sm" disabled={page <= 1} onClick={() => update({ page: page - 1 })}><ChevronLeft /> {t('Oldingi')}</button>
-          <span className="muted small">{page} / {pages}</span>
-          <button className="btn sm" disabled={page >= pages} onClick={() => update({ page: page + 1 })}>{t('Keyingi')} <ChevronRight /></button>
-        </div>
-      )}
+      {data && <Pager page={page} pages={pages} total={data.count} onChange={(p) => update({ page: p })} />}
     </>
   )
 }

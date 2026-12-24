@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
-  CalendarClock, Check, ChevronDown, ChevronLeft, FileText, FileUp, LoaderCircle, Search, Send, Sparkles, TriangleAlert,
+  CalendarClock, Check, ChevronDown, ChevronLeft, FileText, FileUp, LoaderCircle, Repeat, Search, Send, Sparkles, TriangleAlert,
   UserCheck, Users, X,
 } from 'lucide-react'
 import { get, qs, upload } from '../api'
 import { useAuth } from '../auth'
 import { Alert } from '../components/ui'
-import { canImportTasks, PRIORITIES } from '../labels'
+import { canImportTasks, PRIORITIES, RECURRENCES } from '../labels'
 import { t } from '../i18n'
 
 const nowLocal = () => {
@@ -18,8 +18,17 @@ const nowLocal = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
+const REC_HINT = {
+  daily: "Har kuni yangi ijro yaratiladi, muddati — shu kun 18:00",
+  weekly: 'Har dushanba yangi ijro, muddati — yakshanba 18:00',
+  monthly: "Har oyning 1-kuni yangi ijro, muddati — oy oxiri 18:00",
+}
+const once = (r) => (r.recurrence || 'once') === 'once'
+
 function rowProblem(r) {
   if (!r.title.trim()) return t("Sarlavha bo'sh")
+  if (!r.assignees.length) return t("Asosiy mas'ul tanlanmagan")
+  if (!once(r)) return ''
   if (!r.deadline) return t('Muddat kiritilmagan')
   if (r.deadline <= nowLocal()) return t("Muddat o'tib bo'lgan — yangi muddat qo'ying")
   if (!r.assignees.length) return t("Asosiy mas'ul tanlanmagan")
@@ -123,6 +132,7 @@ function Row({ r, onChange, error }) {
           <span className="imp-no">{r.no}</span>
         </label>
         <input className="imp-title" value={r.title} onChange={(e) => set('title', e.target.value)} maxLength={300} disabled={!r.include} />
+        {!once(r) && <span className="pill teal"><Repeat size={12} /> {RECURRENCES[r.recurrence]}</span>}
       </div>
 
       {r.include && (
@@ -136,9 +146,22 @@ function Row({ r, onChange, error }) {
             </div>
             <div className="stack" style={{ gap: 10 }}>
               <label className="field">
-                <span><CalendarClock size={14} /> {t('Muddat')}</span>
-                <input type="datetime-local" value={r.deadline} onChange={(e) => set('deadline', e.target.value)} />
+                <span><Repeat size={14} /> {t('Takrorlanishi')}</span>
+                <select value={r.recurrence || 'once'} onChange={(e) => set('recurrence', e.target.value)}>
+                  {Object.entries(RECURRENCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                </select>
               </label>
+              {once(r) ? (
+                <label className="field">
+                  <span><CalendarClock size={14} /> {t('Muddat')}</span>
+                  <input type="datetime-local" value={r.deadline} onChange={(e) => set('deadline', e.target.value)} />
+                </label>
+              ) : (
+                <div className="hint">
+                  {t(REC_HINT[r.recurrence])}. {t("Xodim har davr uchun alohida hisobot yuboradi; muddatga 2 soat qolganda botga eslatma boradi.")}
+                  {r.co_assignees.length > 0 && <div className="text-warning">{t("Takroriy topshiriqda hamkor ijrochilarga takrorlanmaydi — kerak bo'lsa ularni asosiy mas'ulga qo'shing.")}</div>}
+                </div>
+              )}
               <label className="field">
                 <span>{t('Muhimlik')}</span>
                 <select value={r.priority} onChange={(e) => set('priority', e.target.value)}>
@@ -161,8 +184,8 @@ function Row({ r, onChange, error }) {
 }
 
 const toItem = (r) => ({
-  title: r.title.trim(), description: r.description, priority: r.priority,
-  deadline: new Date(r.deadline).toISOString(), assignees: r.assignees.map((a) => a.id),
+  title: r.title.trim(), description: r.description, priority: r.priority, recurrence: r.recurrence || 'once',
+  deadline: once(r) ? new Date(r.deadline).toISOString() : null, assignees: r.assignees.map((a) => a.id),
   co_assignees: r.co_assignees.map((a) => a.id),
 })
 
@@ -217,6 +240,7 @@ export default function ImportTasks() {
           ...it,
           deadline: it.deadline ? `${it.deadline}T${it.deadline_time || '18:00'}` : '',
           priority: 'oddiy',
+          recurrence: it.recurrence || 'once',
           assignees,
           co_assignees,
           co_text,
@@ -244,7 +268,7 @@ export default function ImportTasks() {
   }
 
   const chosen = rows ? rows.filter((r) => r.include) : []
-  const needDl = (r) => r.include && (!r.deadline || r.deadline <= nowLocal())
+  const needDl = (r) => r.include && once(r) && (!r.deadline || r.deadline <= nowLocal())
   const missingDl = rows ? rows.filter(needDl).length : 0
   const applyBulk = () => {
     if (!bulkDl || bulkDl <= nowLocal()) return setError(t('Kelajakdagi muddatni tanlang.'))

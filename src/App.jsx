@@ -15,6 +15,7 @@ import Types from './pages/admin/Types'
 import Tasks from './pages/Tasks'
 import NewTask from './pages/NewTask'
 import ImportTasks from './pages/ImportTasks'
+import ReviewReports from './pages/ReviewReports'
 import TaskDetail from './pages/TaskDetail'
 import GivenTaskDetail from './pages/GivenTaskDetail'
 import Tickets from './pages/Tickets'
@@ -69,6 +70,7 @@ export default function App() {
         <Route path="topshiriqlar" element={<Tasks />} />
         <Route path="topshiriqlar/yangi" element={<NewTask />} />
         <Route path="topshiriqlar/fayldan" element={<ImportTasks />} />
+        <Route path="topshiriqlar/tekshirish" element={<ReviewReports />} />
         <Route path="topshiriqlar/:id" element={<TaskDetail />} />
         <Route path="topshiriqlar/berilgan/:id" element={<GivenTaskDetail />} />
         <Route path="kpi" element={<Kpi />} />

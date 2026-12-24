@@ -74,13 +74,13 @@ export default function Dashboard() {
     ...(receives
       ? [
           { to: '/topshiriqlar?box=mine', n: tasks.mine_open, label: t('Bajarilishi kerak topshiriqlar'), icon: ClipboardList, hero: true },
-          { to: '/topshiriqlar?box=mine&overdue=1', n: tasks.mine_overdue, label: t("Muddati o'tgan"), icon: AlarmClock, tone: 'tone-red' },
+          { to: '/topshiriqlar?box=mine&state=overdue', n: tasks.mine_overdue, label: t("Muddati o'tgan"), icon: AlarmClock, tone: 'tone-red' },
         ]
       : [
           { to: '/topshiriqlar?box=given', n: tasks.given_open, label: t('Ijrodagi topshiriqlar'), icon: ClipboardList, hero: true },
           { to: '/topshiriqlar?box=given', n: tasks.given_overdue, label: t("Muddati o'tgan ijrolar"), icon: AlarmClock, tone: 'tone-red' },
         ]),
-    ...(leader ? [{ to: '/topshiriqlar?box=given&status=bajarildi', n: tasks.given_review, label: t('Tekshirish kutilmoqda'), icon: ClipboardCheck, tone: 'tone-amber' }] : []),
+    ...(leader ? [{ to: '/topshiriqlar/tekshirish', n: tasks.given_review, label: t('Tekshirish kutilmoqda'), icon: ClipboardCheck, tone: 'tone-amber' }] : []),
     { to: '/arizalar?box=inbox', n: apps.inbox, label: t("Ko'rib chiqiladigan arizalar"), icon: Inbox, tone: 'tone-teal' },
     { to: '/arizalar?box=mine', n: apps.mine, label: t('Mening arizalarim'), icon: FileText, tone: 'tone-violet' },
     ...(akt
@@ -124,7 +124,7 @@ export default function Dashboard() {
           </Section>
         )}
         {leader && (
-          <Section icon={ClipboardCheck} title={t('Tekshirish kutayotgan ijrolar')} to="/topshiriqlar?box=given&status=bajarildi">
+          <Section icon={ClipboardCheck} title={t('Tekshirish kutayotgan ijrolar')} to="/topshiriqlar/tekshirish">
             <TaskList items={review} showAssignee empty={t("Tekshiriladigan hisobot yo'q")} />
           </Section>
         )}

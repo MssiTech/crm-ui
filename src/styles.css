@@ -390,7 +390,13 @@ input::placeholder, textarea::placeholder { color: #94a3b8; }
 .app-chevron { color: #cbd5e1; flex: none; }
 @media (max-width: 640px) { .app-item { padding: 14px 14px 14px 18px; align-items: flex-start; } .app-icon { width: 38px; height: 38px; } .app-chevron { display: none; } }
 
-.pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; }
+.pager { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-top: 20px; }
+.pager-num { min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid var(--line-2); background: var(--surface); border-radius: 10px; font: inherit; font-weight: 600; font-size: .88rem; color: var(--text-2); cursor: pointer; transition: all .15s; }
+.pager-num:hover { border-color: #94a3b8; color: var(--text); }
+.pager-num.on { background: var(--primary); border-color: var(--primary); color: #fff; cursor: default; }
+.pager-gap { min-width: 20px; text-align: center; color: var(--text-3, #94a3b8); user-select: none; }
+.pager-total { margin-left: 8px; }
+@media (max-width: 640px) { .pager-num { min-width: 32px; height: 32px; } .pager-total { width: 100%; text-align: center; margin: 4px 0 0; } }
 
 /* ============================================================
    Ariza tafsiloti
@@ -620,6 +626,9 @@ textarea.mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-siz
 .app-desc { margin-top: 4px; color: var(--text-2); font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .app-meta b { font-weight: 650; }
 
+.tab-count.soft { background: #cbd5e1; color: var(--text); }
+.rec-pick { display: flex; flex-wrap: wrap; width: fit-content; margin-bottom: 10px; }
+.state-tabs { display: flex; flex-wrap: wrap; width: fit-content; }
 .tab-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--danger); color: #fff; font-size: .7rem; font-weight: 700; display: inline-grid; place-items: center; }
 .filters.four { grid-template-columns: 2fr 1fr 1fr auto; }
 .filter-check { padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); white-space: nowrap; }
@@ -1057,3 +1066,19 @@ tr.clickable:hover td { background: var(--surface-2); }
 .field input:disabled, .field select:disabled { background: var(--surface-2); color: var(--text-2); cursor: not-allowed; }
 /* Mezon: kirish sahifasida nom + tashkilot nomi */
 .hero-brand small { display: block; font-weight: 500; font-size: .78rem; color: rgba(255,255,255,.72); margin-top: 2px; }
+
+/* Hisobotlarni bir joyda tekshirish */
+.review-card { display: flex; flex-direction: column; gap: 12px; }
+.review-card > .btn { align-self: flex-start; }
+.review-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.review-title { font-weight: 700; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+.review-title:hover { color: var(--primary); }
+.review-title svg { color: var(--text-3, #94a3b8); vertical-align: -1px; }
+.review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; font-size: .86rem; color: var(--text-2); }
+.review-meta svg { vertical-align: -2px; }
+.review-dates { text-align: right; line-height: 1.6; }
+.review-task { display: flex; flex-direction: column; gap: 8px; }
+.review-actions { justify-content: flex-end; }
+.review-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 16px; }
+.review-cta span { flex: 1; min-width: 200px; }
+@media (max-width: 640px) { .review-dates { text-align: left; } .review-actions .btn { flex: 1; } }

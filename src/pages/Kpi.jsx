@@ -144,13 +144,11 @@ export default function Kpi() {
   const s = data?.summary
   const cards = s && [
     [t("O'rtacha KPI"), s.avg_kpi == null ? '—' : `${s.avg_kpi}%`, Gauge, 'tone-teal'],
-    leader ? [t('Xodimlar'), s.staff, Users, 'tone-blue']
-      : params.period === 'month' ? [t('Oylik ustama'), data.rows[0]?.bonus == null ? '—' : `${data.rows[0].bonus}%`, Trophy, 'tone-blue']
-        : [t('Baho'), data.rows[0]?.grade ? t(data.rows[0].grade) : '—', Trophy, 'tone-blue'],
+    leader && [t('Xodimlar'), s.staff, Users, 'tone-blue'],
     [t("O'z vaqtida bajarilgan"), s.vaqtida, CircleCheck, 'tone-green'],
     [t('Kechikib bajarilgan'), s.kech, Clock, 'tone-amber'],
     [t('Bajarilmagan'), s.bajarilmagan, AlarmClockOff, 'tone-red'],
-  ]
+  ].filter(Boolean)
 
   return (
     <>

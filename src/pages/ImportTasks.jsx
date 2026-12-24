@@ -196,7 +196,6 @@ export default function ImportTasks() {
   const nav = useNavigate()
   const fileRef = useRef()
   const [file, setFile] = useState(null)
-  const [latin, setLatin] = useState(true)
   const [attach, setAttach] = useState(true)
   const [rows, setRows] = useState(null)
   const [rowErrors, setRowErrors] = useState({})
@@ -226,7 +225,7 @@ export default function ImportTasks() {
     setError('')
     let parsed = null
     try {
-      const d = await upload('/tasks/import-preview/', { file, latin: latin ? '1' : '0', mode: useAi ? 'ai' : 'table' })
+      const d = await upload('/tasks/import-preview/', { file, latin: '0', mode: useAi ? 'ai' : 'table' })  // matn hujjatdagi yozuvida qoladi
       parsed = d.items.map((it) => {
         const assignees = it.people.filter((p) => p.user).map((p) => p.user)
         const mainIds = new Set(assignees.map((u) => u.id))
@@ -322,12 +321,6 @@ export default function ImportTasks() {
               <small className="hint">{t("Topshiriqlar shu rahbar nomidan yuboriladi, hisobotlarni ham u qabul qiladi. Siz ijrosini kuzatib borasiz.")}</small>
             </label>
           )}
-          {cfg.ai && (
-            <div className="segmented imp-mode">
-              <button type="button" className={useAi ? 'on' : ''} onClick={() => { setUseAi(true); setError('') }}><Sparkles size={15} /> {t("AI bilan o'qish")}</button>
-              <button type="button" className={!useAi ? 'on' : ''} onClick={() => { setUseAi(false); setError('') }}><FileText size={15} /> {t('Jadvalli Word')}</button>
-            </div>
-          )}
           <input ref={fileRef} type="file" hidden accept={useAi ? cfg.ai_extensions.join(',') : '.docx'}
             onChange={(e) => { setFile(e.target.files?.[0] || null); setError(''); e.target.value = '' }} />
           <button type="button" className="imp-drop" onClick={() => fileRef.current.click()}>
@@ -337,10 +330,6 @@ export default function ImportTasks() {
               ? t("AI istalgan ko'rinishdagi buyruq yoki ijro rejasidan topshiriq, asosiy mas'ul va muddatni topadi")
               : t("Jadvalda «Asosiy mas'ul», «Hamkor ijrochilar» va «Muddat» ustunlari bo'lishi kerak")}</small>
           </button>
-          <label className="check-line">
-            <input type="checkbox" checked={latin} onChange={(e) => setLatin(e.target.checked)} />
-            {t("Kirill matnni lotin yozuviga o'girish")}
-          </label>
           {useAi && (
             <>
               <label className="check-line">

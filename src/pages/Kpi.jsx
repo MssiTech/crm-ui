@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  AlarmClockOff, ChevronLeft, ChevronRight, CircleCheck, Clock, FileSpreadsheet, Gauge, Info, LoaderCircle,
+  AlarmClockOff, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Clock, FileSpreadsheet, Gauge, Info, LoaderCircle,
   Trophy, Users,
 } from 'lucide-react'
 import { download, get, qs } from '../api'
@@ -81,15 +81,23 @@ function TaskScores({ userId, params, leader }) {
   )
 }
 
-function Summary({ row }) {
+function Summary({ row, own }) {
   return (
     <div className="import-sum">
       <span className={`pill ${tone(row.kpi)}`}>KPI: {row.kpi ?? '—'}{row.kpi != null && '%'} {row.grade && `· ${t(row.grade)}`}</span>
-      {row.bonus != null && <span className={`pill ${tone(row.kpi)}`}>{t('Oylik ustama')}: <b>{row.bonus}%</b></span>}
+      {row.bonus != null && <span className={`pill ${tone(row.kpi)}`}>{own ? t('Oylik ball') : t('Oylik ustama')}: <b>{row.bonus}%</b></span>}
       <span className="pill green">{t("O'z vaqtida:")} {row.vaqtida}</span>
       <span className="pill amber">{t('Kechikib:')} {row.kech}</span>
       <span className="pill red">{t('Bajarilmagan:')} {row.bajarilmagan}</span>
       {row.returns > 0 && <span className="pill gray">{t('Qaytarilgan:')} {row.returns}</span>}
+      {row.months && (
+        <div className="kpi-months">
+          <span className="muted small">{t("Kvartal KPI — 3 oylik KPI o'rtachasi:")}</span>
+          {row.months.map((m) => (
+            <span key={m.label} className={`pill ${m.kpi == null ? 'gray' : tone(m.kpi)}`}>{m.label}: <b>{m.kpi == null ? '—' : `${m.kpi}%`}</b></span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -162,35 +170,41 @@ export default function Kpi() {
         </button>
       </div>
 
-      <div className="card report-filters kpi-filters">
-        <div className="tabs" style={{ marginBottom: 0 }}>
+      <div className="card kpi-filters">
+        <div className="tabs kpi-tabs">
           <button className={params.period === 'week' ? 'active' : ''} onClick={() => set({ period: 'week' })}>{t('Haftalik')}</button>
           <button className={params.period === 'month' ? 'active' : ''} onClick={() => set({ period: 'month' })}>{t('Oylik')}</button>
+          <button className={params.period === 'quarter' ? 'active' : ''} onClick={() => set({ period: 'quarter' })}>{t('Kvartal')}</button>
           <button className={isRange ? 'active' : ''} onClick={() => set({ period: 'range' })}>{t("Sana oralig'i")}</button>
         </div>
-        {isRange ? (
-          <div className="kpi-range">
-            <label className="field"><span>{t('Dan')}</span>
-              <input type="date" value={params.from} max={params.to} onChange={(e) => e.target.value && set({ from: e.target.value })} /></label>
-            <label className="field"><span>{t('Gacha')}</span>
-              <input type="date" value={params.to} min={params.from} onChange={(e) => e.target.value && set({ to: e.target.value })} /></label>
-          </div>
-        ) : (
-          <label className="field kpi-day"><span>{t('Sana')}</span>
-            <input type="date" value={params.date} onChange={(e) => e.target.value && set({ date: e.target.value })} /></label>
-        )}
         <div className="kpi-nav">
-          <button className="btn icon" onClick={() => shift(-1)} disabled={!data} aria-label={t('Oldingi davr')}><ChevronLeft /></button>
-          <b>{data?.label || '…'}</b>
-          <button className="btn icon" onClick={() => shift(1)} disabled={!data} aria-label={t('Keyingi davr')}><ChevronRight /></button>
-          {!isRange && <button className="btn sm" onClick={() => set({ date: today })}>{t('Joriy')}</button>}
+          <button type="button" className="kpi-nav-btn" onClick={() => shift(-1)} disabled={!data} aria-label={t('Oldingi davr')}><ChevronLeft /></button>
+          <span className="kpi-nav-label"><CalendarDays size={16} /> {data?.label || '…'}</span>
+          <button type="button" className="kpi-nav-btn" onClick={() => shift(1)} disabled={!data} aria-label={t('Keyingi davr')}><ChevronRight /></button>
         </div>
-        {leader && (
-          <select value={params.group} onChange={(e) => set({ group: e.target.value })} aria-label={t('Xodimlar guruhi')}>
-            <option value="">{t('Barcha xodimlar')}</option>
-            {KPI_GROUPS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
-          </select>
+        {!isRange && data && (today < data.start || today > data.end) && (
+          <button type="button" className="btn soft sm" onClick={() => set({ date: today })}>{t('Joriy')}</button>
         )}
+        <div className="kpi-filter-end">
+          {isRange ? (
+            <div className="kpi-range">
+              <input type="date" value={params.from} max={params.to} aria-label={t('Dan')} title={t('Dan')}
+                onChange={(e) => e.target.value && set({ from: e.target.value })} />
+              <span className="muted">—</span>
+              <input type="date" value={params.to} min={params.from} aria-label={t('Gacha')} title={t('Gacha')}
+                onChange={(e) => e.target.value && set({ to: e.target.value })} />
+            </div>
+          ) : (
+            <input type="date" className="kpi-date" value={params.date} aria-label={t('Sana')} title={t('Sana')}
+              onChange={(e) => e.target.value && set({ date: e.target.value })} />
+          )}
+          {leader && (
+            <select value={params.group} onChange={(e) => set({ group: e.target.value })} aria-label={t('Xodimlar guruhi')}>
+              <option value="">{t('Barcha xodimlar')}</option>
+              {KPI_GROUPS.map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}
+            </select>
+          )}
+        </div>
       </div>
 
       {error && <Alert kind="error" style={{ marginBottom: 16 }}>{error}</Alert>}
@@ -219,7 +233,7 @@ export default function Kpi() {
           {!leader && (
             <div className="card report-block">
               <div className="card-head" style={{ marginBottom: 12 }}><h2><Gauge size={19} /> {t('Har bir topshiriq bahosi')}</h2></div>
-              {data.rows[0] && <div style={{ marginBottom: 12 }}><Summary row={data.rows[0]} /></div>}
+              {data.rows[0] && <div style={{ marginBottom: 12 }}><Summary row={data.rows[0]} own /></div>}
               <TaskScores userId={user.id} params={query} />
             </div>
           )}
@@ -231,7 +245,7 @@ export default function Kpi() {
             ) : (
               <div className="table-wrap">
                 <table className="responsive kpi-table">
-                  <thead><tr><th>#</th><th>{t('Xodim')}</th><th>{t('Topshiriq')}</th><th>{t("O'z vaqtida")}</th><th>{t('Kechikib')}</th><th>{t('Bajarilmagan')}</th><th>{t('Qaytarilgan')}</th><th>{t('AI moslik')}</th><th>KPI</th>{params.period === 'month' && <th>{t('Ustama')}</th>}</tr></thead>
+                  <thead><tr><th>#</th><th>{t('Xodim')}</th><th>{t('Topshiriq')}</th><th>{t("O'z vaqtida")}</th><th>{t('Kechikib')}</th><th>{t('Bajarilmagan')}</th><th>{t('Qaytarilgan')}</th><th>{t('AI moslik')}</th>{params.period === 'quarter' && data.rows[0]?.months?.map((m) => <th key={m.label}>{m.label}</th>)}<th>KPI</th>{params.period === 'month' && <th>{t('Ustama')}</th>}</tr></thead>
                   <tbody>
                     {data.rows.map((r, i) => (
                       <tr key={r.user.id} className="clickable" onClick={() => setOpen(r)}>
@@ -246,6 +260,9 @@ export default function Kpi() {
                         <td data-label={t('Bajarilmagan')}>{r.bajarilmagan > 0 ? <b className="text-danger">{r.bajarilmagan}</b> : 0}</td>
                         <td data-label={t('Qaytarilgan')}>{r.returns}</td>
                         <td data-label={t('AI moslik')}>{r.ai_avg == null ? '—' : `${r.ai_avg}%`}</td>
+                        {params.period === 'quarter' && r.months?.map((m) => (
+                          <td key={m.label} data-label={m.label}>{m.kpi == null ? <span className="muted">—</span> : `${m.kpi}%`}</td>
+                        ))}
                         <td data-label="KPI">
                           <KpiBar value={r.kpi} />
                           {r.grade && <div className="muted small">{t(r.grade)}</div>}
@@ -261,7 +278,7 @@ export default function Kpi() {
 
           <p className="text-danger small kpi-note">
             <Info size={14} /> {t("Ball hisobot sifatidan — AI bahosi: to'liq va xatosiz — 85–100, xatolar bor — 70–84, qisman yoki xatolar ko'p — 50–69, bo'sh, boshqa ish yoki nusxa — 0–49. Kech yuborilgan — AI bali × 0,6; har bir qaytarish −10; muddati o'tib bajarilmagan — 0. Rahbarning qabul qilishi ballga ta'sir qilmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
-            {' '}{t("Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.")}
+            {' '}{leader ? t("Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.") : t("Oylik ball: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.")}
           </p>
         </>
       )}

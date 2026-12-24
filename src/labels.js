@@ -66,6 +66,12 @@ export function relTime(d) {
 }
 
 // Muddatgacha qolgan vaqt: "2 kun qoldi" / "3 soat o'tdi"
+// Ochiq ijro muddatiga 2 soat yoki kam qolgan (yoki o'tgan) — muddat qizil ko'rsatiladi
+export const OPEN_TASK = ['yangi', 'bajarilmoqda', 'qaytarildi']
+export function isDueHot(a) {
+  return !!(a?.due_at && OPEN_TASK.includes(a.status) && new Date(a.due_at).getTime() - Date.now() <= 2 * 3600 * 1000)
+}
+
 export function dueText(d) {
   if (!d) return ''
   const diff = (new Date(d).getTime() - Date.now()) / 1000

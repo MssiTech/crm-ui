@@ -11,6 +11,7 @@ import { useAuth } from '../auth'
 import { APP_NAME, canImportTasks, ROLES } from '../labels'
 import MezonMark from './MezonMark'
 import LangSwitch from './LangSwitch'
+import { FestiveLayer, FestiveToggle, SantaHat } from '../festive'
 import { t, useLang } from '../i18n'
 
 const TITLES = [
@@ -126,7 +127,7 @@ export default function Layout() {
     <div className={open ? 'menu-open' : ''}>
       <aside className="sidebar">
         <div className="sidebar-head">
-          <div className="logo"><MezonMark /></div>
+          <div className="logo"><MezonMark /><SantaHat /></div>
           <div className="logo-text">{APP_NAME}<small>{t('Xodimlar portali')}</small></div>
           <button className="btn ghost icon sidebar-close" onClick={() => setOpen(false)} aria-label={t('Yopish')}><X /></button>
         </div>
@@ -176,6 +177,7 @@ export default function Layout() {
           </button>
           <div className="topbar-title">{title}</div>
           <div className="topbar-spacer" />
+          <FestiveToggle />
           <LangSwitch />
           <NavLink to="/bildirishnomalar" className="btn ghost icon bell" aria-label={t('Bildirishnomalar')}>
             <Bell />
@@ -187,6 +189,8 @@ export default function Layout() {
           <Outlet key={lang} />
         </main>
       </div>
+
+      <FestiveLayer />
 
       {/* Telefon uchun pastki menyu */}
       <nav className="bottom-nav">

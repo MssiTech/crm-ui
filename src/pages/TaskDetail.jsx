@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, Sparkles, Undo2, User,
-  UserCheck, X,
+  FileText, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
+  Undo2, User, UserCheck, X,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
 import { useAuth } from '../auth'
@@ -11,7 +11,7 @@ import FilePicker from '../components/FilePicker'
 import { Confirm } from '../components/Modal'
 import Pill from '../components/Pill'
 import { Alert, Skeletons } from '../components/ui'
-import { dueText, fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
+import { dueText, fmtDate, fmtDateTime, isDueHot, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
 import { t } from '../i18n'
 
 const EVENT_STYLE = {
@@ -37,6 +37,46 @@ export function Files({ items }) {
 }
 
 // Xodim yuborgan hisobotini rahbar qabul qilgunga qadar o'zgartiradi: matn, fayl qo'shish/olib tashlash
+// Hisobot fayli qoidalari (server ham shuni tekshiradi)
+const REPORT_ACCEPT = '.doc,.docx,.xls,.xlsx,.pdf,.zip,.rar,.jpg,.jpeg,.png,.webp,.heic'
+const REPORT_MAX_MB = 10
+function reportFileError(files) {
+  const ext = REPORT_ACCEPT.split(',')
+  for (const f of files) {
+    if (!ext.some((e) => f.name.toLowerCase().endsWith(e))) {
+      return t('«{name}» qabul qilinmaydi. Faqat Word, Excel, PDF, ZIP, RAR yoki rasm (JPG, PNG) yuklang.', { name: f.name })
+    }
+    if (f.size > REPORT_MAX_MB * 1024 * 1024) return t('«{name}» juda katta ({mb} MB dan oshmasin).', { name: f.name, mb: REPORT_MAX_MB })
+  }
+  return ''
+}
+
+function ReportFileRules() {
+  return (
+    <div className="file-rules">
+      <ShieldCheck size={16} />
+      <div>
+        <b>{t('Fayl yuklash qoidalari')}</b>
+        <ul>
+          <li>{t('Faqat bitta fayl yuklanadi')}</li>
+          <li>{t('Hajmi — {mb} MB dan oshmasin', { mb: REPORT_MAX_MB })}</li>
+          <li>{t('Turlari: Word (.doc, .docx), Excel (.xls, .xlsx), PDF, ZIP, RAR, rasm (JPG, PNG)')}</li>
+          <li>{t("Bir nechta fayl bo'lsa — ularni bitta ZIP yoki RAR arxivga joylang")}</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+function ReportFile({ files, onChange, label, onError }) {
+  const pick = (list) => {
+    const err = reportFileError(list)
+    onError(err)
+    onChange(err ? [] : list.slice(0, 1))
+  }
+  return <FilePicker files={files} onChange={pick} label={label} accept={REPORT_ACCEPT} multiple={false} />
+}
+
 function EditReport({ a, onDone, onCancel }) {
   const [comment, setComment] = useState(a.report)
   const [files, setFiles] = useState([])
@@ -73,7 +113,7 @@ function EditReport({ a, onDone, onCancel }) {
               <li key={f.id} className={gone ? 'removed' : ''}>
                 <Paperclip size={14} />
                 <span className="fname">{f.name}</span>
-                {gone && <span className="muted small">{t('olib tashlanadi')}</span>}
+                {gone && <span className="muted small">{files.length ? t('yangi fayl bilan almashtiriladi') : t('olib tashlanadi')}</span>}
                 <button type="button" className="btn ghost sm icon" onClick={() => toggle(f.id)}
                   aria-label={gone ? t('Qaytarish') : t('Olib tashlash')} title={gone ? t('Qaytarish') : t('Olib tashlash')}>
                   {gone ? <RotateCcw /> : <X />}
@@ -83,7 +123,15 @@ function EditReport({ a, onDone, onCancel }) {
           })}
         </ul>
       )}
-      <div className="field"><FilePicker files={files} onChange={setFiles} label={t("Yangi fayl qo'shish")} /></div>
+      <div className="field">
+        <ReportFile files={files} label={a.report_files?.length ? t('Faylni almashtirish') : t('Fayl biriktirish')} onError={setError}
+          onChange={(list) => {
+            setFiles(list)
+            // bitta fayl: yangi fayl tanlansa — eskisi o'rniga qo'yiladi
+            setRemove(list.length ? (a.report_files || []).map((f) => f.id) : [])
+          }} />
+      </div>
+      <ReportFileRules />
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
         <button className="btn success" disabled={busy} onClick={save}>
@@ -170,7 +218,8 @@ function ActionBox({ a, onDone }) {
         <span>{t('Hisobot')}</span>
         <textarea rows={4} value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Nima qilindi, natija…')} />
       </label>
-      <div className="field"><FilePicker files={files} onChange={setFiles} label={t('Hisobotga fayl')} /></div>
+      <div className="field"><ReportFile files={files} onChange={setFiles} label={t('Hisobotga fayl')} onError={setError} /></div>
+      <ReportFileRules />
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
         {acts.includes('start') && <Btn name="start" kind="soft" icon={Play}>{t('Bajarishni boshladim')}</Btn>}
@@ -252,9 +301,9 @@ export default function TaskDetail() {
               <Info icon={UserCheck} label={t('Ijrochi')}>{a.assignee_name}{a.assignee_department ? ` · ${a.assignee_department}` : ''}</Info>
               {a.due_at && (
                 <Info icon={CalendarClock} label={t('Muddat')}>
-                  {fmtDateTime(a.due_at)}
+                  <span className={isDueHot(a) ? 'text-danger' : ''}>{fmtDateTime(a.due_at)}</span>
                   {['yangi', 'bajarilmoqda', 'qaytarildi'].includes(a.status) && (
-                    <div className={`small ${a.is_overdue ? 'text-danger' : 'muted'}`}>{dueText(a.due_at)}</div>
+                    <div className={`small ${isDueHot(a) ? 'text-danger due-hot' : 'muted'}`}>{dueText(a.due_at)}</div>
                   )}
                 </Info>
               )}

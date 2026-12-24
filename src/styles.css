@@ -961,10 +961,6 @@ tr.row-selected td { background: var(--primary-50); }
 @media (max-width: 640px) { .head-actions { width: 100%; } .head-actions .btn { flex: 1; } }
 
 /* Xodimlar KPI */
-.kpi-filters { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
-.kpi-nav { display: flex; align-items: center; gap: 8px; }
-.kpi-nav b { min-width: 170px; text-align: center; }
-.kpi-filters select { margin-left: auto; min-width: 200px; }
 .kpi-bar { display: inline-flex; align-items: center; gap: 8px; }
 .kpi-track { width: 90px; height: 8px; border-radius: 6px; background: #e9edf3; overflow: hidden; }
 .kpi-fill { display: block; height: 100%; border-radius: 6px; }
@@ -977,13 +973,8 @@ tr.row-selected td { background: var(--primary-50); }
 .kpi-note svg { flex: none; margin-top: 2px; }
 tr.clickable { cursor: pointer; }
 tr.clickable:hover td { background: var(--surface-2); }
-@media (max-width: 640px) { .kpi-filters select { margin-left: 0; width: 100%; } .kpi-nav { width: 100%; justify-content: space-between; } .kpi-nav b { min-width: 0; } }
 .kpi-table th { white-space: nowrap; }
 .kpi-table .primary-cell { min-width: 200px; }
-.kpi-range { display: flex; gap: 10px; }
-.kpi-range .field, .kpi-day { margin: 0; }
-.kpi-range input, .kpi-day input { height: 40px; }
-@media (max-width: 640px) { .kpi-range { width: 100%; } .kpi-range .field { flex: 1; } .kpi-day { width: 100%; } }
 
 /* Kutilmagan xato oynasi (oq ekran o'rniga) */
 .crash { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg, #f4f6fa); }
@@ -1082,3 +1073,155 @@ tr.clickable:hover td { background: var(--surface-2); }
 .review-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 16px; }
 .review-cta span { flex: 1; min-width: 200px; }
 @media (max-width: 640px) { .review-dates { text-align: left; } .review-actions .btn { flex: 1; } }
+
+/* KPI filtri: bitta ixcham qator — davr turi · ‹ davr › · sana · guruh */
+.kpi-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 14px; margin-bottom: 18px; }
+.kpi-filters .tabs { margin: 0; }
+.kpi-nav { display: flex; align-items: center; gap: 2px; height: 44px; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+.kpi-nav-btn { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--text-2); cursor: pointer; transition: background .15s, color .15s; }
+.kpi-nav-btn:hover:not(:disabled) { background: var(--surface); color: var(--primary); box-shadow: var(--shadow-sm); }
+.kpi-nav-btn:disabled { opacity: .4; cursor: default; }
+.kpi-nav-btn svg { width: 18px; height: 18px; }
+.kpi-nav-label { min-width: 160px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.kpi-nav-label svg { color: var(--primary); }
+.kpi-filter-end { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.kpi-filter-end input[type="date"], .kpi-filter-end select { height: 44px; border-radius: 12px; }
+.kpi-date { width: 170px; }
+.kpi-filter-end select { min-width: 190px; }
+.kpi-range { display: flex; align-items: center; gap: 8px; }
+.kpi-range input { width: 160px; }
+@media (max-width: 900px) { .kpi-filter-end { margin-left: 0; width: 100%; } .kpi-filter-end > * { flex: 1; } .kpi-date, .kpi-filter-end select { width: auto; min-width: 0; } }
+@media (max-width: 640px) {
+  .kpi-filters .tabs { width: 100%; }
+  .kpi-nav { flex: 1; }
+  .kpi-nav-label { flex: 1; min-width: 0; }
+  .kpi-range { width: 100%; } .kpi-range input { flex: 1; width: auto; min-width: 0; }
+}
+
+/* Topshiriq berish — «Kimga»: 3 guruh (ma'muriy, bo'lim boshliqlari, katta hamshiralar) */
+.aud-groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.aud-group { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); font: inherit; text-align: left; cursor: pointer; color: var(--text-2); transition: border-color .15s, background .15s; }
+.aud-group:hover { border-color: #94a3b8; }
+.aud-group > svg { color: var(--primary); }
+.aud-group-name { font-weight: 650; font-size: .86rem; color: var(--text); line-height: 1.25; }
+.aud-group-n { display: inline-flex; align-items: center; gap: 3px; font-size: .76rem; font-weight: 700; color: var(--muted); }
+.aud-group.active { border-color: var(--primary-600); background: var(--primary-50); box-shadow: 0 0 0 1px var(--primary-600) inset; }
+.aud-group.whole .aud-group-n { color: var(--primary-700); }
+.aud-members { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.aud-whole { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px dashed var(--line-2); border-radius: 12px; cursor: pointer; }
+.aud-whole input, .aud-person input { display: none; }
+.aud-whole b { display: block; font-size: .88rem; }
+.aud-whole small { color: var(--muted); font-size: .78rem; }
+.aud-whole.on { border-style: solid; border-color: var(--primary-600); background: var(--primary-50); }
+.aud-whole.on .p-check, .aud-person.on .p-check { background: var(--primary); border-color: var(--primary); color: #fff; }
+.aud-list { max-height: 300px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; }
+.aud-person { display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--line); }
+.aud-person:last-child { border-bottom: 0; }
+.aud-person:hover { background: var(--surface-2); }
+.aud-person.on { background: var(--primary-50); }
+.aud-person .p-info { display: flex; flex-direction: column; min-width: 0; }
+.aud-person .p-info b { font-size: .88rem; font-weight: 600; }
+.aud-person .p-info small { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aud-empty { padding: 14px; display: flex; align-items: center; gap: 6px; }
+.picked-chip.group { background: var(--primary); color: #fff; border-color: var(--primary); }
+.picked-chip.group button:hover { background: rgba(255,255,255,.2); }
+.aud-block > .btn.ghost { align-self: flex-start; }
+@media (max-width: 640px) { .aud-groups { grid-template-columns: 1fr; } .aud-group { flex-direction: row; align-items: center; } .aud-group-n { margin-left: auto; } }
+
+/* Hisobot fayli qoidalari */
+.file-rules { display: flex; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-size: .82rem; color: var(--text-2); }
+.file-rules > svg { flex: none; margin-top: 2px; color: var(--primary); }
+.file-rules b { display: block; font-size: .84rem; color: var(--text); margin-bottom: 3px; }
+.file-rules ul { margin: 0; padding-left: 16px; display: grid; gap: 2px; }
+
+/* Muddatga 2 soat qolgan yoki o'tgan — qizil, qalin */
+.due-hot { font-weight: 700; }
+
+/* Kvartal: oylar bo'yicha KPI */
+.kpi-months { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; }
+
+/* ===== Yangi yil bezagi (festive.jsx) ===== */
+.snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 35; }
+/* Osilgan archa o'yinchoqlari: o'ng tomondagi tugmalarga tegmaydi, telefonda ko'rsatilmaydi */
+.ornaments { position: fixed; top: 0; left: var(--sidebar); right: 300px; height: 0; z-index: 31; pointer-events: none; }
+.orn { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; transform-origin: 50% 0;
+  animation: orn-swing var(--dur) ease-in-out var(--delay) infinite; filter: drop-shadow(0 3px 3px rgba(15,27,42,.18)); }
+.orn-thread { width: 1px; background: linear-gradient(#94a3b8, #cbd5e1); }
+.orn svg { display: block; margin-top: -1px; }
+@keyframes orn-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@media (max-width: 960px) { .ornaments { display: none; } }
+@media (prefers-reduced-motion: reduce) { .orn { animation: none; } }
+.festive-toggle.on svg { color: #0ea5e9; }
+
+.ny-card { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px;
+  margin-bottom: 18px; padding: 22px 26px; border-radius: var(--radius-lg); color: #fff;
+  background: radial-gradient(circle at 85% 20%, rgba(255,255,255,.14), transparent 40%),
+              linear-gradient(120deg, #0b3d3a 0%, #0f766e 55%, #155e75 100%); box-shadow: var(--shadow-lg); }
+.ny-body { flex: 1 1 320px; min-width: 0; }
+.ny-body h2 { margin: 0 0 6px; font-size: 1.3rem; color: #fff; }
+.ny-body p { margin: 0 0 12px; opacity: .9; }
+.ny-btn { background: #fbbf24; color: #3b2600; border: 0; font-weight: 700; }
+.ny-btn:hover { background: #fcd34d; }
+@media (max-width: 640px) { .ny-card { padding: 18px; } .ny-tree-wrap { width: 130px; height: 130px; margin: 0 auto; } .ny-tree { height: 116px; } }
+
+.yw-back { z-index: 70; }
+.yw { position: relative; width: 100%; max-width: 440px; min-height: 520px; display: flex; flex-direction: column;
+  padding: 26px 26px 20px; border-radius: 24px; color: #fff; text-align: center; overflow: hidden;
+  background: radial-gradient(circle at 20% 0%, rgba(251,191,36,.25), transparent 45%),
+              radial-gradient(circle at 100% 100%, rgba(56,189,248,.25), transparent 45%),
+              linear-gradient(160deg, #0b3d3a, #0f766e 60%, #134e4a); box-shadow: 0 30px 80px rgba(0,0,0,.35); animation: fade-up .2s; }
+.yw-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: 0; display: grid; place-items: center;
+  background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+.yw-close svg { width: 18px; height: 18px; }
+.yw-slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 20px 0; animation: fade-up .25s; }
+.yw-slide h2 { margin: 0; color: #fff; font-size: 1.5rem; }
+.yw-slide p { margin: 0; opacity: .9; max-width: 320px; }
+.yw-emoji { font-size: 4rem; line-height: 1; margin-bottom: 6px; }
+.yw-label { font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; opacity: .8; }
+.yw-big { font-size: 5rem; font-weight: 800; line-height: 1; color: #fbbf24; font-variant-numeric: tabular-nums; }
+.yw-big.sm { font-size: 3rem; }
+.yw-unit { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+.yw-small { font-size: .8rem; }
+.yw-final { margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #fde68a; }
+.yw-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.yw-arrow, .yw-arrow-gap { width: 40px; height: 40px; }
+.yw-arrow { border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255,255,255,.14); color: #fff; cursor: pointer; }
+.yw-arrow:disabled { opacity: .3; cursor: default; }
+.yw-next { flex: 1; max-width: 220px; justify-content: center; background: #fbbf24; color: #3b2600; border: 0; font-weight: 700; }
+.yw-next:hover { background: #fcd34d; }
+@media (max-width: 480px) { .yw { min-height: 480px; padding: 22px 18px 16px; } .yw-big { font-size: 4rem; } }
+
+/* Yangi yil sovg'asi */
+.gift { justify-content: center; }
+.gift-confetti { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.gift-box { font-size: 6.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0; margin-bottom: 10px;
+  filter: drop-shadow(0 12px 24px rgba(0,0,0,.35)); animation: gift-shake 1.6s ease-in-out infinite; }
+@keyframes gift-shake { 0%, 60%, 100% { transform: rotate(0) scale(1); } 66% { transform: rotate(-9deg) scale(1.05); } 74% { transform: rotate(8deg) scale(1.05); } 82% { transform: rotate(-5deg); } 90% { transform: rotate(3deg); } }
+.gift .yw-next { margin-top: 14px; flex: none; min-width: 180px; }
+.gift-fortune { margin-top: 14px; width: 100%; padding: 16px; border-radius: 16px; background: rgba(255,255,255,.1); border: 1px dashed rgba(251,191,36,.6); display: grid; gap: 8px; }
+.gift-fortune b { font-size: 1.12rem; line-height: 1.4; color: #fde68a; animation: fade-up .3s; }
+.gift-from { margin-top: 10px; font-size: .82rem; opacity: .75; font-style: italic; }
+.gift-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.gift-actions .yw-next { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .gift-box { animation: none; } }
+
+/* Miltillovchi archa */
+.ny-tree-wrap { flex: none; width: 170px; height: 170px; margin: -8px 0; display: grid; place-items: center; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.28) 0%, rgba(253,230,138,.12) 45%, transparent 70%); }
+.ny-tree { height: 150px; width: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); }
+.ny-light { animation: ny-twinkle 1.8s ease-in-out var(--d) infinite; }
+@keyframes ny-twinkle { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 3px var(--c)); } 50% { opacity: .25; filter: none; } }
+.ny-star { transform-origin: 60px 23px; animation: ny-star 2.4s ease-in-out infinite; }
+.ny-star-glow { animation: ny-glow 2.4s ease-in-out infinite; }
+@keyframes ny-star { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.12) rotate(8deg); } }
+@keyframes ny-glow { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ny-light, .ny-star, .ny-star-glow { animation: none; } }
+
+/* Logotipdagi Qorbobo qalpoqchasi */
+.logo { position: relative; }
+.santa-hat { position: absolute; top: -13px; right: -13px; width: 32px !important; height: 28px !important;
+  transform: rotate(18deg); transform-origin: 30% 80%; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); pointer-events: none;
+  animation: hat-wiggle 4s ease-in-out infinite; }
+@keyframes hat-wiggle { 0%, 88%, 100% { transform: rotate(18deg); } 92% { transform: rotate(10deg); } 96% { transform: rotate(24deg); } }
+.sidebar-head { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .santa-hat { animation: none; } }

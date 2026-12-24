@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Repeat, User, UserCheck } from 'lucide-react'
-import { dueText, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
+import { dueText, fmtDateTime, isDueHot, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
 import Pill from './Pill'
 import { Empty, Skeletons } from './ui'
 import { t } from '../i18n'
@@ -36,7 +36,7 @@ export default function TaskList({ items, empty, emptyHint, showAssignee, byAssi
                   : <span><User />{a.task.created_by_name}</span>}
                 {a.task.recurrence !== 'once' && <span><Repeat />{RECURRENCES[a.task.recurrence]}</span>}
                 {a.due_at && (
-                  <span className={a.is_overdue ? 'text-danger' : ''}>
+                  <span className={a.is_overdue || isDueHot(a) ? 'text-danger due-hot' : ''}>
                     <CalendarClock />{fmtDateTime(a.due_at)}
                     {['yangi', 'bajarilmoqda', 'qaytarildi'].includes(a.status) && <b>&nbsp;· {dueText(a.due_at)}</b>}
                   </span>

@@ -13,6 +13,7 @@ import { canImportTasks, isAkt } from '../labels'
 import TelegramConnect from '../components/TelegramConnect'
 import Rating from '../components/Rating'
 import { t } from '../i18n'
+import { NewYearCard } from '../festive'
 
 function greeting() {
   const h = new Date().getHours()
@@ -100,6 +101,8 @@ export default function Dashboard() {
           <div className="sub">{t('Bugungi ishlaringiz bir qarashda')}</div>
         </div>
       </div>
+
+      <NewYearCard user={user} />
 
       <TelegramConnect variant="banner" />
 

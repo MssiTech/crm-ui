@@ -260,7 +260,7 @@ export default function Kpi() {
           </div>}
 
           <p className="text-danger small kpi-note">
-            <Info size={14} /> {t("Ball: o'z vaqtida bajarilgan — 100, kechikib — 60, har bir qaytarish −10, muddati o'tib bajarilmagan — 0. Rahbar qaytarsa yoki hisobot kech yuborilsa — ball darhol ayiriladi; qaytarilib muddatdan keyin qayta yuborilsa — kechikkan hisoblanadi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
+            <Info size={14} /> {t("Ball hisobot sifatidan — AI bahosi: to'liq va xatosiz — 85–100, xatolar bor — 70–84, qisman yoki xatolar ko'p — 50–69, bo'sh, boshqa ish yoki nusxa — 0–49. Kech yuborilgan — AI bali × 0,6; har bir qaytarish −10; muddati o'tib bajarilmagan — 0. Rahbarning qabul qilishi ballga ta'sir qilmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
             {' '}{t("Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.")}
           </p>
         </>

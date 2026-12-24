@@ -757,4 +757,5 @@ export default {
   "Nima kamchilik bor, nimani tuzatish kerak…": "Нима камчилик бор, нимани тузатиш керак…",
   "Hisobotlarni bitta sahifada ko'rib, darhol qabul qiling yoki qaytaring.": "Ҳисоботларни битта саҳифада кўриб, дарҳол қабул қилинг ёки қайтаринг.",
   "Tekshirishni boshlash": "Текширишни бошлаш",
+  "Ball hisobot sifatidan — AI bahosi: to'liq va xatosiz — 85–100, xatolar bor — 70–84, qisman yoki xatolar ko'p — 50–69, bo'sh, boshqa ish yoki nusxa — 0–49. Kech yuborilgan — AI bali × 0,6; har bir qaytarish −10; muddati o'tib bajarilmagan — 0. Rahbarning qabul qilishi ballga ta'sir qilmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.": "Балл ҳисобот сифатидан — AI баҳоси: тўлиқ ва хатосиз — 85–100, хатолар бор — 70–84, қисман ёки хатолар кўп — 50–69, бўш, бошқа иш ёки нусха — 0–49. Кеч юборилган — AI бали × 0,6; ҳар бир қайтариш −10; муддати ўтиб бажарилмаган — 0. Раҳбарнинг қабул қилиши балга таъсир қилмайди. Баҳо: 85–100% — аъло, 70–85% — яхши, 50–70% — қониқарли, 50% дан паст — қониқарсиз.",
 }

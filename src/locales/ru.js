@@ -757,4 +757,5 @@ export default {
   "Nima kamchilik bor, nimani tuzatish kerak…": "Какие недочёты, что нужно исправить…",
   "Hisobotlarni bitta sahifada ko'rib, darhol qabul qiling yoki qaytaring.": "Просматривайте отчёты на одной странице и сразу принимайте или возвращайте.",
   "Tekshirishni boshlash": "Начать проверку",
+  "Ball hisobot sifatidan — AI bahosi: to'liq va xatosiz — 85–100, xatolar bor — 70–84, qisman yoki xatolar ko'p — 50–69, bo'sh, boshqa ish yoki nusxa — 0–49. Kech yuborilgan — AI bali × 0,6; har bir qaytarish −10; muddati o'tib bajarilmagan — 0. Rahbarning qabul qilishi ballga ta'sir qilmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.": "Балл — качество отчёта по оценке AI: полностью и без ошибок — 85–100, есть ошибки — 70–84, частично или много ошибок — 50–69, пусто, не по заданию или копия — 0–49. С опозданием — оценка AI × 0,6; каждый возврат −10; не выполнено в срок — 0. Принятие руководителем на балл не влияет. Оценка: 85–100% — отлично, 70–85% — хорошо, 50–70% — удовлетворительно, ниже 50% — неудовлетворительно.",
 }

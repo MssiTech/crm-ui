@@ -132,7 +132,7 @@ export default function Layout() {
           <NewMenu user={user} className="btn primary block nav-cta"><Plus /> {t('Yangi')}</NewMenu>
           <Item to="/" end icon={House}>{t('Bosh sahifa')}</Item>
           <Item to="/topshiriqlar" icon={ClipboardList} count={counts.tasks}>{t('Topshiriqlar')}</Item>
-          {canSeeKpi(user) && <Item to="/kpi" icon={Gauge}>{t('Xodimlar KPI')}</Item>}
+          <Item to="/kpi" icon={Gauge}>{canSeeKpi(user) ? t('Xodimlar KPI') : t('Mening KPI')}</Item>
           <Item to="/arizalar" icon={FileText} count={counts.applications}>{t('Arizalar')}</Item>
           <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>{t('AKT murojaatlari')}</Item>
           <Item to="/bildirishnomalar" icon={Bell} count={badge}>{t('Bildirishnomalar')}</Item>

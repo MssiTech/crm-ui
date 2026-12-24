@@ -732,6 +732,7 @@ textarea.mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-siz
 .card-head.pad { padding: 16px 20px 6px; }
 .num.num-text { font-size: 1.25rem; line-height: 1.3; }
 .text-success { color: var(--success-700); }
+.text-warning { color: var(--warning-700, #b45309); }
 .nowrap { white-space: nowrap; }
 .report-table td { vertical-align: top; }
 .report-table .wide-cell { min-width: 220px; max-width: 420px; }

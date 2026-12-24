@@ -721,4 +721,12 @@ export default {
   "Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.": "Текст файла отправляется на анализ в AI-сервис ({provider}). Список сотрудников не отправляется — имена сопоставляются на этом сервере. Строки с сомнительным ответственным или соисполнителем не отправляются, их проверяете вы.",
   "Hisobotni yana {n} marta o'zgartirish mumkin": "Отчёт можно изменить ещё {n} раз(а)",
   "O'zgartirish imkoniyati tugadi": "Лимит изменений исчерпан",
+  "Mening KPI": "Мой KPI",
+  "Har bir topshiriq bahosi va oylik natija": "Оценка каждого поручения и итог за месяц",
+  "Har bir topshiriq bahosi": "Оценка каждого поручения",
+  "Oylik ustama": "Ежемесячная надбавка",
+  "Ustama": "Надбавка",
+  "Kim bergan": "Кто поручил",
+  "Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.": "Ежемесячная надбавка: отлично — 100%, хорошо — 50%, удовлетворительно — 30%.",
+  "Baho": "Оценка",
 }

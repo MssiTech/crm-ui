@@ -721,4 +721,12 @@ export default {
   "Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.": "Файл матни таҳлил учун AI хизматига ({provider}) юборилади. Ходимлар рўйхати юборилмайди — исмлар шу серверда мосланади. Масъул ёки ҳамкори шубҳали қаторлар юборилмайди, уларни ўзингиз текширасиз.",
   "Hisobotni yana {n} marta o'zgartirish mumkin": "Ҳисоботни яна {n} марта ўзгартириш мумкин",
   "O'zgartirish imkoniyati tugadi": "Ўзгартириш имконияти тугади",
+  "Mening KPI": "Менинг KPI",
+  "Har bir topshiriq bahosi va oylik natija": "Ҳар бир топшириқ баҳоси ва ойлик натижа",
+  "Har bir topshiriq bahosi": "Ҳар бир топшириқ баҳоси",
+  "Oylik ustama": "Ойлик устама",
+  "Ustama": "Устама",
+  "Kim bergan": "Ким берган",
+  "Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.": "Ойлик устама: аъло — 100%, яхши — 50%, қониқарли — 30%.",
+  "Baho": "Баҳо",
 }

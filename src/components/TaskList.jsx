@@ -6,14 +6,16 @@ import { Empty, Skeletons } from './ui'
 import { t } from '../i18n'
 
 // byAssignee: bitta topshiriq ijrochilari ro'yxati — sarlavha o'rnida ijrochi ismi
-export default function TaskList({ items, empty, emptyHint, showAssignee, byAssignee }) {
+// actions(a): qator yonidagi tugmalar (rahbar: boshqaga o'tkazish / qaytarib olish)
+export default function TaskList({ items, empty, emptyHint, showAssignee, byAssignee, actions }) {
   if (!items) return <Skeletons />
   if (!items.length) return <div className="card"><Empty icon={ClipboardList} title={empty || t("Topshiriqlar yo'q")}>{emptyHint}</Empty></div>
   return (
     <div className="app-list">
       {items.map((a) => {
         const pr = PRIORITIES[a.task.priority]
-        return (
+        const extra = actions?.(a)
+        const row = (
           <Link key={a.id} to={`/topshiriqlar/${a.id}`} className={`card app-item p-${a.task.priority} ${a.is_overdue ? 'overdue' : ''}`}>
             <div className={`app-icon ${pr.tone}`}><ClipboardList /></div>
             <div className="app-body">
@@ -46,6 +48,7 @@ export default function TaskList({ items, empty, emptyHint, showAssignee, byAssi
             <ChevronRight className="app-chevron" />
           </Link>
         )
+        return extra ? <div key={a.id} className="app-row-actions">{row}<div className="row-btns">{extra}</div></div> : row
       })}
     </div>
   )

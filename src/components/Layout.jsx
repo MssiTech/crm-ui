@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Gauge,
+  Gauge, BookOpen,
   Bell, Building2, ClipboardCheck, FileWarning, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   FileUp, MessageSquarePlus, Plus, Scale, Send, Tags, Users, X,
 } from 'lucide-react'
@@ -30,6 +30,7 @@ const TITLES = [
   ['/arizalar', 'Arizalar'],
   ['/tushuntirish-xatlari', 'Tushuntirish xatlari'],
   ['/ogohlantirishlarim', 'Ogohlantirishlarim'],
+  ['/qollanma', "Qo'llanma"],
   ['/bildirishnomalar', 'Bildirishnomalar'],
   ['/profil', 'Profil'],
   ['/admin/foydalanuvchilar', 'Foydalanuvchilar'],
@@ -159,6 +160,7 @@ export default function Layout() {
           <div className="nav-section">{t('Hisob')}</div>
           <Item to="/profil" icon={KeyRound}>{t('Profil va parol')}</Item>
           <Link to="/profil#telegram" className="nav-link"><Send /><span>{t('Telegram bot')}</span></Link>
+          <Item to="/qollanma" icon={BookOpen}>{t("Qo'llanma")}</Item>
           <div className="nav-legal">
             <Link to="/maxfiylik-siyosati">{t('Maxfiylik siyosati')}</Link>
             <Link to="/foydalanish-shartlari">{t('Foydalanish shartlari')}</Link>

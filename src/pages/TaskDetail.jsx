@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, FileWarning, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
+  FileText, FileWarning, Flag, History, LoaderCircle, Package, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
   TriangleAlert, Undo2, User, UserCheck, X,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
@@ -42,13 +42,16 @@ export function Files({ items }) {
 // Hisobot fayli qoidalari (server ham shuni tekshiradi)
 const REPORT_ACCEPT = '.doc,.docx,.xls,.xlsx,.pdf,.zip,.rar,.jpg,.jpeg,.png,.webp,.heic'
 const REPORT_MAX_MB = 10
-function reportFileError(files) {
+function reportFileError(files, bigHint = false) {
   const ext = REPORT_ACCEPT.split(',')
   for (const f of files) {
     if (!ext.some((e) => f.name.toLowerCase().endsWith(e))) {
       return t('«{name}» qabul qilinmaydi. Faqat Word, Excel, PDF, ZIP, RAR yoki rasm (JPG, PNG) yuklang.', { name: f.name })
     }
-    if (f.size > REPORT_MAX_MB * 1024 * 1024) return t('«{name}» juda katta ({mb} MB dan oshmasin).', { name: f.name, mb: REPORT_MAX_MB })
+    if (f.size > REPORT_MAX_MB * 1024 * 1024) {
+      const msg = t('«{name}» juda katta ({mb} MB dan oshmasin).', { name: f.name, mb: REPORT_MAX_MB })
+      return bigHint ? `${msg} ${t("Faylning qisqa qismini (birinchi sahifalar, xulosa) biriktiring va pastdagi «Asl fayl 10 MB dan katta» belgisini qo'ying — ballingizga ta'sir qilmaydi.")}` : msg
+    }
   }
   return ''
 }
@@ -70,9 +73,46 @@ export function ReportFileRules() {
   )
 }
 
-export function ReportFile({ files, onChange, label, onError }) {
+// Asl fayl 10 MB dan katta: xodim qisqa qismini biriktiradi va asl fayl qayerdaligini yozadi
+function LargeFileField({ on, note, onToggle, onNote }) {
+  return (
+    <div className="large-file-field">
+      <label className="check-row">
+        <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
+        <span><Package size={15} /> {t('Asl fayl {mb} MB dan katta', { mb: REPORT_MAX_MB })}</span>
+      </label>
+      {on && (
+        <div className="stack" style={{ gap: 6 }}>
+          <p className="muted small" style={{ margin: 0 }}>{t("Faylning qisqa qismini (birinchi sahifalar, xulosa, jadval) yuqorida biriktiring va asl fayl qayerdaligini yozing. Rahbar asl faylni ko'rib qabul qiladi; fayl hajmi ballingizga ta'sir qilmaydi.")}</p>
+          <input type="text" maxLength={500} value={note} onChange={(e) => onNote(e.target.value)}
+            placeholder={t("Masalan: skan 80 MB, fleshda rahbarga topshirildi / Google Drive havolasi")} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Hisobot ostida: «asl fayl katta» belgisi (xodim va rahbar ko'radi; rahbarga — shu oyda necha marta)
+export function LargeFileBox({ a, leader = false }) {
+  if (!a.large_file_note) return null
+  return (
+    <div className="large-file-box">
+      <Package size={16} />
+      <div>
+        <b>{t("Asl fayl katta — boshqa yo'l bilan topshirilgan")}:</b> {a.large_file_note}
+        <div className="small">
+          {leader
+            ? t("Asl faylni tekshirib, qabul qiling yoki qaytaring. KPI balli AI bahosi bilan emas, qabul qilingach hisoblanadi. Bu oy shu belgi bilan: {n} marta.", { n: a.large_file_month || 1 })
+            : t('KPI balingiz rahbar qabul qilgach hisoblanadi.')}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function ReportFile({ files, onChange, label, onError, bigHint = false }) {
   const pick = (list) => {
-    const err = reportFileError(list)
+    const err = reportFileError(list, bigHint)
     onError(err)
     onChange(err ? [] : list.slice(0, 1))
   }
@@ -81,6 +121,8 @@ export function ReportFile({ files, onChange, label, onError }) {
 
 function EditReport({ a, onDone, onCancel }) {
   const [comment, setComment] = useState(a.report)
+  const [big, setBig] = useState(!!a.large_file_note)
+  const [bigNote, setBigNote] = useState(a.large_file_note || '')
   const [files, setFiles] = useState([])
   const [remove, setRemove] = useState([])
   const [busy, setBusy] = useState(false)
@@ -89,10 +131,11 @@ function EditReport({ a, onDone, onCancel }) {
 
   const save = async () => {
     if (!comment.trim()) return setError(t('Bajarilgan ish haqida qisqacha hisobot yozing.'))
+    if (big && bigNote.trim().length < 5) return setError(t('Asl fayl qayerda ekanini yozing.'))
     setBusy(true)
     setError('')
     try {
-      onDone(await upload(`/task-assignments/${a.id}/edit/`, { comment, files, remove_files: remove }), 'edit')
+      onDone(await upload(`/task-assignments/${a.id}/edit/`, { comment, files, remove_files: remove, large_file_note: big ? bigNote.trim() : '' }), 'edit')
     } catch (e) {
       setError(e.message)
     } finally {
@@ -126,13 +169,14 @@ function EditReport({ a, onDone, onCancel }) {
         </ul>
       )}
       <div className="field">
-        <ReportFile files={files} label={a.report_files?.length ? t('Faylni almashtirish') : t('Fayl biriktirish')} onError={setError}
+        <ReportFile files={files} label={a.report_files?.length ? t('Faylni almashtirish') : t('Fayl biriktirish')} onError={setError} bigHint
           onChange={(list) => {
             setFiles(list)
             // bitta fayl: yangi fayl tanlansa — eskisi o'rniga qo'yiladi
             setRemove(list.length ? (a.report_files || []).map((f) => f.id) : [])
           }} />
       </div>
+      <LargeFileField on={big} note={bigNote} onToggle={setBig} onNote={(v) => { setBigNote(v); setError('') }} />
       <ReportFileRules />
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
@@ -157,6 +201,8 @@ function Info({ icon: Icon, label, children }) {
 function ActionBox({ a, onDone }) {
   const acts = a.allowed_actions
   const [comment, setComment] = useState('')
+  const [big, setBig] = useState(false)
+  const [bigNote, setBigNote] = useState('')
   const [files, setFiles] = useState([])
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
@@ -167,13 +213,16 @@ function ActionBox({ a, onDone }) {
     if ((name === 'report' || name === 'return') && !comment.trim()) {
       return setError(name === 'report' ? t('Bajarilgan ish haqida qisqacha hisobot yozing.') : t('Qaytarish sababini yozing.'))
     }
+    if (name === 'report' && big && bigNote.trim().length < 5) return setError(t('Asl fayl qayerda ekanini yozing.'))
     setBusy(name)
     setError('')
     try {
       const d = name === 'report'
-        ? await upload(`/task-assignments/${a.id}/report/`, { comment, files })
+        ? await upload(`/task-assignments/${a.id}/report/`, { comment, files, large_file_note: big ? bigNote.trim() : '' })
         : await post(`/task-assignments/${a.id}/${name}/`, { comment })
       setComment('')
+      setBig(false)
+      setBigNote('')
       setFiles([])
       onDone(d, name)
     } catch (e) {
@@ -221,7 +270,8 @@ function ActionBox({ a, onDone }) {
         <span>{t('Hisobot')}</span>
         <textarea rows={4} value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Nima qilindi, natija…')} />
       </label>
-      <div className="field"><ReportFile files={files} onChange={setFiles} label={t('Hisobotga fayl')} onError={setError} /></div>
+      <div className="field"><ReportFile files={files} onChange={setFiles} label={t('Hisobotga fayl')} onError={setError} bigHint /></div>
+      <LargeFileField on={big} note={bigNote} onToggle={setBig} onNote={(v) => { setBigNote(v); setError('') }} />
       <ReportFileRules />
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group stretch">
@@ -359,6 +409,7 @@ export default function TaskDetail() {
               {editing ? <EditReport a={a} onDone={onDone} onCancel={() => setEditing(false)} /> : (
                 <>
                   <div className="reason">{a.report}</div>
+                  <LargeFileBox a={a} leader={a.assignee !== user?.id} />
                   <Files items={a.report_files} />
                 </>
               )}

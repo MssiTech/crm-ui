@@ -1272,3 +1272,51 @@ button.back-link { background: none; border: 0; padding: 0; cursor: pointer; fon
 
 /* qaytarishdan oldin: avtomatik intizomiy ogohlantirish haqida eslatma */
 .return-warn-note { margin: 2px 0 10px; line-height: 1.45; }
+
+/* Qo'llanma */
+.guide-toc { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.guide-toc-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-section { scroll-margin-top: 80px; }
+.guide-section h2 { display: flex; align-items: center; gap: 10px; }
+.guide-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--primary-50); color: var(--primary); }
+.guide-body { font-size: .93rem; line-height: 1.6; color: var(--text-2); }
+.guide-body h3 { font-size: 1rem; color: var(--text); margin: 18px 0 8px; }
+.guide-body p { margin: 0 0 10px; }
+.guide-list, .guide-steps { margin: 0 0 10px; padding-left: 22px; }
+.guide-list li, .guide-steps li { margin-bottom: 6px; }
+.guide-steps li::marker { font-weight: 700; color: var(--primary); }
+.guide-note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; margin: 6px 0 12px; }
+.guide-note svg { flex: none; margin-top: 3px; }
+.guide-note.info { background: var(--primary-50); color: var(--text); }
+.guide-note.warn { background: #fff7ed; color: #9a3412; border: 1px solid #fed7aa; }
+.guide-table { margin: 4px 0 12px; border: 1px solid var(--line); border-radius: 10px; }
+.guide-table th { text-align: left; white-space: nowrap; }
+.guide-table td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+@media (max-width: 760px) {
+  .guide-table thead { display: none; }
+  .guide-table table, .guide-table tbody, .guide-table tr, .guide-table td { display: block; }
+  .guide-table tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .guide-table td { border: 0; padding: 2px 0; white-space: normal !important; }
+  .guide-table td:not(:first-child)::before { content: attr(data-label) ': '; color: var(--muted); font-size: .8rem; }
+}
+
+/* «Asl fayl katta» belgisi (hisobot formasi va hisobot ostida) */
+.large-file-field { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 10px; }
+.large-file-field .check-row { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: .9rem; }
+.large-file-field .check-row input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--primary); }
+.large-file-field .check-row svg { vertical-align: -3px; }
+.large-file-box { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95; font-size: .9rem; line-height: 1.45; }
+.large-file-box svg { flex: none; margin-top: 2px; }
+.large-file-box .small { margin-top: 4px; opacity: .85; }
+
+/* Ijrochilar ro'yxati: qator yonida rahbar tugmalari (boshqaga o'tkazish / qaytarib olish) */
+.app-row-actions { display: flex; align-items: stretch; gap: 8px; }
+.app-row-actions > .app-item { flex: 1; min-width: 0; }
+.app-row-actions .row-btns { display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.app-row-actions .row-btns .btn { white-space: nowrap; justify-content: flex-start; }
+@media (max-width: 640px) {
+  .app-row-actions { flex-direction: column; gap: 6px; }
+  .app-row-actions .row-btns { flex-direction: row; justify-content: flex-end; }
+}
+@media (min-width: 641px) and (max-width: 900px) { .app-row-actions .hide-sm { display: none; } }

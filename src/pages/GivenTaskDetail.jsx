@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  AlarmClock, Building2, CalendarClock, CheckCheck, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
-  FileText, FileWarning, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, Users,
+  AlarmClock, ArrowRightLeft, Building2, CalendarClock, CheckCheck, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
+  FileText, FileWarning, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, UserMinus, UserPlus, Users,
 } from 'lucide-react'
 import Pager from '../components/Pager'
 import { del, get, patch, post, qs } from '../api'
@@ -10,6 +10,7 @@ import { useAuth } from '../auth'
 import { ProgressBar } from '../components/GivenTaskList'
 import Modal, { Confirm } from '../components/Modal'
 import ExplainRequest, { explainDoneText } from '../components/ExplainRequest'
+import AssigneeEdit from '../components/AssigneeEdit'
 import TaskList from '../components/TaskList'
 import { Alert, Skeletons } from '../components/ui'
 import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
@@ -106,6 +107,7 @@ export default function GivenTaskDetail() {
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [explain, setExplain] = useState(false)
+  const [people, setPeople] = useState(null) // {mode: 'add'|'move'|'remove', assignment?}
 
   const loadTask = useCallback(() => {
     get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
@@ -194,6 +196,9 @@ export default function GivenTaskDetail() {
         </div>
         {owner && <div className="btn-group">
           <button className="btn" onClick={() => setEditing(true)}><Pencil /> {t('Tahrirlash')}</button>
+          {(task.recurrence === 'once' || task.is_active) && (
+            <button className="btn" onClick={() => setPeople({ mode: 'add' })}><UserPlus /> {t("Ijrochi qo'shish")}</button>
+          )}
           <button className="btn danger-outline" disabled={busy} onClick={() => setDeleting(true)}><Trash2 /> {t("O'chirish")}</button>
           {task.recurrence !== 'once' && (
             <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
@@ -290,12 +295,29 @@ export default function GivenTaskDetail() {
           {sum.by_department.map((d) => <option key={d.department_id ?? 'none'} value={d.department_id ?? 'none'}>{d.department}</option>)}
         </select>
       </div>
-      <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")} />
+      <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")}
+        actions={owner ? (a) => a.status !== 'qabul_qilindi' && (
+          <>
+            <button className="btn sm" title={t("Boshqa xodimga o'tkazish")} onClick={() => setPeople({ mode: 'move', assignment: a })}>
+              <ArrowRightLeft /> <span className="hide-sm">{t("O'tkazish")}</span>
+            </button>
+            <button className="btn sm danger-outline" title={t('Topshiriqni qaytarib olish')} onClick={() => setPeople({ mode: 'remove', assignment: a })}>
+              <UserMinus /> <span className="hide-sm">{t('Qaytarib olish')}</span>
+            </button>
+          </>
+        ) : undefined} />
       {list && <Pager page={filter.page} pages={pages} total={list.count} onChange={(p) => setFilter({ ...filter, page: p })} />}
 
       {editing && (
         <EditTask task={task} onClose={() => setEditing(false)}
           onSaved={(tk) => { setTask(tk); setEditing(false); setMsg(t("O'zgarishlar saqlandi, ijrochilarga xabar yuborildi.")); loadList() }} />
+      )}
+      {people && (
+        <AssigneeEdit task={task} mode={people.mode} assignment={people.assignment} onClose={() => setPeople(null)}
+          onDone={(text) => {
+            setPeople(null); setError(''); setMsg(text); loadSum(); loadList(); loadTask()
+            window.scrollTo({ top: 0, behavior: 'smooth' })
+          }} />
       )}
       {explain && (
         <ExplainRequest

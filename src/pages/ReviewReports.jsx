@@ -11,7 +11,7 @@ import Pager from '../components/Pager'
 import { Alert, Empty, Skeletons } from '../components/ui'
 import { fmtDateTime, PRIORITIES, RECURRENCES } from '../labels'
 import { t } from '../i18n'
-import { AiCheck, Files } from './TaskDetail'
+import { AiCheck, Files, LargeFileBox } from './TaskDetail'
 import { ReturnWarnNote } from '../components/ReturnWarn'
 
 function ReviewCard({ a, onDone }) {
@@ -49,6 +49,7 @@ function ReviewCard({ a, onDone }) {
             {a.task.priority !== 'oddiy' && <span className={`pill ${pr.tone.replace('tone-', '')}`}>{pr.label}</span>}
             {a.task.recurrence !== 'once' && <span className="pill gray">{RECURRENCES[a.task.recurrence]}</span>}
             {a.returns > 0 && <span className="pill amber"><RotateCcw size={12} /> {t('{n} marta qaytarilgan', { n: a.returns })}</span>}
+            {a.large_file_note && <span className="pill violet">📦 {t('Asl fayl katta')}</span>}
           </div>
         </div>
         <div className="review-dates small">
@@ -78,6 +79,7 @@ function ReviewCard({ a, onDone }) {
       <div className="review-report">
         <div className="small muted" style={{ marginBottom: 6 }}><ClipboardCheck size={14} style={{ verticalAlign: -2 }} /> {t('Hisobot')}</div>
         <div className="reason">{a.report || '—'}</div>
+        <LargeFileBox a={a} leader />
         <Files items={a.report_files} />
         <AiCheck a={a} />
       </div>

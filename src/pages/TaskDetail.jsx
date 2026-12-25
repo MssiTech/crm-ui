@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
-  Undo2, User, UserCheck, X,
+  FileText, FileWarning, Flag, History, LoaderCircle, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
+  TriangleAlert, Undo2, User, UserCheck, X,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
 import { useAuth } from '../auth'
@@ -13,10 +13,12 @@ import Pill from '../components/Pill'
 import { Alert, Skeletons } from '../components/ui'
 import { dueText, fmtDate, fmtDateTime, isDueHot, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
 import { t } from '../i18n'
+import { ReturnWarnNote, warnLabel, warnLaw } from '../components/ReturnWarn'
 
 const EVENT_STYLE = {
   assign: [Send, 'tone-blue'], start: [Play, 'tone-violet'], report: [ClipboardCheck, 'tone-amber'],
   accept: [CircleCheck, 'tone-green'], return: [Undo2, 'tone-red'], edit: [Pencil, 'tone-amber'],
+  explain: [FileWarning, 'tone-red'], warn: [TriangleAlert, 'tone-red'],
 }
 
 export function Files({ items }) {
@@ -51,7 +53,7 @@ function reportFileError(files) {
   return ''
 }
 
-function ReportFileRules() {
+export function ReportFileRules() {
   return (
     <div className="file-rules">
       <ShieldCheck size={16} />
@@ -68,7 +70,7 @@ function ReportFileRules() {
   )
 }
 
-function ReportFile({ files, onChange, label, onError }) {
+export function ReportFile({ files, onChange, label, onError }) {
   const pick = (list) => {
     const err = reportFileError(list)
     onError(err)
@@ -195,6 +197,7 @@ function ActionBox({ a, onDone }) {
           <span>{t('Izoh')} <span className="muted" style={{ fontWeight: 500 }}>{t('— qaytarishda majburiy')}</span></span>
           <textarea value={comment} onChange={(e) => { setComment(e.target.value); setError('') }} placeholder={t('Izoh yoki kamchiliklar…')} />
         </label>
+        <ReturnWarnNote returns={a.events.filter((e) => e.action === 'return').length} />
         {error && <Alert kind="error">{error}</Alert>}
         <div className="btn-group stretch">
           <Btn name="accept" kind="success" icon={Check}>{t('Qabul qilish')}</Btn>
@@ -230,6 +233,7 @@ function ActionBox({ a, onDone }) {
 }
 
 export default function TaskDetail() {
+  const { user } = useAuth()
   const { id } = useParams()
   const [a, setA] = useState(null)
   const [error, setError] = useState('')
@@ -269,6 +273,10 @@ export default function TaskDetail() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  // rahbar so'ragan eng oxirgi tushuntirish xati yoki qaytarish bo'yicha ogohlantirish (qabul qilingach ko'rsatilmaydi)
+  const explainEv = a.assignee === user?.id && a.status !== 'qabul_qilindi' ? [...a.events].reverse().find((e) => e.action === 'explain' || e.action === 'warn') : null
+  const warn = explainEv?.action === 'warn' && a.explanation?.reason === 'return' ? a.explanation : null
+
   return (
     <>
       <Link to="/topshiriqlar" className="back-link"><ChevronLeft /> {t('Topshiriqlar')}</Link>
@@ -287,6 +295,33 @@ export default function TaskDetail() {
 
       {msg && <Alert kind="success" style={{ marginBottom: 16 }}>{msg}</Alert>}
       {error && <Alert kind="error" style={{ marginBottom: 16 }}>{error}</Alert>}
+      {explainEv && (
+        <div className="explain-alert">
+          <FileWarning />
+          <div>
+            {warn ? (
+              <>
+                <b>{t('Ogohlantirish: {label}', { label: warnLabel(warn.level) })}</b>
+                <div>{t("Hisobotingiz {n}-marta qaytarildi. {law} asosida sizga nisbatan shu chora qo'llanilishi mumkin. Tushuntirish xatini yozib yuboring.", { n: warn.returns, law: warnLaw(warn.level) })}</div>
+              </>
+            ) : (
+              <>
+                <b>{t("Rahbar tushuntirish xati so'radi")}</b>
+                <div>{t("Topshiriq muddatida bajarilmagani sababli {name} sizdan tushuntirish xati yozib topshirishingizni so'radi.", { name: explainEv.actor_name })}</div>
+                {explainEv.comment && <div className="explain-note">{t('Izoh')}: {explainEv.comment}</div>}
+              </>
+            )}
+            <small className="muted">{fmtDateTime(explainEv.created_at)}</small>
+            {a.explanation && (
+              <div style={{ marginTop: 10 }}>
+                {a.explanation.state === 'pending'
+                  ? <Link className="btn danger sm" to={`/tushuntirish-xatlari/${a.explanation.id}`}><Pencil /> {t('Tushuntirish xatini yozish')}</Link>
+                  : <Link className="btn soft sm" to={`/tushuntirish-xatlari/${a.explanation.id}`}><CircleCheck /> {t('Xat yuborilgan — ko\'rish')}</Link>}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="detail-grid">
         <div className="stack">

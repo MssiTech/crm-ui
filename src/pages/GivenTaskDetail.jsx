@@ -2,13 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   AlarmClock, Building2, CalendarClock, CheckCheck, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
-  FileText, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, Users,
+  FileText, FileWarning, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, Users,
 } from 'lucide-react'
 import Pager from '../components/Pager'
 import { del, get, patch, post, qs } from '../api'
 import { useAuth } from '../auth'
 import { ProgressBar } from '../components/GivenTaskList'
 import Modal, { Confirm } from '../components/Modal'
+import ExplainRequest, { explainDoneText } from '../components/ExplainRequest'
 import TaskList from '../components/TaskList'
 import { Alert, Skeletons } from '../components/ui'
 import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES, TASK_STATUSES } from '../labels'
@@ -104,6 +105,7 @@ export default function GivenTaskDetail() {
   const [confirm, setConfirm] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [explain, setExplain] = useState(false)
 
   const loadTask = useCallback(() => {
     get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
@@ -195,6 +197,11 @@ export default function GivenTaskDetail() {
           <button className="btn danger-outline" disabled={busy} onClick={() => setDeleting(true)}><Trash2 /> {t("O'chirish")}</button>
           {task.recurrence !== 'once' && (
             <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
+          )}
+          {s.overdue > 0 && (
+            <button className="btn danger-outline" onClick={() => setExplain(true)}>
+              <FileWarning /> {t("Tushuntirish xati so'rash")} ({s.overdue})
+            </button>
           )}
           {s.bajarildi > 0 && (
             <Link className="btn primary" to={`/topshiriqlar/tekshirish?task=${task.id}`}><ClipboardCheck /> {t('Tekshirish')} ({s.bajarildi})</Link>
@@ -289,6 +296,12 @@ export default function GivenTaskDetail() {
       {editing && (
         <EditTask task={task} onClose={() => setEditing(false)}
           onSaved={(tk) => { setTask(tk); setEditing(false); setMsg(t("O'zgarishlar saqlandi, ijrochilarga xabar yuborildi.")); loadList() }} />
+      )}
+      {explain && (
+        <ExplainRequest
+          list={{ task: task.id, period }} endpoint={`/tasks/${task.id}/explain-request/`} body={{ period }}
+          onClose={() => setExplain(false)}
+          onDone={(r) => { setExplain(false); setError(''); setMsg(explainDoneText(r)) }} />
       )}
       {deleting && (
         <Confirm title={t("Topshiriqni o'chirasizmi?")} kind="danger" icon={Trash2} confirmLabel={t("Ha, o'chirish")}

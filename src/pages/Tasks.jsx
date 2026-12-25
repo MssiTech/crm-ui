@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
-  AlarmClock, Archive, CheckCheck, ClipboardCheck, ClipboardList, ClipboardPlus, FileUp, Inbox, Layers,
+  AlarmClock, Archive, CheckCheck, ClipboardCheck, ClipboardList, ClipboardPlus, FileUp, FileWarning, Inbox, Layers,
   Repeat, RotateCcw, Search, Send, Sparkles,
 } from 'lucide-react'
 import Pager from '../components/Pager'
@@ -9,6 +9,8 @@ import { get, qs } from '../api'
 import { useAuth } from '../auth'
 import TaskList from '../components/TaskList'
 import GivenTaskList from '../components/GivenTaskList'
+import ExplainRequest, { explainDoneText } from '../components/ExplainRequest'
+import { Alert } from '../components/ui'
 import { canImportTasks, PRIORITIES, RECURRENCES } from '../labels'
 import { t } from '../i18n'
 
@@ -26,6 +28,8 @@ export default function Tasks() {
   const [search, setSearch] = useState(params.get('search') || '')
   const [data, setData] = useState(null)
   const [counts, setCounts] = useState(null)
+  const [explain, setExplain] = useState(false)
+  const [explainMsg, setExplainMsg] = useState('')
 
   useEffect(() => {
     setData(null)
@@ -108,6 +112,14 @@ export default function Tasks() {
           <Link className="btn primary sm" to="/topshiriqlar/tekshirish">{t('Tekshirishni boshlash')}</Link>
         </div>
       )}
+      {box === 'given' && (leader || user.role === 'admin') && state === 'overdue' && counts?.overdue > 0 && (
+        <div className="card review-cta explain-cta">
+          <FileWarning size={18} />
+          <span>{t("Muddati o'tgan va hisobot yubormagan ijrochilardan tushuntirish xati so'rang — ularga sayt va Telegram orqali ogohlantirish boradi.")}</span>
+          <button className="btn danger sm" onClick={() => { setExplainMsg(''); setExplain(true) }}>{t("Tushuntirish xati so'rash")}</button>
+        </div>
+      )}
+      {explainMsg && <Alert kind="success" style={{ marginBottom: 12 }}>{explainMsg}</Alert>}
       <div className="filters four">
         <div className="input-wrap">
           <Search />
@@ -126,6 +138,13 @@ export default function Tasks() {
         emptyHint={box === 'given' ? <Link to="/topshiriqlar/yangi" className="btn soft sm" style={{ marginTop: 12 }}><ClipboardList /> {t('Topshiriq berish')}</Link> : null}
       />}
 
+      {explain && (
+        <ExplainRequest
+          list={{ recurrence, priority, search: params.get('search') }}
+          endpoint="/tasks/explain-request/" body={{ recurrence, priority }} showTask exact={!!params.get('search')}
+          onClose={() => setExplain(false)}
+          onDone={(r) => { setExplain(false); setExplainMsg(explainDoneText(r)) }} />
+      )}
       {data && <Pager page={page} pages={pages} total={data.count} onChange={(p) => update({ page: p })} />}
     </>
   )

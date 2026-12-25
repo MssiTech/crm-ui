@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   Gauge,
-  Bell, Building2, ClipboardCheck, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
+  Bell, Building2, ClipboardCheck, FileWarning, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   FileUp, MessageSquarePlus, Plus, Scale, Send, Tags, Users, X,
 } from 'lucide-react'
 import { get, patch } from '../api'
@@ -28,6 +28,8 @@ const TITLES = [
   ['/arizalar/yangi', 'Yangi ariza'],
   ['/arizalar/', 'Ariza'],
   ['/arizalar', 'Arizalar'],
+  ['/tushuntirish-xatlari', 'Tushuntirish xatlari'],
+  ['/ogohlantirishlarim', 'Ogohlantirishlarim'],
   ['/bildirishnomalar', 'Bildirishnomalar'],
   ['/profil', 'Profil'],
   ['/admin/foydalanuvchilar', 'Foydalanuvchilar'],
@@ -136,6 +138,11 @@ export default function Layout() {
           <Item to="/" end icon={House}>{t('Bosh sahifa')}</Item>
           <Item to="/topshiriqlar" not="/topshiriqlar/tekshirish" icon={ClipboardList} count={counts.tasks}>{t('Topshiriqlar')}</Item>
           {user.can_assign_tasks && <Item to="/topshiriqlar/tekshirish" icon={ClipboardCheck} count={counts.review}>{t('Tekshirish')}</Item>}
+          {user.can_assign_tasks || isAdmin ? (
+            <Item to="/tushuntirish-xatlari" icon={FileWarning} count={(counts.explain_pending || 0) + (counts.explain_new || 0)}>{t('Tushuntirish xatlari')}</Item>
+          ) : (user.receives_tasks || counts.explain_any) && (
+            <Item to="/ogohlantirishlarim" icon={FileWarning} count={counts.explain_pending}>{t('Ogohlantirishlarim')}</Item>
+          )}
           <Item to="/kpi" icon={Gauge}>{canSeeKpi(user) ? t('Xodimlar KPI') : t('Mening KPI')}</Item>
           <Item to="/arizalar" icon={FileText} count={counts.applications}>{t('Arizalar')}</Item>
           <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>{t('AKT murojaatlari')}</Item>

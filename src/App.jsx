@@ -18,6 +18,7 @@ import ImportTasks from './pages/ImportTasks'
 import ReviewReports from './pages/ReviewReports'
 import TaskDetail from './pages/TaskDetail'
 import GivenTaskDetail from './pages/GivenTaskDetail'
+import Explanations, { ExplanationDetail } from './pages/Explanations'
 import Tickets from './pages/Tickets'
 import NewTicket from './pages/NewTicket'
 import TicketDetail from './pages/TicketDetail'
@@ -73,6 +74,9 @@ export default function App() {
         <Route path="topshiriqlar/tekshirish" element={<ReviewReports />} />
         <Route path="topshiriqlar/:id" element={<TaskDetail />} />
         <Route path="topshiriqlar/berilgan/:id" element={<GivenTaskDetail />} />
+        <Route path="tushuntirish-xatlari" element={<Explanations />} />
+        <Route path="ogohlantirishlarim" element={<Explanations personal />} />
+        <Route path="tushuntirish-xatlari/:id" element={<ExplanationDetail />} />
         <Route path="kpi" element={<Kpi />} />
         <Route path="murojaatlar" element={<Tickets />} />
         <Route path="murojaatlar/yangi" element={<NewTicket />} />

@@ -14,6 +14,7 @@ import TelegramConnect from '../components/TelegramConnect'
 import Rating from '../components/Rating'
 import { t } from '../i18n'
 import { NewYearCard } from '../festive'
+import { ExplainBanner } from './Explanations'
 
 function greeting() {
   const h = new Date().getHours()
@@ -102,6 +103,7 @@ export default function Dashboard() {
         </div>
       </div>
 
+      <ExplainBanner />
       <NewYearCard user={user} />
 
       <TelegramConnect variant="banner" />

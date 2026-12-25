@@ -12,6 +12,7 @@ import { Alert, Empty, Skeletons } from '../components/ui'
 import { fmtDateTime, PRIORITIES, RECURRENCES } from '../labels'
 import { t } from '../i18n'
 import { AiCheck, Files } from './TaskDetail'
+import { ReturnWarnNote } from '../components/ReturnWarn'
 
 function ReviewCard({ a, onDone }) {
   const [comment, setComment] = useState('')
@@ -88,6 +89,7 @@ function ReviewCard({ a, onDone }) {
             placeholder={t('Nima kamchilik bor, nimani tuzatish kerak…')} />
         </label>
       )}
+      {returning && <ReturnWarnNote returns={a.returns || 0} />}
       {error && <Alert kind="error">{error}</Alert>}
       <div className="btn-group review-actions">
         {returning ? (

@@ -980,4 +980,11 @@ export default {
   "{p} ta xodimni {n} ta topshiriqqa qo'shish": "Добавить сотрудников ({p}) в поручения ({n})",
   "{p} ta xodim {n} ta topshiriqqa qo'shildi.": "Сотрудники ({p}) добавлены в поручения ({n}).",
   "Belgilangan barcha topshiriqlarga birdan ijrochi qo'shish": "Добавить исполнителя сразу во все отмеченные поручения",
+  "Qaytib yuborish": "Отправить повторно",
+  "Yangi muddat": "Новый срок",
+  "Yangi muddat kelajakdagi vaqt bo'lsin.": "Новый срок должен быть в будущем.",
+  "«{title}» yangi topshiriq bo'lib o'sha ijrochilarga qayta yuboriladi (matn, hamkorlar va fayllar bilan). Eskisi o'zgarmaydi va arxivda qoladi.": "«{title}» будет отправлено тем же исполнителям как новое поручение (с текстом, соисполнителями и файлами). Старое не изменится и останется в архиве.",
+  "Topshiriqni to'xtatasizmi?": "Остановить поручение?",
+  "Ha, to'xtatish": "Да, остановить",
+  "«{title}» to'xtatiladi va arxivga o'tadi: ijrochilarga ko'rinmaydi, ularga «to'xtatildi» xabari boradi. Keyin «Davom ettirish» yoki yangi muddat bilan «Qaytib yuborish» mumkin.": "«{title}» будет остановлено и перейдёт в архив: исполнители его не увидят, им придёт уведомление об остановке. Потом можно «Продолжить» или «Отправить повторно» с новым сроком.",
 }

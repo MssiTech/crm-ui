@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   AlarmClock, ArrowRightLeft, Building2, CalendarClock, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
-  FileText, FileWarning, Hourglass, LoaderCircle, Paperclip, Pause, Pencil, Play, Repeat, Search, Trash2, Undo2, UserMinus,
+  FileText, FileWarning, Hourglass, LoaderCircle, Paperclip, Pause, Pencil, Play, Repeat, RotateCcw, Search, Send, Trash2, Undo2, UserMinus,
   UserPlus, Users, X,
 } from 'lucide-react'
 import Pager from '../components/Pager'
@@ -154,6 +154,42 @@ function EditTask({ task, onSaved, onClose }) {
   )
 }
 
+// Arxivdagi bir martalik topshiriqni yangi muddat bilan qayta yuborish — yangi topshiriq yaratiladi, eskisi arxivda qoladi
+function ResendTask({ task, onDone, onClose }) {
+  const [deadline, setDeadline] = useState(tomorrow18())
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const send = async (e) => {
+    e.preventDefault()
+    const dl = new Date(deadline)
+    if (!deadline || dl <= new Date()) return setError(t("Yangi muddat kelajakdagi vaqt bo'lsin."))
+    setBusy(true)
+    setError('')
+    try {
+      onDone(await post(`/tasks/${task.id}/resend/`, { deadline: dl.toISOString() }))
+    } catch (err) {
+      setError(err.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal title={t('Qaytib yuborish')} icon={RotateCcw} onClose={onClose} width={480}>
+      <form className="stack" onSubmit={send}>
+        <p className="muted">{t("«{title}» yangi topshiriq bo'lib o'sha ijrochilarga qayta yuboriladi (matn, hamkorlar va fayllar bilan). Eskisi o'zgarmaydi va arxivda qoladi.", { title: task.title })}</p>
+        <label className="field">
+          <span><CalendarClock size={14} /> {t('Yangi muddat')}</span>
+          <input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} required autoFocus />
+        </label>
+        {error && <Alert kind="error">{error}</Alert>}
+        <div className="modal-foot">
+          <button type="button" className="btn" onClick={onClose}>{t('Bekor qilish')}</button>
+          <button type="submit" className="btn primary" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : <Send />} {t('Qaytib yuborish')}</button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
+
 export default function GivenTaskDetail() {
   const nav = useNavigate()
   const { user } = useAuth()
@@ -171,6 +207,8 @@ export default function GivenTaskDetail() {
   const [confirm, setConfirm] = useState(false)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [stopping, setStopping] = useState(false) // bir martalikni to'xtatishdan oldin so'raladi
+  const [resending, setResending] = useState(false)
   const [explain, setExplain] = useState(false)
   const [people, setPeople] = useState(null) // {mode: 'add'|'move'|'remove', assignment?}
   // «Bo'limlar bo'yicha» jadvali sukut bo'yicha yopiq (ochilsa — sahifalashda yana yopiladi),
@@ -229,7 +267,15 @@ export default function GivenTaskDetail() {
       setBusy(false)
     }
   }
-  const toggleStop = async () => setTask(await post(`/tasks/${id}/stop/`))
+  const toggleStop = async () => {
+    setStopping(false)
+    try {
+      setTask(await post(`/tasks/${id}/stop/`))
+      loadSum(); loadList()
+    } catch (e) {
+      setError(e.message)
+    }
+  }
   const remove = async () => {
     setDeleting(false)
     setBusy(true)
@@ -271,19 +317,22 @@ export default function GivenTaskDetail() {
           <div className="muted small" style={{ marginTop: 8 }}><Users size={13} style={{ verticalAlign: -2 }} /> {task.audience_text}</div>
         </div>
         {owner && <div className="btn-group">
-          {s.total - s.qabul_qilindi > 0 && (
+          {task.is_active && s.total - s.qabul_qilindi > 0 && (
             <>
               <button className="btn" onClick={() => setPeople({ mode: 'move' })}><ArrowRightLeft /> {t("O'tkazish")}</button>
               <button className="btn danger-outline" onClick={() => setPeople({ mode: 'remove' })}><UserMinus /> {t('Qaytarib olish')}</button>
             </>
           )}
           <button className="btn" onClick={() => setEditing(true)}><Pencil /> {t('Tahrirlash')}</button>
-          {(task.recurrence === 'once' || task.is_active) && (
+          {task.is_active && (
             <button className="btn" onClick={() => setPeople({ mode: 'add' })}><UserPlus /> {t("Ijrochi qo'shish")}</button>
           )}
           <button className="btn danger-outline" disabled={busy} onClick={() => setDeleting(true)}><Trash2 /> {t("O'chirish")}</button>
-          {task.recurrence !== 'once' && (
-            <button className="btn" onClick={toggleStop}>{task.is_active ? <><Pause /> {t("To'xtatish")}</> : <><Play /> {t('Davom ettirish')}</>}</button>
+          {task.is_active
+            ? <button className="btn" onClick={() => (task.recurrence === 'once' ? setStopping(true) : toggleStop())}><Pause /> {t("To'xtatish")}</button>
+            : <button className="btn" onClick={toggleStop}><Play /> {t('Davom ettirish')}</button>}
+          {task.recurrence === 'once' && (!task.is_active || (s.total > 0 && s.qabul_qilindi === s.total)) && (
+            <button className="btn primary" onClick={() => setResending(true)}><RotateCcw /> {t('Qaytib yuborish')}</button>
           )}
           {s.overdue > 0 && (
             <button className="btn danger-outline" onClick={() => setExplain(true)}>
@@ -417,6 +466,15 @@ export default function GivenTaskDetail() {
         <Confirm title={t("Topshiriqni o'chirasizmi?")} kind="danger" icon={Trash2} confirmLabel={t("Ha, o'chirish")}
           text={t("«{title}» butunlay o'chiriladi: {n} ta ijro, yuborilgan hisobotlar va KPI bali ham o'chadi. Tugallanmagan ijrochilarga «bekor qilindi» xabari boradi. Buni qaytarib bo'lmaydi.", { title: task.title, n: s.total })}
           onConfirm={remove} onClose={() => setDeleting(false)} />
+      )}
+      {stopping && (
+        <Confirm title={t("Topshiriqni to'xtatasizmi?")} kind="danger" icon={Pause} confirmLabel={t("Ha, to'xtatish")}
+          text={t("«{title}» to'xtatiladi va arxivga o'tadi: ijrochilarga ko'rinmaydi, ularga «to'xtatildi» xabari boradi. Keyin «Davom ettirish» yoki yangi muddat bilan «Qaytib yuborish» mumkin.", { title: task.title })}
+          onConfirm={toggleStop} onClose={() => setStopping(false)} />
+      )}
+      {resending && (
+        <ResendTask task={task} onClose={() => setResending(false)}
+          onDone={(nt) => { setResending(false); nav(`/topshiriqlar/berilgan/${nt.id}`) }} />
       )}
       {confirm && (
         <Confirm title={t('Barcha hisobotlarni qabul qilasizmi?')} kind="success" icon={CheckCheck} confirmLabel={t('Ha, qabul qilish')}

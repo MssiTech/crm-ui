@@ -980,4 +980,11 @@ export default {
   "{p} ta xodimni {n} ta topshiriqqa qo'shish": "{p} та ходимни {n} та топшириққа қўшиш",
   "{p} ta xodim {n} ta topshiriqqa qo'shildi.": "{p} та ходим {n} та топшириққа қўшилди.",
   "Belgilangan barcha topshiriqlarga birdan ijrochi qo'shish": "Белгиланган барча топшириқларга бирдан ижрочи қўшиш",
+  "Qaytib yuborish": "Қайтиб юбориш",
+  "Yangi muddat": "Янги муддат",
+  "Yangi muddat kelajakdagi vaqt bo'lsin.": "Янги муддат келажакдаги вақт бўлсин.",
+  "«{title}» yangi topshiriq bo'lib o'sha ijrochilarga qayta yuboriladi (matn, hamkorlar va fayllar bilan). Eskisi o'zgarmaydi va arxivda qoladi.": "«{title}» янги топшириқ бўлиб ўша ижрочиларга қайта юборилади (матн, ҳамкорлар ва файллар билан). Эскиси ўзгармайди ва архивда қолади.",
+  "Topshiriqni to'xtatasizmi?": "Топшириқни тўхтатасизми?",
+  "Ha, to'xtatish": "Ҳа, тўхтатиш",
+  "«{title}» to'xtatiladi va arxivga o'tadi: ijrochilarga ko'rinmaydi, ularga «to'xtatildi» xabari boradi. Keyin «Davom ettirish» yoki yangi muddat bilan «Qaytib yuborish» mumkin.": "«{title}» тўхтатилади ва архивга ўтади: ижрочиларга кўринмайди, уларга «тўхтатилди» хабари боради. Кейин «Давом эттириш» ёки янги муддат билан «Қайтиб юбориш» мумкин.",
 }

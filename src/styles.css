@@ -1123,6 +1123,26 @@ tr.clickable:hover td { background: var(--surface-2); }
 .aud-person .p-info b { font-size: .88rem; font-weight: 600; }
 .aud-person .p-info small { color: var(--muted); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aud-empty { padding: 14px; display: flex; align-items: center; gap: 6px; }
+/* O'tkazish: hozirgi → yangi ijrochi */
+.move-summary { display: flex; align-items: stretch; gap: 10px; margin-bottom: 12px; }
+.move-summary .ms-person { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.move-summary .ms-person small { color: var(--muted); font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .02em; }
+.move-summary .ms-person b { font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-summary .ms-person .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-summary .ms-person.on { border-color: var(--primary-600); background: var(--primary-50); }
+.move-summary .ms-person.empty { border-style: dashed; background: none; }
+.move-summary .ms-arrow { align-self: center; flex: none; width: 18px; height: 18px; color: var(--muted); }
+.aud-person.is-current { cursor: not-allowed; background: var(--surface-2); }
+.aud-person.is-current .p-check { opacity: .3; }
+/* O'tkazish / qaytarib olish: topshiriq ijrochisini tanlash (qator — tugma) */
+.pick-row-wrap { display: flex; align-items: center; gap: 8px; padding-right: 10px; border-bottom: 1px solid var(--line); }
+.pick-row-wrap:last-child { border-bottom: 0; }
+.pick-row-wrap:hover { background: var(--surface-2); }
+button.aud-person.pick-row { flex: 1; min-width: 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; }
+button.aud-person.pick-row:hover { background: none; }
+.pick-row-wrap > .btn { flex: none; }
+button.aud-person.pick-row .p-info { flex: 1; }
+button.aud-person.pick-row:disabled { opacity: .55; cursor: not-allowed; background: none; }
 .picked-chip.group { background: var(--primary); color: #fff; border-color: var(--primary); }
 .picked-chip.group button:hover { background: rgba(255,255,255,.2); }
 .aud-block > .btn.ghost { align-self: flex-start; }
@@ -1320,3 +1340,20 @@ button.back-link { background: none; border: 0; padding: 0; cursor: pointer; fon
   .app-row-actions .row-btns { flex-direction: row; justify-content: flex-end; }
 }
 @media (min-width: 641px) and (max-width: 900px) { .app-row-actions .hide-sm { display: none; } }
+
+/* Fayldan topshiriqlar: tanlangan fayl aniq ko'rinsin */
+.imp-file { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.imp-file.big { padding: 16px; border: 2px solid var(--primary); background: var(--primary-50, #ecfdf5); }
+.imp-file-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--surface); color: var(--primary); flex: none; }
+.imp-file.big .imp-file-icon { width: 48px; height: 48px; }
+.imp-file-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.imp-file-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-file-info small { color: var(--muted); }
+.imp-search-line { display: flex; gap: 8px; align-items: flex-start; }
+.imp-search-line .search-pop { flex: 1; min-width: 0; }
+.imp-search-line > .btn { flex: none; height: 38px; }
+.imp-bulk.plain { border-left-color: var(--primary); }
+.imp-bulk > .btn:first-child { order: -1; }
+.imp-bulk-add { border-left: 4px solid var(--primary); }
+.imp-bulk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.imp-bulk-head b { display: inline-flex; align-items: center; gap: 6px; }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
-import { AlarmClock, CalendarClock, ChevronRight, ClipboardList, Pause, Repeat, User, Users } from 'lucide-react'
+import { AlarmClock, CalendarCheck, CalendarClock, ChevronRight, ClipboardList, Pause, Repeat, User, Users } from 'lucide-react'
 import { useAuth } from '../auth'
-import { fmtDateTime, PRIORITIES, RECURRENCES } from '../labels'
+import { fmtDate, fmtDateTime, PRIORITIES, RECURRENCES } from '../labels'
 import { Empty, Skeletons } from './ui'
 import { t } from '../i18n'
 
@@ -39,13 +39,17 @@ export default function GivenTaskList({ items, filtered }) {
         const pr = PRIORITIES[tk.priority]
         const done = s.total ? Math.round((100 * s.qabul_qilindi) / s.total) : 0
         return (
-          <Link key={tk.id} to={`/topshiriqlar/berilgan/${tk.id}`} className={`card app-item p-${tk.priority}`}>
+          // arxivda takroriy topshiriqning har bir bajarilgan davri alohida qator — o'sha davr bilan ochiladi
+          <Link key={`${tk.id}-${tk.period_start || ''}`}
+            to={`/topshiriqlar/berilgan/${tk.id}${tk.period_start ? `?period=${tk.period_start}` : ''}`}
+            className={`card app-item p-${tk.priority}`}>
             <div className={`app-icon ${pr.tone}`}><ClipboardList /></div>
             <div className="app-body">
               <div className="app-top">
                 <span className="app-title">{tk.title}</span>
                 {tk.priority !== 'oddiy' && <span className={`pill ${tk.priority === 'shoshilinch' ? 'red' : 'amber'}`}>{pr.label}</span>}
                 {tk.recurrence !== 'once' && <span className="pill gray"><Repeat size={12} /> {RECURRENCES[tk.recurrence]}</span>}
+                {tk.period_start && <span className="pill green"><CalendarCheck size={12} /> {t('{date} dan', { date: fmtDate(tk.period_start) })}</span>}
                 {!tk.is_active && <span className="pill gray"><Pause size={12} />{' '}{t("To'xtatilgan")}</span>}
                 {s.bajarildi > 0 && <span className="needs">{t('{n} ta tekshirish kerak', { n: s.bajarildi })}</span>}
               </div>

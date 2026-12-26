@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import {
-  CalendarClock, Check, ChevronDown, ChevronLeft, FileText, FileUp, LoaderCircle, Repeat, Search, Send, Sparkles, TriangleAlert,
-  UserCheck, Users, X,
+  CalendarClock, Check, ChevronDown, ChevronLeft, FileText, FileUp, LoaderCircle, PenLine, Repeat, Search, Send,
+  Sparkles, TriangleAlert, UserCheck, UserPlus, Users, X,
 } from 'lucide-react'
 import { get, qs, upload } from '../api'
 import { useAuth } from '../auth'
 import { Alert } from '../components/ui'
+import { StaffPicker } from '../components/AssigneeEdit'
 import { canImportTasks, PRIORITIES, RECURRENCES } from '../labels'
 import { t } from '../i18n'
 
@@ -35,13 +36,8 @@ function rowProblem(r) {
   return ''
 }
 
-// Avtomatik yuborishga tayyor: mas'ul aniq topilgan (shubhali ism yo'q) va muddat to'g'ri
-// Guruhlar («bo'lim mudirlari») aniq odam emas — ular avtomatik yuborishni to'xtatmaydi
-const resolved = (p) => p.user || p.skip || p.group
-const isCertain = (r) => r.include && !rowProblem(r) && r.people.every((p) => p.user || p.skip)
-  && (r.co_people || []).every(resolved)
-
 function PeopleField({ icon: Icon, label, from, people, list, onChange, exclude, optional }) {
+  const [groupOpen, setGroupOpen] = useState(false)
   const ids = list.map((a) => a.id)
   const add = (u) => !ids.includes(u.id) && onChange([...list, u])
   const unresolved = people.filter((p) => !p.user && !p.skip && !p.group)
@@ -82,7 +78,17 @@ function PeopleField({ icon: Icon, label, from, people, list, onChange, exclude,
           ))}
         </div>
       )}
-      <PersonSearch onPick={add} exclude={[...ids, ...exclude]} />
+      <div className="imp-search-line">
+        <PersonSearch onPick={add} exclude={[...ids, ...exclude]} />
+        <button type="button" className={`btn sm ${groupOpen ? 'soft' : 'ghost'}`} onClick={() => setGroupOpen(!groupOpen)}>
+          <UserPlus /> {t("Yangi ijrochi qo'shish")} <ChevronDown style={{ transform: groupOpen ? 'rotate(180deg)' : 'none' }} />
+        </button>
+      </div>
+      {groupOpen && (
+        // Ma'muriyat, bo'lim boshliqlari, katta hamshiralar — bir nechtasini belgilab qo'shish
+        <StaffPicker multi autoFocus={false} picked={list}
+          onPick={(next) => onChange(next.filter((u) => !exclude.includes(u.id)))} />
+      )}
     </div>
   )
 }
@@ -189,6 +195,58 @@ const toItem = (r) => ({
   co_assignees: r.co_assignees.map((a) => a.id),
 })
 
+const sizeText = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`)
+
+// Tanlangan fayl — rahbar qaysi faylni kiritganini aniq ko'rsin
+function FileCard({ f, onRemove, onChange, big }) {
+  return (
+    <div className={`imp-file ${big ? 'big' : ''}`}>
+      <span className="imp-file-icon"><FileText /></span>
+      <span className="imp-file-info">
+        <b title={f.name}>{f.name}</b>
+        <small>{sizeText(f.size)}</small>
+      </span>
+      <button type="button" className="btn ghost sm" onClick={onChange}>{t("O'zgartirish")}</button>
+      <button type="button" className="btn ghost sm icon" aria-label={t('Olib tashlash')} title={t('Olib tashlash')} onClick={onRemove}><X /></button>
+    </div>
+  )
+}
+
+// Hamma belgilangan qatorlarga birdan ijrochi qo'shish (asosiy mas'ul yoki hamkor sifatida)
+function BulkAdd({ count, onApply, onClose }) {
+  const [picked, setPicked] = useState([])
+  const [as, setAs] = useState('main')
+  return (
+    <div className="card imp-bulk-add stack">
+      <div className="imp-bulk-head">
+        <b><UserPlus size={16} /> {t("Yangi ijrochi qo'shish — belgilangan {n} ta topshiriqning hammasiga", { n: count })}</b>
+        <button type="button" className="btn ghost sm icon" aria-label={t('Yopish')} onClick={onClose}><X /></button>
+      </div>
+      <div className="segmented">
+        <button type="button" className={as === 'main' ? 'on' : ''} onClick={() => setAs('main')}>{t("Asosiy mas'ul sifatida")}</button>
+        <button type="button" className={as === 'co' ? 'on' : ''} onClick={() => setAs('co')}>{t('Hamkor ijrochi sifatida')}</button>
+      </div>
+      <StaffPicker multi autoFocus={false} picked={picked} onPick={setPicked} />
+      {picked.length > 0 && (
+        <div className="picked">
+          {picked.map((u) => (
+            <span key={u.id} className="picked-chip">{u.full_name || u.username}
+              <button type="button" aria-label={t('Olib tashlash')} onClick={() => setPicked(picked.filter((p) => p.id !== u.id))}><X /></button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="btn-group">
+        <button type="button" className="btn" onClick={onClose}>{t('Bekor qilish')}</button>
+        <button type="button" className="btn primary" disabled={!picked.length || !count}
+          onClick={() => { onApply(picked, as); setPicked([]) }}>
+          <UserPlus /> {t("{p} ta xodimni {n} ta topshiriqqa qo'shish", { p: picked.length, n: count })}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 const errText = (e) => (e ? Object.values(e).flat().join(' ') : '')
 
 export default function ImportTasks() {
@@ -202,8 +260,7 @@ export default function ImportTasks() {
   const [bulkDl, setBulkDl] = useState('')
   const [cfg, setCfg] = useState({ ai: false, ai_extensions: [] })
   const [useAi, setUseAi] = useState(false)
-  const [autoSend, setAutoSend] = useState(true)
-  const [sent, setSent] = useState(0)
+  const [text, setText] = useState('') // fayl tagiga yoziladigan matn: fayl bo'lsa — qo'shimcha, bo'lmasa — o'zi manba
   const [onBehalf, setOnBehalf] = useState('') // kotiba: qaysi rahbar nomidan yuboriladi
 
   useEffect(() => {
@@ -216,17 +273,24 @@ export default function ImportTasks() {
   const behalf = leaders.find((l) => String(l.id) === onBehalf)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [bulkAdd, setBulkAdd] = useState(false) // umumiy «Yangi ijrochi qo'shish» paneli
+  const [notice, setNotice] = useState('')
 
   if (!canImportTasks(user)) return <Navigate to="/topshiriqlar" replace />
 
+  const hasText = useAi && !!text.trim()
+  const byText = !file && hasText // faqat matn yozilgan
+  const attachment = file
   const read = async () => {
-    if (!file) return setError(t('Faylni tanlang.'))
+    if (!file && !hasText) return setError(useAi ? t('Fayl tanlang yoki topshiriq matnini yozing.') : t('Faylni tanlang.'))
     setBusy(true)
     setError('')
-    let parsed = null
     try {
-      const d = await upload('/tasks/import-preview/', { file, latin: '0', mode: useAi ? 'ai' : 'table' })  // matn hujjatdagi yozuvida qoladi
-      parsed = d.items.map((it) => {
+      const src = file || new File([text], 'topshiriq.txt', { type: 'text/plain' })
+      const d = await upload('/tasks/import-preview/', {
+        file: src, latin: '0', mode: useAi ? 'ai' : 'table', note: file && hasText ? text : undefined,
+      })  // matn hujjatdagi yozuvida qoladi
+      const parsed = d.items.map((it) => {
         const assignees = it.people.filter((p) => p.user).map((p) => p.user)
         const mainIds = new Set(assignees.map((u) => u.id))
         const co_assignees = []
@@ -246,21 +310,10 @@ export default function ImportTasks() {
           include: !onlySelf,
         }
       })
+      // hech narsa avtomatik yuborilmaydi: rahbar har bir qatorni ko'rib, o'zi yuboradi
       setRowErrors({})
-      setSent(0)
-      // AI rejimi: aniq topilganlari darhol yuboriladi, shubhalilari Bosh vrachga ko'rsatiladi
-      const ready = useAi && autoSend ? parsed.filter(isCertain) : []
-      if (ready.length) {
-        await upload('/tasks/import/', { items: JSON.stringify(ready.map(toItem)), file: attach ? file : undefined, on_behalf: onBehalf || undefined })
-        const rest = parsed.filter((r) => !ready.includes(r))
-        if (!rest.some((r) => r.include)) return nav('/topshiriqlar?box=given', { replace: true })
-        setSent(ready.length)
-        setRows(rest)
-      } else {
-        setRows(parsed)
-      }
+      setRows(parsed)
     } catch (e) {
-      if (parsed) setRows(parsed) // avtomatik yuborish o'tmadi — qo'lda tekshirish uchun ko'rsatamiz
       setError(e.message)
     }
     setBusy(false)
@@ -275,6 +328,19 @@ export default function ImportTasks() {
     setError('')
   }
   const bad = chosen.filter((r) => rowProblem(r)).length
+  // asosiy mas'ul qilib qo'shilsa — hamkorlardan olinadi; hamkor qilib — asosiy mas'ul bo'lsa qo'shilmaydi
+  const applyAdd = (users, as) => {
+    const uniq = (list, add) => [...list, ...add.filter((u) => !list.some((x) => x.id === u.id))]
+    const ids = new Set(users.map((u) => u.id))
+    setRows(rows.map((r) => {
+      if (!r.include) return r
+      if (as === 'main') return { ...r, assignees: uniq(r.assignees, users), co_assignees: r.co_assignees.filter((u) => !ids.has(u.id)) }
+      const main = new Set(r.assignees.map((u) => u.id))
+      return { ...r, co_assignees: uniq(r.co_assignees, users.filter((u) => !main.has(u.id))) }
+    }))
+    setBulkAdd(false)
+    setNotice(t("{p} ta xodim {n} ta topshiriqqa qo'shildi.", { p: users.length, n: chosen.length }))
+  }
 
   const send = async () => {
     if (!chosen.length) return setError(t('Kamida bitta topshiriqni belgilang.'))
@@ -284,7 +350,7 @@ export default function ImportTasks() {
     setRowErrors({})
     try {
       const items = chosen.map(toItem)
-      await upload('/tasks/import/', { items: JSON.stringify(items), file: attach ? file : undefined, on_behalf: onBehalf || undefined })
+      await upload('/tasks/import/', { items: JSON.stringify(items), file: attach && attachment ? attachment : undefined, on_behalf: onBehalf || undefined })
       nav('/topshiriqlar?box=given', { replace: true })
     } catch (e) {
       const errs = e.data?.errors
@@ -323,33 +389,45 @@ export default function ImportTasks() {
           )}
           <input ref={fileRef} type="file" hidden accept={useAi ? cfg.ai_extensions.join(',') : '.docx'}
             onChange={(e) => { setFile(e.target.files?.[0] || null); setError(''); e.target.value = '' }} />
-          <button type="button" className="imp-drop" onClick={() => fileRef.current.click()}>
-            <FileUp />
-            <b>{file ? file.name : useAi ? t('Faylni tanlang: Word, PDF, rasm yoki matn') : t('Word faylni tanlang (.docx)')}</b>
-            <small>{useAi
-              ? t("AI istalgan ko'rinishdagi buyruq yoki ijro rejasidan topshiriq, asosiy mas'ul va muddatni topadi")
-              : t("Jadvalda «Asosiy mas'ul», «Hamkor ijrochilar» va «Muddat» ustunlari bo'lishi kerak")}</small>
-          </button>
+          {file ? (
+            <FileCard f={file} onRemove={() => setFile(null)} onChange={() => fileRef.current.click()} big />
+          ) : (
+            <button type="button" className="imp-drop" onClick={() => fileRef.current.click()}>
+              <FileUp />
+              <b>{useAi ? t('Faylni tanlang: Word, PDF, rasm yoki matn') : t('Word faylni tanlang (.docx)')}</b>
+              <small>{useAi
+                ? t("AI istalgan ko'rinishdagi buyruq yoki ijro rejasidan topshiriq, asosiy mas'ul va muddatni topadi")
+                : t("Jadvalda «Asosiy mas'ul», «Hamkor ijrochilar» va «Muddat» ustunlari bo'lishi kerak")}</small>
+            </button>
+          )}
+          {useAi && (
+            <label className="field">
+              <span><PenLine size={14} /> {file ? t("Qo'shimcha matn (ixtiyoriy)") : t('Yoki topshiriq matnini yozing')}</span>
+              <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setError('') }}
+                placeholder={t("Masalan: 1. Ijro rejasini tayyorlash — mas'ul: Karimov A., muddat: 30-dekabr. 2. …")} />
+              <small className="hint">{file
+                ? t("Fayl bilan birga o'qiladi: bu yerdagi topshiriqlar ham qo'shiladi, fayldagisiga aniqlik kiritsangiz (mas'ul, muddat) — hisobga olinadi.")
+                : t("Bir yoki bir nechta topshiriqni yozing: nima qilinadi, kim mas'ul, qachongacha. AI ularni ajratib, ko'rib chiqish uchun ro'yxat qiladi.")}</small>
+            </label>
+          )}
           {useAi && (
             <>
-              <label className="check-line">
-                <input type="checkbox" checked={autoSend} onChange={(e) => setAutoSend(e.target.checked)} />
-                {t("Mas'uli aniq topilgan topshiriqlarni darhol yuborish")}
-              </label>
-              <label className="check-line">
-                <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
-                {t('Asl faylni har bir topshiriqqa biriktirish')}
-              </label>
+              {file && (
+                <label className="check-line">
+                  <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+                  {t('Asl faylni har bir topshiriqqa biriktirish')}
+                </label>
+              )}
               <span className="hint">
-                {t("Fayl matni tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Mas'ul yoki hamkori shubhali qatorlar yuborilmaydi, ularni o'zingiz tekshirasiz.", { provider: cfg.provider || 'AI' })}
+                {t("Matn tahlil uchun AI xizmatiga ({provider}) yuboriladi. Xodimlar ro'yxati yuborilmaydi — ismlar shu serverda moslanadi. Topshiriqlar darhol yuborilmaydi: avval ro'yxatni ko'rib, tekshirib, keyin o'zingiz yuborasiz.", { provider: cfg.provider || 'AI' })}
               </span>
             </>
           )}
           {error && <Alert kind="error">{error}</Alert>}
           <div className="btn-group">
-            <button type="button" className="btn primary lg" disabled={busy || !file} onClick={read}>
+            <button type="button" className="btn primary lg" disabled={busy || (!file && !hasText)} onClick={read}>
               {busy ? <LoaderCircle className="spin" /> : useAi ? <Sparkles /> : <FileText />}
-              {busy && useAi ? t("AI o'qimoqda…") : useAi && autoSend ? t("O'qish va yuborish") : t("Faylni o'qish")}
+              {busy && useAi ? t("AI o'qimoqda…") : byText ? t("Matnni o'qish") : t("Faylni o'qish")}
             </button>
           </div>
         </div>
@@ -357,25 +435,29 @@ export default function ImportTasks() {
         <div className="stack">
           {behalf && <Alert kind="info">{t('Topshiriqlar {name} nomidan yuboriladi.', { name: behalf.name })}</Alert>}
           <div className="card imp-summary">
-            <span><FileText size={16} /> <b>{file?.name}</b></span>
+            <span>{byText ? <PenLine size={16} /> : <FileText size={16} />} <b>{byText ? t('Yozilgan matn') : file?.name}</b>
+              {file && hasText && <span className="muted small"> + {t("qo'shimcha matn")}</span>}</span>
             <span className="pill teal">{t('{n} ta topshiriq', { n: rows.length })}</span>
             <span className="pill green">{t('{n} tasi tayyor', { n: chosen.length - bad })}</span>
             {bad > 0 && <span className="pill red">{t('{n} tasida kamchilik', { n: bad })}</span>}
             {rows.length - chosen.length > 0 && <span className="pill gray">{t('{n} tasi yuborilmaydi', { n: rows.length - chosen.length })}</span>}
-            <button type="button" className="btn ghost sm" onClick={() => { setRows(null); setError('') }}>{t('Boshqa fayl')}</button>
+            <button type="button" className="btn ghost sm" onClick={() => { setRows(null); setError('') }}>{byText ? t("Matnni o'zgartirish") : t("Fayl yoki matnni o'zgartirish")}</button>
           </div>
-          {sent > 0 && (
-            <Alert kind="success">
-              {t("{sent} ta topshiriq mas'ullarga yuborildi. Quyidagi {n} tasida mas'ul yoki muddat aniq emas — tekshirib, yuboring.", { sent, n: rows.filter((r) => r.include).length })}
-            </Alert>
-          )}
-          {missingDl > 0 && (
-            <div className="card imp-bulk">
-              <span><CalendarClock size={16} /> <b>{t("{n} ta topshiriqda muddat yo'q yoki o'tib bo'lgan", { n: missingDl })}</b></span>
-              <input type="datetime-local" value={bulkDl} onChange={(e) => setBulkDl(e.target.value)} />
-              <button type="button" className="btn soft" onClick={applyBulk}><Check /> {t("Ularga shu muddatni qo'yish")}</button>
-            </div>
-          )}
+          <div className={`card imp-bulk ${missingDl > 0 ? '' : 'plain'}`}>
+            <button type="button" className={`btn ${bulkAdd ? 'soft' : ''}`} disabled={!chosen.length}
+              onClick={() => { setBulkAdd(!bulkAdd); setNotice('') }}>
+              <UserPlus /> {t("Yangi ijrochi qo'shish")}
+            </button>
+            {missingDl > 0 ? (
+              <>
+                <span><CalendarClock size={16} /> <b>{t("{n} ta topshiriqda muddat yo'q yoki o'tib bo'lgan", { n: missingDl })}</b></span>
+                <input type="datetime-local" value={bulkDl} onChange={(e) => setBulkDl(e.target.value)} />
+                <button type="button" className="btn soft" onClick={applyBulk}><Check /> {t("Ularga shu muddatni qo'yish")}</button>
+              </>
+            ) : <span className="muted small">{t("Belgilangan barcha topshiriqlarga birdan ijrochi qo'shish")}</span>}
+          </div>
+          {bulkAdd && <BulkAdd count={chosen.length} onApply={applyAdd} onClose={() => setBulkAdd(false)} />}
+          {notice && <Alert kind="success">{notice}</Alert>}
           <Alert kind="info">
             {t("Har bir qatorni tekshiring: asosiy mas'ul, hamkor ijrochilar va muddat to'g'rimi. Topshiriq ikkalasiga ham boradi; hamkorlarda «Hamkor ijrochi» belgisi bo'ladi.")}
           </Alert>
@@ -383,10 +465,12 @@ export default function ImportTasks() {
             <Row key={i} r={r} error={rowErrors[r.no]} onChange={(n) => setRows(rows.map((x, j) => (j === i ? n : x)))} />
           ))}
           <div className="form-foot imp-foot">
-            <label className="check-line">
-              <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
-              {t('Asl faylni har bir topshiriqqa biriktirish')}
-            </label>
+            {attachment && (
+              <label className="check-line">
+                <input type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} />
+                {t('«{name}» faylini har bir topshiriqqa biriktirish', { name: attachment.name })}
+              </label>
+            )}
             {error && <Alert kind="error">{error}</Alert>}
             <div className="btn-group">
               <Link className="btn" to="/topshiriqlar">{t('Bekor qilish')}</Link>

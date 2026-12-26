@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  AlarmClock, ArrowRightLeft, Building2, CalendarClock, CheckCheck, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
-  FileText, FileWarning, Hourglass, LoaderCircle, Pause, Pencil, Play, Repeat, Search, Trash2, UserMinus, UserPlus, Users,
+  AlarmClock, ArrowRightLeft, Building2, CalendarClock, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, ClipboardCheck,
+  FileText, FileWarning, Hourglass, LoaderCircle, Paperclip, Pause, Pencil, Play, Repeat, Search, Trash2, Undo2, UserMinus,
+  UserPlus, Users, X,
 } from 'lucide-react'
 import Pager from '../components/Pager'
-import { del, get, patch, post, qs } from '../api'
+import { del, download, get, patch, post, qs, upload } from '../api'
+import FilePicker from '../components/FilePicker'
 import { useAuth } from '../auth'
 import { ProgressBar } from '../components/GivenTaskList'
 import Modal, { Confirm } from '../components/Modal'
@@ -22,38 +24,66 @@ const toLocal = (iso) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
-// Rahbar topshiriqni tahrirlaydi: sarlavha, matn, muhimlik, muddat (faqat bir martalik). Ijrochilarga botga xabar boradi.
+// Ertangi kun 18:00 — bir martalikka o'tkazilganda muddat uchun boshlang'ich qiymat
+function tomorrow18() {
+  const d = new Date()
+  d.setDate(d.getDate() + 1)
+  d.setHours(18, 0, 0, 0)
+  return toLocal(d.toISOString())
+}
+
+const REC_HINT = {
+  once: 'Belgilangan muddatgacha bir marta bajariladi',
+  daily: "Har kuni yangi ijro yaratiladi, muddati — shu kun 18:00",
+  weekly: 'Har dushanba yangi ijro, muddati — yakshanba 18:00',
+  monthly: "Har oyning 1-kuni yangi ijro, muddati — oy oxiri 18:00",
+}
+
+// Rahbar topshiriqni tahrirlaydi: sarlavha, matn, muhimlik, takrorlanish turi va muddat (bir martalikda).
+// Ijrochilarga botga xabar boradi.
 function EditTask({ task, onSaved, onClose }) {
   const [f, setF] = useState({
-    title: task.title, description: task.description || '', priority: task.priority,
-    deadline: task.deadline ? toLocal(task.deadline) : '',
+    title: task.title, description: task.description || '', priority: task.priority, recurrence: task.recurrence,
+    deadline: task.deadline ? toLocal(task.deadline) : tomorrow18(),
   })
+  const [newFiles, setNewFiles] = useState([])
+  const [removed, setRemoved] = useState([]) // olib tashlanadigan mavjud fayllar id lari
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const once = task.recurrence === 'once'
+  const once = f.recurrence === 'once'
+  const recChanged = f.recurrence !== task.recurrence
+  const toggleRemove = (id) => setRemoved((r) => (r.includes(id) ? r.filter((x) => x !== id) : [...r, id]))
   const save = async (e) => {
     e.preventDefault()
     if (!f.title.trim()) return setError(t("Sarlavha bo'sh"))
     const body = { title: f.title.trim(), description: f.description, priority: f.priority }
+    if (recChanged) body.recurrence = f.recurrence
     if (once) {
       if (!f.deadline) return setError(t('Muddat kiritilmagan'))
       const dl = new Date(f.deadline)
-      if (toLocal(task.deadline) !== f.deadline) {
+      if (recChanged || toLocal(task.deadline) !== f.deadline) {
         if (dl <= new Date()) return setError(t("Muddat o'tgan vaqt bo'lmasin."))
         body.deadline = dl.toISOString()
       }
     }
+    const textChanged = body.title !== task.title || body.description !== (task.description || '')
+      || body.priority !== task.priority || recChanged || 'deadline' in body
     setBusy(true)
     setError('')
     try {
-      onSaved(await patch(`/tasks/${task.id}/`, body))
+      let saved = await patch(`/tasks/${task.id}/`, body)
+      if (newFiles.length || removed.length) {
+        // matn ham o'zgargan bo'lsa ijrochilarga bitta («o'zgartirildi») xabar yetadi
+        saved = await upload(`/tasks/${task.id}/files/`, { files: newFiles, remove: removed, notify: textChanged ? '0' : '1' })
+      }
+      onSaved(saved)
     } catch (err) {
       setError(err.message)
       setBusy(false)
     }
   }
   return (
-    <Modal title={t('Topshiriqni tahrirlash')} icon={Pencil} onClose={onClose} width={560}>
+    <Modal title={t('Topshiriqni tahrirlash')} icon={Pencil} onClose={onClose} width={600}>
       <form className="stack" onSubmit={save}>
         <label className="field">
           <span>{t('Sarlavha')}</span>
@@ -61,8 +91,17 @@ function EditTask({ task, onSaved, onClose }) {
         </label>
         <label className="field">
           <span>{t('Topshiriq matni')}</span>
-          <textarea rows={6} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+          <textarea rows={5} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
         </label>
+        <div className="field">
+          <span><Repeat size={14} /> {t('Takrorlanishi')}</span>
+          <div className="segmented">
+            {Object.entries(RECURRENCES).map(([k, v]) => (
+              <button type="button" key={k} className={f.recurrence === k ? 'on' : ''} onClick={() => setF({ ...f, recurrence: k })}>{v}</button>
+            ))}
+          </div>
+          <span className="hint">{t(REC_HINT[f.recurrence])}</span>
+        </div>
         <div className="grid-2">
           <label className="field">
             <span>{t('Muhimlik')}</span>
@@ -73,13 +112,38 @@ function EditTask({ task, onSaved, onClose }) {
           {once && (
             <label className="field">
               <span><CalendarClock size={14} /> {t('Muddat')}</span>
-              <input type="datetime-local" value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} />
+              <input type="datetime-local" value={f.deadline} onChange={(e) => setF({ ...f, deadline: e.target.value })} required />
             </label>
           )}
         </div>
-        <span className="hint">{once
-          ? t("Muddat o'zgarsa, hali qabul qilinmagan barcha ijrochilarning muddati ham o'zgaradi. Ijrochilarga botga xabar boradi.")
-          : t("Takroriy topshiriqning muddati har davrda avtomatik belgilanadi. Ijrochilarga botga xabar boradi.")}</span>
+        <div className="field edit-report">
+          <span><Paperclip size={14} /> {t('Fayllar')}</span>
+          {task.files?.length > 0 && (
+            <ul className="file-list" style={{ marginBottom: 8 }}>
+              {task.files.map((fl) => {
+                const off = removed.includes(fl.id)
+                return (
+                  <li key={fl.id} className={off ? 'removed' : ''}>
+                    <Paperclip size={14} />
+                    <button type="button" className="fname link-btn" style={{ textAlign: 'left' }}
+                      onClick={() => download(fl.url, fl.name).catch((x) => setError(x.message))}>{fl.name}</button>
+                    <button type="button" className="btn ghost sm icon" aria-label={off ? t('Qaytarish') : t('Olib tashlash')}
+                      title={off ? t('Qaytarish') : t('Olib tashlash')} onClick={() => toggleRemove(fl.id)}>
+                      {off ? <Undo2 /> : <X />}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <FilePicker files={newFiles} onChange={setNewFiles} label={t("Fayl qo'shish")} />
+          <span className="hint">{t("Har bir fayl 10 MB gacha. Yangi fayl qo'shilsa, ijrochilarga xabar boradi.")}</span>
+        </div>
+        <span className="hint">{recChanged
+          ? t("Takrorlanish turi o'zgaradi: tugallanmagan ijrolar yangi jadvalga o'tadi (muddati ham), qabul qilingan va tekshiruvdagilar o'zgarmaydi. Ijrochilarga botga xabar boradi.")
+          : once
+            ? t("Muddat o'zgarsa, hali qabul qilinmagan barcha ijrochilarning muddati ham o'zgaradi. Ijrochilarga botga xabar boradi.")
+            : t("Takroriy topshiriqning muddati har davrda avtomatik belgilanadi. Ijrochilarga botga xabar boradi.")}</span>
         {error && <Alert kind="error">{error}</Alert>}
         <div className="modal-foot">
           <button type="button" className="btn" onClick={onClose}>{t('Bekor qilish')}</button>
@@ -97,7 +161,8 @@ export default function GivenTaskDetail() {
   const [task, setTask] = useState(null)
   const [sum, setSum] = useState(null)
   const [list, setList] = useState(null)
-  const [period, setPeriod] = useState('')
+  const [urlParams] = useSearchParams()
+  const [period, setPeriod] = useState(urlParams.get('period') || '') // arxivdan ochilganda — o'sha davr
   const [filter, setFilter] = useState({ status: '', department: '', search: '', page: 1 })
   const [search, setSearch] = useState('')
   const [msg, setMsg] = useState('')
@@ -108,6 +173,14 @@ export default function GivenTaskDetail() {
   const [deleting, setDeleting] = useState(false)
   const [explain, setExplain] = useState(false)
   const [people, setPeople] = useState(null) // {mode: 'add'|'move'|'remove', assignment?}
+  // «Bo'limlar bo'yicha» jadvali sukut bo'yicha yopiq (ochilsa — sahifalashda yana yopiladi),
+  // rahbar har safar ijrochilargacha aylantirmasin
+  const [depOpen, setDepOpen] = useState(false)
+  const [jump, setJump] = useState(0)
+  const listRef = useRef(null)
+  useEffect(() => {
+    if (jump) listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [jump])
 
   const loadTask = useCallback(() => {
     get(`/tasks/${id}/`).then(setTask).catch((e) => setError(e.status === 404 ? t('Topshiriq topilmadi.') : e.message))
@@ -136,6 +209,9 @@ export default function GivenTaskDetail() {
   const pr = PRIORITIES[task.priority]
   const setF = (patch) => setFilter({ ...filter, page: 1, ...patch })
   const pages = list ? Math.max(1, Math.ceil(list.count / 20)) : 1
+  // Ijrochilar ro'yxatiga o'tish: bo'limlar jadvali yopiladi va ekran ro'yxat boshiga suriladi
+  const toList = () => { setDepOpen(false); setJump((n) => n + 1) }
+  const goPage = (p) => { setFilter({ ...filter, page: p }); toList() }
 
   const acceptAll = async () => {
     setConfirm(false)
@@ -195,6 +271,12 @@ export default function GivenTaskDetail() {
           <div className="muted small" style={{ marginTop: 8 }}><Users size={13} style={{ verticalAlign: -2 }} /> {task.audience_text}</div>
         </div>
         {owner && <div className="btn-group">
+          {s.total - s.qabul_qilindi > 0 && (
+            <>
+              <button className="btn" onClick={() => setPeople({ mode: 'move' })}><ArrowRightLeft /> {t("O'tkazish")}</button>
+              <button className="btn danger-outline" onClick={() => setPeople({ mode: 'remove' })}><UserMinus /> {t('Qaytarib olish')}</button>
+            </>
+          )}
           <button className="btn" onClick={() => setEditing(true)}><Pencil /> {t('Tahrirlash')}</button>
           {(task.recurrence === 'once' || task.is_active) && (
             <button className="btn" onClick={() => setPeople({ mode: 'add' })}><UserPlus /> {t("Ijrochi qo'shish")}</button>
@@ -254,8 +336,14 @@ export default function GivenTaskDetail() {
 
       {sum.by_department.length > 1 && (
         <div className="card flush report-block">
-          <div className="card-head pad"><h2><Building2 size={19} /> {t("Bo'limlar bo'yicha")}</h2></div>
-          <div className="table-wrap">
+          <div className="card-head pad" style={depOpen ? undefined : { paddingBottom: 16, marginBottom: 0 }}>
+            <h2><Building2 size={19} /> {t("Bo'limlar bo'yicha")} <span className="muted small">({sum.by_department.length})</span></h2>
+            <button type="button" className="btn ghost sm" aria-expanded={depOpen} onClick={() => setDepOpen(!depOpen)}>
+              {depOpen ? t('Yopish') : t('Ochish')}
+              <ChevronDown style={{ transform: depOpen ? 'rotate(180deg)' : undefined, transition: 'transform .2s' }} />
+            </button>
+          </div>
+          {depOpen && <div className="table-wrap">
             <table className="responsive">
               <thead><tr><th>{t("Bo'lim")}</th><th>{t('Jami')}</th><th>{t('Qabul qilingan')}</th><th>{t('Tekshiruvda')}</th><th>{t('Ochiq')}</th><th>{t("Muddati o'tgan")}</th><th /></tr></thead>
               <tbody>
@@ -269,7 +357,11 @@ export default function GivenTaskDetail() {
                     <td data-label={t('Ochiq')}>{d.open}</td>
                     <td data-label={t("Muddati o'tgan")} className={d.overdue ? 'text-danger' : ''}>{d.overdue}</td>
                     <td className="actions">
-                      <button className="btn ghost sm" onClick={() => setF({ department: String(filter.department) === String(d.department_id ?? 'none') ? '' : (d.department_id ?? 'none') })}>
+                      <button className="btn ghost sm" onClick={() => {
+                        const same = String(filter.department) === String(d.department_id ?? 'none')
+                        setF({ department: same ? '' : (d.department_id ?? 'none') })
+                        if (!same) toList()
+                      }}>
                         {t("Ko'rish")} <ChevronRight />
                       </button>
                     </td>
@@ -277,11 +369,11 @@ export default function GivenTaskDetail() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </div>}
         </div>
       )}
 
-      <div className="section-title" style={{ marginTop: 8 }}>
+      <div className="section-title" ref={listRef} style={{ marginTop: 8, scrollMarginTop: 16 }}>
         <h2><Users size={19} /> {t('Ijrochilar')} {list && <span className="muted small">({list.count})</span>}</h2>
       </div>
       <div className="filters">
@@ -295,25 +387,21 @@ export default function GivenTaskDetail() {
           {sum.by_department.map((d) => <option key={d.department_id ?? 'none'} value={d.department_id ?? 'none'}>{d.department}</option>)}
         </select>
       </div>
-      <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")}
-        actions={owner ? (a) => a.status !== 'qabul_qilindi' && (
-          <>
-            <button className="btn sm" title={t("Boshqa xodimga o'tkazish")} onClick={() => setPeople({ mode: 'move', assignment: a })}>
-              <ArrowRightLeft /> <span className="hide-sm">{t("O'tkazish")}</span>
-            </button>
-            <button className="btn sm danger-outline" title={t('Topshiriqni qaytarib olish')} onClick={() => setPeople({ mode: 'remove', assignment: a })}>
-              <UserMinus /> <span className="hide-sm">{t('Qaytarib olish')}</span>
-            </button>
-          </>
-        ) : undefined} />
-      {list && <Pager page={filter.page} pages={pages} total={list.count} onChange={(p) => setFilter({ ...filter, page: p })} />}
+      <TaskList items={list?.results} byAssignee empty={t("Bu filtr bo'yicha ijrochi yo'q")} />
+      {list && <Pager page={filter.page} pages={pages} total={list.count} onChange={goPage} />}
 
       {editing && (
         <EditTask task={task} onClose={() => setEditing(false)}
-          onSaved={(tk) => { setTask(tk); setEditing(false); setMsg(t("O'zgarishlar saqlandi, ijrochilarga xabar yuborildi.")); loadList() }} />
+          onSaved={(tk) => {
+            const recChanged = tk.recurrence !== task.recurrence
+            setTask(tk); setEditing(false); setMsg(t("O'zgarishlar saqlandi, ijrochilarga xabar yuborildi."))
+            // tur o'zgarsa — davrlar ham o'zgaradi: joriy davrdan qayta yuklanadi
+            if (recChanged && period) setPeriod('')
+            else { loadSum(); loadList() }
+          }} />
       )}
       {people && (
-        <AssigneeEdit task={task} mode={people.mode} assignment={people.assignment} onClose={() => setPeople(null)}
+        <AssigneeEdit task={task} mode={people.mode} assignment={people.assignment} period={period} onClose={() => setPeople(null)}
           onDone={(text) => {
             setPeople(null); setError(''); setMsg(text); loadSum(); loadList(); loadTask()
             window.scrollTo({ top: 0, behavior: 'smooth' })

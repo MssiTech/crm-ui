@@ -30,7 +30,7 @@ export default function QuizImport({ onClose, onDone }) {
     return (
       <Modal title={t('Test import')} icon={CheckCircle2} onClose={onClose} width={560}>
         <div className="stack">
-          <Alert kind="success">{t('{n} ta savol yuklandi, jadval {days} ish kuniga yetadi.', { n: info.questions, days: info.days })}</Alert>
+          <Alert kind="success">{t('{n} ta savol yuklandi. Har bir xodimga {days} kun takrorlanmay yetadi.', { n: info.questions, days: info.days })}</Alert>
           <div className="modal-foot"><button className="btn primary" onClick={onClose}>{t('Yopish')}</button></div>
         </div>
       </Modal>
@@ -59,8 +59,8 @@ export default function QuizImport({ onClose, onDone }) {
               <b>{t('{n} ta savol: {graded} ta bilim, {jokes} ta hazil. Yangisi: {fresh} ta.', { n: info.questions, graded: info.graded, jokes: info.questions - info.graded, fresh: info.new })}</b>
               <div className="small">{info.topics.map((x) => `${x.name} — ${x.count}`).join(' · ')}</div>
             </Alert>
-            {info.current_days > 0 && (
-              <Alert kind="warning">{t('Hozirgi {old} kunlik jadval fayldagi {days} kunlik jadvalga almashadi. Xodimlar natijalari saqlanadi.', { old: info.current_days, days: info.days })}</Alert>
+            {info.current > 0 && (
+              <Alert kind="warning">{t('Hozirgi {old} ta savol fayldagi {n} ta savolga almashadi. Xodimlar natijalari saqlanadi.', { old: info.current, n: info.questions })}</Alert>
             )}
           </>
         )}

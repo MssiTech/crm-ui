@@ -273,9 +273,7 @@ export default function Quiz() {
           </div>
           {!d.sessions.length && (
             <div className="card">
-              <Empty icon={GraduationCap} title={d.loaded ? t("Bugun test yo'q") : t('Savollar hali yuklanmagan')}>
-                {d.loaded && t("Testlar dushanbadan jumagacha o'tkaziladi.")}
-              </Empty>
+              <Empty icon={GraduationCap} title={t('Savollar hali yuklanmagan')} />
             </div>
           )}
           {active && (

@@ -371,7 +371,7 @@ export function NewYearCard({ user }) {
 }
 
 // Konfetti: bir martalik yengil portlash
-function Confetti() {
+export function Confetti() {
   const ref = useRef()
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return

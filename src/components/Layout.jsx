@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
-  Gauge, BookOpen,
+  Gauge, BookOpen, GraduationCap,
   Bell, Building2, ClipboardCheck, FileWarning, ClipboardList, ClipboardPlus, FilePlus, FileText, Headset, House, KeyRound, LogOut, Menu,
   FileUp, MessageSquarePlus, Plus, Scale, Send, Tags, Users, X,
 } from 'lucide-react'
@@ -30,6 +30,7 @@ const TITLES = [
   ['/arizalar', 'Arizalar'],
   ['/tushuntirish-xatlari', 'Tushuntirish xatlari'],
   ['/ogohlantirishlarim', 'Ogohlantirishlarim'],
+  ['/testlar', 'Kundalik test'],
   ['/qollanma', "Qo'llanma"],
   ['/bildirishnomalar', 'Bildirishnomalar'],
   ['/profil', 'Profil'],
@@ -145,6 +146,7 @@ export default function Layout() {
             <Item to="/ogohlantirishlarim" icon={FileWarning} count={counts.explain_pending}>{t('Ogohlantirishlarim')}</Item>
           )}
           <Item to="/kpi" icon={Gauge}>{canSeeKpi(user) ? t('Xodimlar KPI') : t('Mening KPI')}</Item>
+          <Item to="/testlar" icon={GraduationCap} count={counts.quiz}>{t('Kundalik test')}</Item>
           <Item to="/arizalar" icon={FileText} count={counts.applications}>{t('Arizalar')}</Item>
           <Item to="/murojaatlar" icon={Headset} count={counts.tickets}>{t('AKT murojaatlari')}</Item>
           <Item to="/bildirishnomalar" icon={Bell} count={badge}>{t('Bildirishnomalar')}</Item>

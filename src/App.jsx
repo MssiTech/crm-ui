@@ -11,6 +11,7 @@ import Profile from './pages/Profile'
 import Users from './pages/admin/Users'
 import Kpi from './pages/Kpi'
 import Guide from './pages/Guide'
+import Quiz from './pages/Quiz'
 import Departments from './pages/admin/Departments'
 import Types from './pages/admin/Types'
 import Tasks from './pages/Tasks'
@@ -79,6 +80,7 @@ export default function App() {
         <Route path="ogohlantirishlarim" element={<Explanations personal />} />
         <Route path="tushuntirish-xatlari/:id" element={<ExplanationDetail />} />
         <Route path="kpi" element={<Kpi />} />
+        <Route path="testlar" element={<Quiz />} />
         <Route path="qollanma" element={<Guide />} />
         <Route path="murojaatlar" element={<Tickets />} />
         <Route path="murojaatlar/yangi" element={<NewTicket />} />

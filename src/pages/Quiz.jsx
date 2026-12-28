@@ -1,16 +1,16 @@
 // Kundalik test: vaqti kelgan test o'zi chiqadi. Vaqt va to'g'ri javobni server nazorat qiladi.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, CircleCheck, CircleHelp, Clock, FileSpreadsheet, GraduationCap, LoaderCircle, Play, Star, Target, X } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { get, post, qs } from '../api'
 import QuizImport from '../components/QuizImport'
 import { Alert, Empty, Skeletons } from '../components/ui'
 import { Confetti } from '../festive'
 import { getLang, t } from '../i18n'
+import { quizLevel } from '../quizLevels'
 
 const DONE = { passed: ['green', "O'tdingiz"], failed: ['red', "O'tmadingiz"], missed: ['gray', 'Topshirilmagan'] }
 
-// Shu oyda o'tilgan testlar soniga qarab unvon (kuniga 4 ta test)
-const LEVELS = [[0, '🌱', 'Yangi boshlovchi'], [5, '🔎', 'Izlanuvchi'], [20, '📚', 'Bilimdon'], [40, '🏅', 'Usta'], [64, '👑', 'Donishmand']]
 const PRAISE = ["Barakalla!", "Zo'r!", "Qoyil!", "Aniq nishonga!", "Ajoyib!", "Mana bu bilim!"]
 const CHEER = ["Hechqisi yo'q, endi bilib oldingiz!", "Yaqin edingiz!", "Keyingisi albatta to'g'ri bo'ladi!"]
 const FINAL = ["Bugun omad charchagan ekan. Keyingi testda qaytaradi!", "Boshlanishi bor. Keyingi safar ko'proq bo'ladi!", "Yo'lning yarmidasiz, davom eting!",
@@ -270,6 +270,8 @@ export default function Quiz() {
   const [tab, setTab] = useState('mine')
   const [importing, setImporting] = useState(false)
   const [busy, setBusy] = useState(false)
+  const navigate = useNavigate()
+  const wanted = useLocation().state?.startQuiz // bosh sahifadagi «Testni boshlash»
 
   const load = useCallback(() => { get('/quiz/today/').then(setD).catch((e) => setError(e.message)) }, [])
   // Sahifa ochiq tursa ham, vaqti kelgan test o'zi chiqadi
@@ -289,14 +291,17 @@ export default function Quiz() {
     } catch (e) { setError(e.message); load() } finally { setBusy(false) }
   }
 
+  useEffect(() => {
+    if (!wanted || !d) return
+    navigate('.', { replace: true, state: null }) // sahifa yangilansa, keyingi test o'zi boshlanib ketmasin
+    start(wanted)
+  }, [wanted, d]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (playing) return <Player session={playing} seconds={d.seconds} onExit={() => { setPlaying('') }} />
   const find = (state) => d?.sessions.find((s) => s.state === state)
   const active = find('in_progress') || find('open')
   const next = find('upcoming')
-  const passed = d?.month.passed || 0
-  const at = LEVELS.filter(([n]) => passed >= n).length - 1
-  const [, badge, level] = LEVELS[at]
-  const goal = LEVELS[at + 1]
+  const level = quizLevel(d?.month.passed || 0)
   return (
     <>
       <div className="page-head">
@@ -321,15 +326,15 @@ export default function Quiz() {
       {d && tab === 'mine' && (
         <div className="stack">
           <div className="card quiz-level">
-            <span className="quiz-badge" aria-hidden="true">{badge}</span>
+            <span className="quiz-badge" aria-hidden="true">{level.badge}</span>
             <div>
               <div className="quiz-top">
-                <b>{t(level)}</b>
+                <b>{t(level.name)}</b>
                 {d.streak > 0 && <span className="pill amber">🔥 {t('{n} kun ketma-ket', { n: d.streak })}</span>}
               </div>
-              <div className="quiz-bar"><span style={{ width: `${goal ? ((passed - LEVELS[at][0]) / (goal[0] - LEVELS[at][0])) * 100 : 100}%` }} /></div>
+              <div className="quiz-bar"><span style={{ width: `${level.percent}%` }} /></div>
               <div className="muted small">
-                {goal ? t("«{level}» unvonigacha yana {n} ta testdan o'ting", { level: t(goal[2]), n: goal[0] - passed }) : t('Eng yuqori unvondasiz!')}
+                {level.next ? t("«{level}» unvonigacha yana {n} ta testdan o'ting", { level: t(level.next.name), n: level.next.left }) : t('Eng yuqori unvondasiz!')}
               </div>
             </div>
           </div>

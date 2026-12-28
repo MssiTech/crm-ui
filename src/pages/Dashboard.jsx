@@ -11,6 +11,7 @@ import GivenTaskList from '../components/GivenTaskList'
 import TicketList from '../components/TicketList'
 import { canImportTasks, isAkt } from '../labels'
 import TelegramConnect from '../components/TelegramConnect'
+import QuizCard from '../components/QuizCard'
 import Rating from '../components/Rating'
 import { t } from '../i18n'
 import { NewYearCard } from '../festive'
@@ -104,6 +105,7 @@ export default function Dashboard() {
       </div>
 
       <ExplainBanner />
+      <QuizCard user={user} />
       <NewYearCard user={user} />
 
       <TelegramConnect variant="banner" />

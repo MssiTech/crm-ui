@@ -1,8 +1,7 @@
 // Yangi yil bezagi: 20-dekabrdan 10-yanvargacha o'zi yoqiladi, keyin o'zi o'chadi.
 // Xodim o'chirib qo'yishi mumkin (localStorage: kadr_festive = off); harakatni kamaytirish sozlamasida qor yog'maydi.
 import { useEffect, useRef, useState } from 'react'
-import { Gift, Snowflake, X } from 'lucide-react'
-import { orgName } from './labels'
+import { Snowflake } from 'lucide-react'
 import { t } from './i18n'
 
 const KEY = 'kadr_festive'
@@ -12,11 +11,6 @@ export function inSeason(d = new Date()) {
   const m = d.getMonth() + 1
   const day = d.getDate()
   return (m === 12 && day >= 20) || (m === 1 && day <= 10)
-}
-
-// Qaysi yil yakunlanmoqda: dekabrda — joriy, yanvarda — o'tgan yil
-export function wrapYear(d = new Date()) {
-  return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear()
 }
 
 const readOn = () => {
@@ -273,26 +267,6 @@ const WISHES = [
   "Yaqinlaringiz bilan iliq va shirin bayram o'tkazing ☕",
 ]
 
-const FORTUNES = [
-  "{year}-yilda sizni kutilmagan quvonchli xabar kutmoqda 📬",
-  "Bu yil orzu qilgan sayohatingiz amalga oshadi ✈️",
-  "Yangi yilda sog'lig'ingiz mustahkam, kayfiyatingiz doim a'lo bo'ladi 💪",
-  "Sizni yaxshi do'stlar va iliq suhbatlar kutmoqda ☕",
-  "{year} — oilangiz uchun eng baxtli yil bo'ladi 🏡",
-  "Kutilmagan sovg'a sizni yaqin orada topadi 🎁",
-  "Yangi yilda yangi bilim va yangi marralar sizniki 📚",
-  "Siz yordam bergan bemorlar sizni duo qilib yuradi 💚",
-  "{year}-yilda ko'nglingizdagi eng katta orzu ro'yobga chiqadi ⭐",
-  "Bu yil sizga ko'proq dam olish va xotirjamlik nasib etadi 🌿",
-  "Yangi yilda cho'ntagingiz to'la, dasturxoningiz to'kin bo'ladi 🍊",
-  "Siz kulgan joyda doim bayram bo'ladi — {year} ham shunday o'tadi 😊",
-]
-const pick = (list, not) => {
-  let x
-  do { x = Math.floor(Math.random() * list.length) } while (list.length > 1 && x === not)
-  return x
-}
-
 // Miltillovchi archa (SVG): chiroqlar navbatma-navbat yonadi, tepada yulduz porlaydi
 const TREE_LIGHTS = [
   [60, 52, '#fbbf24'], [48, 66, '#ef4444'], [72, 70, '#38bdf8'],
@@ -328,45 +302,28 @@ export function TwinkleTree() {
   )
 }
 
-// Bosh sahifadagi tabrik: tilak + sovg'a + miltillovchi archa
+// Bosh sahifadagi tabrik: tilak + miltillovchi archa
 export function NewYearCard({ user }) {
   const on = useFestive()
   const [now, setNow] = useState(() => new Date())
   const [wish] = useState(() => WISHES[Math.floor(Math.random() * WISHES.length)])
-  const [open, setOpen] = useState(false)
-  const year = wrapYear(now)
 
   useEffect(() => {
     if (!on) return
     const id = setInterval(() => setNow(new Date()), 30000)
     return () => clearInterval(id)
   }, [on])
-  useEffect(() => {
-    if (!on) return
-    // birinchi kirishda bir marta o'zi ochiladi
-    const seen = `kadr_gift_${year}`
-    try {
-      if (!localStorage.getItem(seen)) { localStorage.setItem(seen, '1'); setOpen(true) }
-    } catch { /* private mode */ }
-  }, [on, year])
-
   if (!on) return null
   const isDec = now.getMonth() === 11
   const name = user.first_name || user.username
   return (
-    <>
-      <div className="ny-card">
-        <div className="ny-body">
-          <h2>{isDec ? t('Yangi yil yaqinlashmoqda, {name}!', { name }) : t('Yangi yil muborak, {name}!', { name })}</h2>
-          <p>{t(wish)}</p>
-          <button type="button" className="btn ny-btn" onClick={() => setOpen(true)}>
-            <Gift /> {t("Sovg'angizni oching")}
-          </button>
-        </div>
-        <div className="ny-tree-wrap"><TwinkleTree /></div>
+    <div className="ny-card">
+      <div className="ny-body">
+        <h2>{isDec ? t('Yangi yil yaqinlashmoqda, {name}!', { name }) : t('Yangi yil muborak, {name}!', { name })}</h2>
+        <p>{t(wish)}</p>
       </div>
-      {open && <GiftModal name={name} year={year + 1} onClose={() => setOpen(false)} />}
-    </>
+      <div className="ny-tree-wrap"><TwinkleTree /></div>
+    </div>
   )
 }
 
@@ -398,68 +355,5 @@ export function Confetti() {
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [])
-  return <canvas ref={ref} className="gift-confetti" aria-hidden="true" />
-}
-
-// Yangi yil sovg'asi: quti → bosilganda ochiladi → tabrik va bashorat
-export function GiftModal({ name, year, onClose }) {
-  const [opened, setOpened] = useState(false)
-  const [burst, setBurst] = useState(0)
-  // har ochilganda yangi bashorat; oldingi safar chiqqani takrorlanmaydi
-  const [f] = useState(() => {
-    let last
-    try { const v = localStorage.getItem('kadr_fortune'); if (v !== null) last = Number(v) } catch { /* private mode */ }
-    const i = pick(FORTUNES, Number.isInteger(last) ? last : undefined)
-    try { localStorage.setItem('kadr_fortune', String(i)) } catch { /* private mode */ }
-    return i
-  })
-
-  useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  const open = () => { setOpened(true); setBurst((b) => b + 1) }
-
-  return (
-    <div className="modal-back yw-back" onMouseDown={onClose}>
-      <div className="yw gift" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t("Yangi yil sovg'asi")}>
-        {burst > 0 && <Confetti key={burst} />}
-        <button type="button" className="yw-close" onClick={onClose} aria-label={t('Yopish')}><X /></button>
-        {!opened ? (
-          <div className="yw-slide">
-            <button type="button" className="gift-box" onClick={open} aria-label={t('Ochish')}>🎁</button>
-            <h2>{t("{name}, sizga Yangi yil sovg'asi bor!", { name })}</h2>
-            <p>{t('Qutini bosing va oching')}</p>
-            <button type="button" className="btn yw-next" onClick={open}><Gift /> {t('Ochish')}</button>
-          </div>
-        ) : (
-          <div className="yw-slide">
-            <div className="yw-emoji">🎄</div>
-            {new Date().getMonth() === 11 ? (
-              // bayramgacha — «muborak» emas, bayram oldi tabrigi
-              <>
-                <h2>{t('Kirib kelayotgan Yangi yil bilan, {name}!', { name })}</h2>
-                <p>{t("Yangi yil arafasida sizga va oilangizga sog'lik, baxt va omad tilaymiz. Bir yil davomidagi mehnatingiz uchun katta rahmat!")}</p>
-              </>
-            ) : (
-              <>
-                <h2>{t('Yangi yil muborak, {name}!', { name })}</h2>
-                <p>{t("Kirib kelgan yil sizga va oilangizga sog'lik, baxt va omad olib kelsin. Mehnatingiz uchun katta rahmat!")}</p>
-              </>
-            )}
-            <div className="gift-fortune">
-              <span className="yw-label">{t('Sizning {year}-yil bashoratingiz', { year })}</span>
-              <b key={f}>{t(FORTUNES[f], { year })}</b>
-            </div>
-            <div className="gift-from">— {t('{org} jamoasi', { org: orgName() })}</div>
-            <div className="gift-actions">
-              <button type="button" className="btn yw-next" onClick={onClose}>{t('Rahmat!')} 🎉</button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  )
+  return <canvas ref={ref} className="confetti" aria-hidden="true" />
 }

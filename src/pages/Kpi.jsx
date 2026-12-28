@@ -86,7 +86,7 @@ function Summary({ row, own }) {
     <div className="import-sum">
       <span className={`pill ${tone(row.kpi)}`}>KPI: {row.kpi ?? '—'}{row.kpi != null && '%'} {row.grade && `· ${t(row.grade)}`}</span>
       {row.bonus != null && <span className={`pill ${tone(row.kpi)}`}>{own ? t('Oylik ball') : t('Oylik ustama')}: <b>{row.bonus}%</b></span>}
-      {row.quiz && <span className={`pill ${row.quiz.add ? 'green' : 'gray'}`}>{t("Test qo'shimchasi")}: <b>+{row.quiz.add}%</b> ({t("o'tilgan testlar {n}%", { n: row.quiz.percent })})</span>}
+      {row.quiz && <span className={`pill ${row.quiz.add ? 'green' : 'gray'}`}>{t("Test qo'shimchasi")}: <b>+{row.quiz.add}%</b>{row.quiz.percent != null && ` (${t("o'tilgan testlar {n}%", { n: row.quiz.percent })})`}</span>}
       <span className="pill green">{t("O'z vaqtida:")} {row.vaqtida}</span>
       <span className="pill amber">{t('Kechikib:')} {row.kech}</span>
       <span className="pill red">{t('Bajarilmagan:')} {row.bajarilmagan}</span>

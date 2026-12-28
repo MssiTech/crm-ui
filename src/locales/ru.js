@@ -1056,7 +1056,7 @@ export default {
   "test +{n}%": "тест +{n}%",
   "KPI testlari": "Тесты для KPI",
   "o'tilgan testlar {n}%": "пройдено тестов {n}%",
-  "Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. Ulardan 2 tasi KPI ga ta'sir qiladi. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.": "4 теста в день: 2 утром и 2 после обеда. На KPI влияют 2 из них. Чтобы пройти тест, ответьте правильно хотя бы на 4 из 5 вопросов.",
+  "Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.": "4 теста в день: 2 утром и 2 после обеда. Чтобы пройти тест, ответьте правильно хотя бы на 4 из 5 вопросов.",
   "Oylik KPI ga kundalik test 10% gacha qo'shadi: KPI kamida 70% va o'tilgan testlar kamida 60% bo'lsa.": "Ежедневный тест добавляет к месячному KPI до 10%, если KPI не ниже 70% и пройдено не меньше 60% тестов.",
   "O'tdingiz": "Пройден",
   "O'tmadingiz": "Не пройден",

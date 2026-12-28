@@ -1056,7 +1056,7 @@ export default {
   "test +{n}%": "тест +{n}%",
   "KPI testlari": "KPI тестлари",
   "o'tilgan testlar {n}%": "ўтилган тестлар {n}%",
-  "Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. Ulardan 2 tasi KPI ga ta'sir qiladi. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.": "Кунига 4 та тест: эрталаб 2 та, тушликдан кейин 2 та. Улардан 2 таси KPI га таъсир қилади. Ўтиш учун 5 та саволдан камида 4 тасига тўғри жавоб беринг.",
+  "Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.": "Кунига 4 та тест: эрталаб 2 та, тушликдан кейин 2 та. Ўтиш учун 5 та саволдан камида 4 тасига тўғри жавоб беринг.",
   "Oylik KPI ga kundalik test 10% gacha qo'shadi: KPI kamida 70% va o'tilgan testlar kamida 60% bo'lsa.": "Ойлик KPI га кундалик тест 10% гача қўшади: KPI камида 70% ва ўтилган тестлар камида 60% бўлса.",
   "O'tdingiz": "Ўтдингиз",
   "O'tmadingiz": "Ўтмадингиз",

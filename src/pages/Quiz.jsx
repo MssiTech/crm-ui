@@ -302,7 +302,7 @@ export default function Quiz() {
       <div className="page-head">
         <div>
           <h1>{t('Kundalik test')}</h1>
-          <div className="sub">{t("Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. Ulardan 2 tasi KPI ga ta'sir qiladi. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.")}</div>
+          <div className="sub">{t("Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.")}</div>
         </div>
         {d?.can_import && <button className="btn primary" onClick={() => setImporting(true)}><FileSpreadsheet /> {t('Test import')}</button>}
       </div>

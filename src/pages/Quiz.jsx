@@ -9,8 +9,8 @@ import { getLang, t } from '../i18n'
 
 const DONE = { passed: ['green', "O'tdingiz"], failed: ['red', "O'tmadingiz"], missed: ['gray', 'Topshirilmagan'] }
 
-// Shu oyda o'tilgan testlar soniga qarab unvon
-const LEVELS = [[0, '🌱', 'Yangi boshlovchi'], [3, '🔎', 'Izlanuvchi'], [10, '📚', 'Bilimdon'], [20, '🏅', 'Usta'], [32, '👑', 'Donishmand']]
+// Shu oyda o'tilgan testlar soniga qarab unvon (kuniga 4 ta test)
+const LEVELS = [[0, '🌱', 'Yangi boshlovchi'], [5, '🔎', 'Izlanuvchi'], [20, '📚', 'Bilimdon'], [40, '🏅', 'Usta'], [64, '👑', 'Donishmand']]
 const PRAISE = ["Barakalla!", "Zo'r!", "Qoyil!", "Aniq nishonga!", "Ajoyib!", "Mana bu bilim!"]
 const CHEER = ["Hechqisi yo'q, endi bilib oldingiz!", "Yaqin edingiz!", "Keyingisi albatta to'g'ri bo'ladi!"]
 const FINAL = ["Bugun omad charchagan ekan. Keyingi testda qaytaradi!", "Boshlanishi bor. Keyingi safar ko'proq bo'ladi!", "Yo'lning yarmidasiz, davom eting!",
@@ -125,7 +125,7 @@ function Player({ session, seconds, onExit }) {
             </span>
             <Timer left={left} seconds={seconds} stopped={!!res} />
           </div>
-          {q.graded && q.topic && <span className="quiz-topic">{q.topic}</span>}
+          {q.topic && <span className="quiz-topic">{q.topic}</span>}
           <h2 className="quiz-text">{q.text}</h2>
         </div>
         <div className="quiz-body">
@@ -147,7 +147,7 @@ function Player({ session, seconds, onExit }) {
               <Alert kind={res.correct ? 'success' : 'warning'}>
                 <b>{res.correct ? t(PRAISE[q.order % PRAISE.length]) : <>{res.choice == null ? t('Vaqt tugadi') : t("Noto'g'ri")}. {t(CHEER[q.order % CHEER.length])}</>}</b>
                 {res.explanation && <div>{res.explanation}</div>}
-                {q.graded && res.source && <small className="muted">{t('Manba')}: {res.source}</small>}
+                {res.source && <small className="muted">{t('Manba')}: {res.source}</small>}
               </Alert>
               <button className="btn primary quiz-go" ref={showNext} disabled={busy} onClick={next}>
                 {res.finished ? t("Natijani ko'rish") : t('Keyingi savol')} {busy ? <LoaderCircle className="spin" /> : <ArrowRight />}
@@ -184,7 +184,7 @@ function Results() {
       </div>
       <div className="card table-wrap" style={{ padding: 0 }}>
         <table className="responsive">
-          <thead><tr><th>{t('Xodim')}</th><th>{t("Bo'lim")}</th><th>{t('Topshirdi')}</th><th>{t("O'tdi")}</th><th>{t("To'g'ri javoblar")}</th></tr></thead>
+          <thead><tr><th>{t('Xodim')}</th><th>{t("Bo'lim")}</th><th>{t('Topshirdi')}</th><th>{t("O'tdi")}</th><th>{t("To'g'ri javoblar")}</th><th>{t('KPI testlari')}</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
@@ -193,6 +193,66 @@ function Results() {
                 <td data-label={t('Topshirdi')}>{r.taken}</td>
                 <td data-label={t("O'tdi")}>{r.passed}</td>
                 <td data-label={t("To'g'ri javoblar")}>{r.percent == null ? '—' : `${r.percent}%`}</td>
+                <td data-label={t('KPI testlari')}><b className={r.kpi_percent >= 60 ? 'text-success' : ''}>{r.kpi_percent == null ? '—' : `${r.kpi_percent}%`}</b></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {!rows.length && <Empty title={t('Hech kim topilmadi')} />}
+      </div>
+    </div>
+  )
+}
+
+// Kadr va Admin: oyda ishlangan kunlar. KPI qo'shimchasi shu kunlardagi testlardan hisoblanadi
+function WorkDays() {
+  const [month, setMonth] = useState('')
+  const [d, setD] = useState(null)
+  const [edits, setEdits] = useState({})
+  const [search, setSearch] = useState('')
+  const [state, setState] = useState('')
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let alive = true
+    setEdits({}); setState(''); setError('')
+    get(`/quiz/workdays/${qs({ month })}`).then((r) => alive && setD(r)).catch((e) => alive && setError(e.message))
+    return () => { alive = false }
+  }, [month])
+  if (!d) return error ? <Alert kind="error">{error}</Alert> : <Skeletons n={4} />
+  const save = async () => {
+    setState('busy'); setError('')
+    try {
+      const days = Object.fromEntries(Object.entries(edits).map(([id, v]) => [id, v === '' ? null : Number(v)]))
+      setD(await post('/quiz/workdays/', { month: d.month, days }))
+      setEdits({}); setState('saved')
+    } catch (e) { setError(e.message); setState('') }
+  }
+  const bad = Object.values(edits).some((v) => v !== '' && !(/^\d+$/.test(v) && Number(v) <= d.limit))
+  const s = search.trim().toLowerCase()
+  const rows = d.rows.filter((r) => !s || `${r.full_name} ${r.department}`.toLowerCase().includes(s))
+  return (
+    <div className="stack">
+      <p className="muted" style={{ margin: 0 }}>{t("Xodim oyda necha kun ishlaganini kiriting. Bo'sh qolsa, dushanba–juma kunlari hisoblanadi.")}</p>
+      <div className="quiz-filters">
+        <input type="month" aria-label={t('Oy')} value={d.month} disabled={state === 'busy'} onChange={(e) => e.target.value && setMonth(e.target.value)} />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Xodim yoki bo'lim…")} />
+        <button className="btn primary" disabled={bad || state === 'busy' || !Object.keys(edits).length} onClick={save}>{t('Saqlash')}</button>
+      </div>
+      {error && <Alert kind="error">{error}</Alert>}
+      {bad && <Alert kind="warning">{t('Kun soni 0 dan {n} gacha butun son bo\'lsin.', { n: d.limit })}</Alert>}
+      {state === 'saved' && <Alert kind="success">{t('Saqlandi')}</Alert>}
+      <div className="card table-wrap" style={{ padding: 0 }}>
+        <table className="responsive">
+          <thead><tr><th>{t('Xodim')}</th><th>{t("Bo'lim")}</th><th>{t('Ishlagan kunlari')}</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="primary-cell"><b>{r.full_name}</b><div className="muted small">{r.role_display}</div></td>
+                <td data-label={t("Bo'lim")}>{r.department || '—'}</td>
+                <td data-label={t('Ishlagan kunlari')}>
+                  <input type="number" min="0" max={d.limit} style={{ width: 90 }} aria-label={`${r.full_name}: ${t('Ishlagan kunlari')}`}
+                    value={edits[r.id] ?? r.days ?? ''} onChange={(e) => { setState(''); setEdits({ ...edits, [r.id]: e.target.value }) }} />
+                </td>
               </tr>
             ))}
           </tbody>
@@ -242,20 +302,22 @@ export default function Quiz() {
       <div className="page-head">
         <div>
           <h1>{t('Kundalik test')}</h1>
-          <div className="sub">{t("Har testda 6 ta savol bor, birinchi 5 tasi baholanadi. O'tish uchun shulardan kamida 4 tasiga to'g'ri javob bering.")}</div>
+          <div className="sub">{t("Kuniga 4 ta test: ertalab 2 ta, tushlikdan keyin 2 ta. Ulardan 2 tasi KPI ga ta'sir qiladi. O'tish uchun 5 ta savoldan kamida 4 tasiga to'g'ri javob bering.")}</div>
         </div>
         {d?.can_import && <button className="btn primary" onClick={() => setImporting(true)}><FileSpreadsheet /> {t('Test import')}</button>}
       </div>
       {error && <Alert kind="error" style={{ marginBottom: 16 }}>{error}</Alert>}
-      {d?.can_view_results && (
+      {(d?.can_view_results || d?.can_edit_days) && (
         <div className="tabs">
           <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>{t('Mening testlarim')}</button>
-          <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>{t('Xodimlar natijalari')}</button>
+          {d.can_view_results && <button className={tab === 'results' ? 'active' : ''} onClick={() => setTab('results')}>{t('Xodimlar natijalari')}</button>}
+          {d.can_edit_days && <button className={tab === 'days' ? 'active' : ''} onClick={() => setTab('days')}>{t('Ishlangan kunlar')}</button>}
         </div>
       )}
       {importing && <QuizImport onClose={() => setImporting(false)} onDone={load} />}
       {!d && !error && <Skeletons n={2} />}
       {d && tab === 'results' && <Results />}
+      {d && tab === 'days' && <WorkDays />}
       {d && tab === 'mine' && (
         <div className="stack">
           <div className="card quiz-level">
@@ -302,7 +364,7 @@ export default function Quiz() {
             <div className="card stack">
               <h2 style={{ margin: 0 }}>{t('Bugungi natijalar')}</h2>
               {d.sessions.map((s, i) => DONE[s.state] && (
-                <div key={s.session} className="quiz-top">
+                <div key={i} className="quiz-top">
                   <span>{t('{n}-test', { n: i + 1 })}{s.state !== 'missed' && <b> — {s.score} / {s.total}</b>}</span>
                   <span className={`pill ${DONE[s.state][0]}`}>{t(DONE[s.state][1])}</span>
                 </div>

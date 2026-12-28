@@ -86,6 +86,7 @@ function Summary({ row, own }) {
     <div className="import-sum">
       <span className={`pill ${tone(row.kpi)}`}>KPI: {row.kpi ?? '—'}{row.kpi != null && '%'} {row.grade && `· ${t(row.grade)}`}</span>
       {row.bonus != null && <span className={`pill ${tone(row.kpi)}`}>{own ? t('Oylik ball') : t('Oylik ustama')}: <b>{row.bonus}%</b></span>}
+      {row.quiz && <span className={`pill ${row.quiz.add ? 'green' : 'gray'}`}>{t("Test qo'shimchasi")}: <b>+{row.quiz.add}%</b> ({t("o'tilgan testlar {n}%", { n: row.quiz.percent })})</span>}
       <span className="pill green">{t("O'z vaqtida:")} {row.vaqtida}</span>
       <span className="pill amber">{t('Kechikib:')} {row.kech}</span>
       <span className="pill red">{t('Bajarilmagan:')} {row.bajarilmagan}</span>
@@ -265,7 +266,7 @@ export default function Kpi() {
                         ))}
                         <td data-label="KPI">
                           <KpiBar value={r.kpi} />
-                          {r.grade && <div className="muted small">{t(r.grade)}</div>}
+                          {r.grade && <div className="muted small">{t(r.grade)}{r.quiz?.add > 0 && ` · ${t('test +{n}%', { n: r.quiz.add })}`}</div>}
                         </td>
                         {params.period === 'month' && <td data-label={t('Ustama')}>{r.bonus == null ? '—' : <b>{r.bonus}%</b>}</td>}
                       </tr>
@@ -279,6 +280,7 @@ export default function Kpi() {
           <p className="text-danger small kpi-note">
             <Info size={14} /> {t("Ball hisobot sifatidan — AI bahosi: to'liq va xatosiz — 85–100, xatolar bor — 70–84, qisman yoki xatolar ko'p — 50–69, bo'sh, boshqa ish yoki nusxa — 0–49. Kech yuborilgan — AI bali × 0,6; har bir qaytarish −10; muddati o'tib bajarilmagan — 0. Rahbarning qabul qilishi ballga ta'sir qilmaydi. Baho: 85–100% — a'lo, 70–85% — yaxshi, 50–70% — qoniqarli, 50% dan past — qoniqarsiz.")}
             {' '}{leader ? t("Oylik ustama: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.") : t("Oylik ball: a'lo — 100%, yaxshi — 50%, qoniqarli — 30%.")}
+            {' '}{t("Oylik KPI ga kundalik test 10% gacha qo'shadi: KPI kamida 70% va o'tilgan testlar kamida 60% bo'lsa.")}
           </p>
         </>
       )}

@@ -20,7 +20,7 @@ export default function QuizImport({ onClose, onDone }) {
     if (!list.length) return
     setBusy(true)
     try {
-      const d = await upload('/quiz/import/', { file: list[0], confirm })
+      const d = await upload('/quiz/import/', { file: list, confirm })
       setInfo(d)
       if (d.saved) onDone()
     } catch (e) { setError(e.message) } finally { setBusy(false) }
@@ -39,12 +39,12 @@ export default function QuizImport({ onClose, onDone }) {
   return (
     <Modal title={t('Test import')} icon={FileSpreadsheet} onClose={onClose} width={560}>
       <div className="stack">
-        <p className="muted">{t("Savollar yozilgan Excel (.xlsx) faylni tanlang. Avval tekshiramiz, tasdiqlaganingizdan keyin saqlaymiz.")}</p>
+        <p className="muted">{t("Savollar va ball jadvali Excel (.xlsx) fayllarini tanlang. Avval tekshiramiz, tasdiqlaganingizdan keyin saqlaymiz.")}</p>
         <button type="button" className="btn soft sm" style={{ justifySelf: 'start', alignSelf: 'flex-start' }}
           onClick={() => download('/quiz/export/', 'test_savollari.xlsx').catch((e) => setError(e.message))}>
           <Download /> {t('Hozirgi savollarni Excelda yuklab olish')}
         </button>
-        <FilePicker files={files} onChange={(l) => send(l)} accept=".xlsx" multiple={false} label={t('Excel fayl tanlash')} />
+        <FilePicker files={files} onChange={(l) => send(l)} accept=".xlsx" label={t('Excel fayl tanlash')} />
         {busy && <div className="muted"><LoaderCircle className="spin" size={16} /> {t('Yuklanmoqda…')}</div>}
         {error && <Alert kind="error">{error}</Alert>}
         {info?.error_count > 0 && (
@@ -56,9 +56,10 @@ export default function QuizImport({ onClose, onDone }) {
         {info && !info.error_count && (
           <>
             <Alert kind="info">
-              <b>{t('{n} ta savol: {graded} ta bilim, {jokes} ta hazil. Yangisi: {fresh} ta.', { n: info.questions, graded: info.graded, jokes: info.questions - info.graded, fresh: info.new })}</b>
+              <b>{t('{n} ta bilim savoli, {graded} tasi baholanadi. Hazil savollari: {jokes} ta. Yangisi: {fresh} ta.', { n: info.knowledge, graded: info.graded, jokes: info.jokes, fresh: info.new })}</b>
               <div className="small">{info.topics.map((x) => `${x.name} — ${x.count}`).join(' · ')}</div>
             </Alert>
+            {info.jokes_kept && <Alert kind="info">{t("Faylda hazil savoli yo'q, hozirgi hazillar qoladi.")}</Alert>}
             {info.current > 0 && (
               <Alert kind="warning">{t('Hozirgi {old} ta savol fayldagi {n} ta savolga almashadi. Xodimlar natijalari saqlanadi.', { old: info.current, n: info.questions })}</Alert>
             )}

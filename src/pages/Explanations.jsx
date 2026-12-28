@@ -2,21 +2,23 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   CheckCheck, ChevronLeft, ChevronRight, CircleCheck, Clock, Download, Eye, FileWarning, Inbox, LoaderCircle,
-  MailOpen, Paperclip, Search, Send, TriangleAlert, User,
+  MailOpen, Paperclip, Search, Send, TriangleAlert, Undo2, User,
 } from 'lucide-react'
-import { download, get, qs, upload } from '../api'
+import { download, get, post, qs } from '../api'
 import { useAuth } from '../auth'
+import LetterSheet from '../components/LetterSheet'
 import Pager from '../components/Pager'
 import { Alert, Empty, Skeletons } from '../components/ui'
 import { fmtDateTime } from '../labels'
-import { ReportFile, ReportFileRules } from './TaskDetail'
 import { t } from '../i18n'
 import { warnLabel, warnLaw } from '../components/ReturnWarn'
 
 const STATE = {
   pending: ['red', Clock, 'Yozilmagan'],
   submitted: ['amber', MailOpen, 'Yangi xat'],
-  seen: ['green', CheckCheck, "O'qilgan"],
+  seen: ['amber', CheckCheck, "O'qilgan"],
+  accepted: ['green', CircleCheck, 'Qabul qilingan'],
+  returned: ['red', Undo2, 'Qaytarilgan'],
 }
 function LevelPill({ e }) {
   if (e.reason !== 'return' || !e.level) return null
@@ -25,7 +27,7 @@ function LevelPill({ e }) {
 function StatePill({ e }) {
   const [tone, Icon, label] = STATE[e.state]
   // xodimga «yangi xat/o'qilgan» o'rniga — «yuborilgan»
-  const text = e.mine && e.state !== 'pending' ? t('Yuborilgan') : t(label)
+  const text = e.mine && ['submitted', 'seen'].includes(e.state) ? t('Yuborilgan') : t(label)
   return <span className={`pill ${tone}`}><Icon size={12} /> {text}</span>
 }
 
@@ -67,7 +69,7 @@ export default function Explanations({ personal = false }) {
     ...(leader ? [['given', t("Men so'ragan"), Send, c.given_new]] : []),
   ]
   const states = box === 'given'
-    ? [['', t('Hammasi')], ['submitted', t('Yangi xatlar'), c.given_new, true], ['pending', t('Yozilmagan'), c.given_pending], ['seen', t("O'qilgan"), c.given_seen]]
+    ? [['', t('Hammasi')], ['submitted', t('Qaror kutayotgan'), c.given_new, true], ['pending', t('Yozilmagan'), c.given_pending], ['accepted', t('Qabul qilingan'), c.given_accepted]]
     : [['', t('Hammasi')], ['pending', t('Yozishim kerak'), c.mine_pending, true], ['done', t('Yuborilgan'), c.mine_done]]
   const pages = data ? Math.max(1, Math.ceil(data.count / 20)) : 1
 
@@ -129,7 +131,8 @@ export default function Explanations({ personal = false }) {
                   {e.submitted_at && <span><Send size={12} /> {t('Yuborildi')}: {fmtDateTime(e.submitted_at)}</span>}
                   {e.file_name && <span><Paperclip size={12} /> {e.file_name}</span>}
                 </div>
-                {e.text && <div className="exp-snippet">{e.text}</div>}
+                {e.state === 'returned' ? <div className="exp-snippet text-danger">{t('Qaytarish sababi')}: {e.return_comment}</div>
+                  : e.text && <div className="exp-snippet">{e.text}</div>}
               </div>
               <ChevronRight className="muted" />
             </Link>
@@ -141,6 +144,13 @@ export default function Explanations({ personal = false }) {
   )
 }
 
+// Qoralama: sahifa yopilib qolsa ham yozilgan matn yo'qolmasin (yuborilgach o'chadi)
+const draftKey = (id) => `kadr_letter_${id}`
+const draft = {
+  get: (id) => { try { return localStorage.getItem(draftKey(id)) || '' } catch { return '' } },
+  set: (id, v) => { try { v ? localStorage.setItem(draftKey(id), v) : localStorage.removeItem(draftKey(id)) } catch { /* private mode */ } },
+}
+
 // Bitta xat: xodim yozadi va yuboradi; rahbar o'qiydi (ochilganda «o'qilgan» bo'ladi)
 export function ExplanationDetail() {
   const { user } = useAuth()
@@ -148,31 +158,48 @@ export function ExplanationDetail() {
   const nav = useNavigate()
   const [e, setE] = useState(null)
   const [error, setError] = useState('')
-  const [text, setText] = useState('')
-  const [files, setFiles] = useState([])
-  const [fileErr, setFileErr] = useState('')
+  const [text, setText] = useState(() => draft.get(id))
   const [busy, setBusy] = useState(false)
   const [sent, setSent] = useState(false)
+  const [returning, setReturning] = useState(false)
+  const [reason, setReason] = useState('')
 
   const load = useCallback(() => {
-    get(`/explanations/${id}/`).then((d) => { setE(d); window.dispatchEvent(new Event('notifications-changed')) })
-      .catch((err) => setError(err.status === 404 ? t('Tushuntirish xati topilmadi.') : err.message))
+    get(`/explanations/${id}/`).then((d) => {
+      setE(d)
+      if (d.mine && d.state === 'returned') setText((cur) => cur || d.text) // qaytarilgan xat — oldingi matnni tuzatadi
+      window.dispatchEvent(new Event('notifications-changed'))
+    }).catch((err) => setError(err.status === 404 ? t('Tushuntirish xati topilmadi.') : err.message))
   }, [id])
   useEffect(load, [load])
 
   if (error && !e) return <Alert kind="error">{error}</Alert>
   if (!e) return <Skeletons n={3} />
 
-  const canWrite = e.mine && e.state === 'pending'
+  const write = (v) => { setText(v); draft.set(id, v) }
+  const waiting = e.state === 'pending' || e.state === 'returned' // xodim yozishi kerak
+  const canWrite = e.mine && waiting
+  const canDecide = !e.mine && ['submitted', 'seen'].includes(e.state)
+  const decide = async (action) => {
+    if (action === 'return' && !reason.trim()) return setError(t('Qaytarish sababini yozing.'))
+    setBusy(true)
+    setError('')
+    try {
+      setE(await post(`/explanations/${e.id}/${action}/`, action === 'return' ? { comment: reason.trim() } : {}))
+      setReturning(false)
+      setReason('')
+      window.dispatchEvent(new Event('notifications-changed'))
+    } catch (err) { setError(err.message) } finally { setBusy(false) }
+  }
   const submit = async (ev) => {
     ev.preventDefault()
     const fail = (m) => { setError(m); window.scrollTo({ top: 0, behavior: 'smooth' }) }
     if (text.trim().length < 10) return fail(t('Tushuntirish xati matnini yozing (kamida 10 ta belgi).'))
-    if (!files.length) return fail(t("Yozilgan tushuntirish xatini fayl qilib yuklang (imzolangan xatning skani yoki rasmi)."))
     setBusy(true)
     setError('')
     try {
-      setE(await upload(`/explanations/${e.id}/submit/`, { text: text.trim(), file: files[0] }))
+      setE(await post(`/explanations/${e.id}/submit/`, { text: text.trim() }))
+      draft.set(id, '')
       setSent(true)
       window.dispatchEvent(new Event('notifications-changed'))
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -186,20 +213,20 @@ export function ExplanationDetail() {
 
   return (
     <>
-      <button type="button" className="back-link" onClick={() => nav(-1)}><ChevronLeft /> {e.mine && !(user.can_assign_tasks || user.role === 'admin') ? t('Ogohlantirishlarim') : t('Tushuntirish xatlari')}</button>
-      <div className="detail-head">
+      <button type="button" className="back-link no-print" onClick={() => nav(-1)}><ChevronLeft /> {e.mine && !(user.can_assign_tasks || user.role === 'admin') ? t('Ogohlantirishlarim') : t('Tushuntirish xatlari')}</button>
+      <div className="detail-head no-print">
         <div>
           <h1>{e.mine ? t('Tushuntirish xati') : t('{name} — tushuntirish xati', { name: e.employee_name })}</h1>
           <div className="row"><LevelPill e={e} /><StatePill e={e} /></div>
         </div>
       </div>
-      {sent && <Alert kind="success" style={{ marginBottom: 16 }}>{t('Tushuntirish xatingiz rahbarga yuborildi.')}</Alert>}
-      {error && <Alert kind="error" style={{ marginBottom: 16 }}>{error}</Alert>}
+      {sent && <div className="no-print"><Alert kind="success" style={{ marginBottom: 16 }}>{t('Tushuntirish xatingiz rahbarga yuborildi.')}</Alert></div>}
+      {error && !returning && <div className="no-print"><Alert kind="error" style={{ marginBottom: 16 }}>{error}</Alert></div>}
 
       <div className="detail-grid">
         <div className="stack">
           {e.reason === 'return' && (
-            <div className="explain-alert">
+            <div className="explain-alert no-print">
               <TriangleAlert />
               <div>
                 <b>{t('Ogohlantirish: {label}', { label: warnLabel(e.level) })}</b>
@@ -208,23 +235,23 @@ export function ExplanationDetail() {
               </div>
             </div>
           )}
-          {canWrite ? (
-            <form className="card stack" onSubmit={submit}>
-              <h2><FileWarning size={19} /> {t('Tushuntirish xatini yozing')}</h2>
-              <p className="muted small">{e.reason === 'return' ? t("Hisobotingiz nima sababdan qayta-qayta qaytarilganini va kamchiliklarni qachon tuzatishingizni yozing. Xat rahbarga sayt va Telegram orqali boradi. Yuborilgach o'zgartirib bo'lmaydi.") : t("Topshiriq nima sababdan muddatida bajarilmaganini yozing. Xat rahbarga sayt va Telegram orqali boradi. Yuborilgach o'zgartirib bo'lmaydi.")}</p>
-              <label className="field">
-                <span>{t('Xat matni')}</span>
-                <textarea rows={8} maxLength={5000} value={text} onChange={(x) => setText(x.target.value)}
-                  placeholder={t("Masalan: Bo'limda bemorlar soni ko'p bo'lgani sababli hisobotni o'z vaqtida tayyorlay olmadim. Ertaga soat 12:00 gacha topshiraman.")} />
-              </label>
-              <div className="field">
-                <span>{t('Yozilgan xat fayli')} <span className="text-danger">*</span></span>
-                <div className="muted small" style={{ marginBottom: 6 }}>{t("Qo'lda yozilgan va imzolangan xatning skani yoki rasmi (PDF, JPG, PNG, Word).")}</div>
-                <ReportFile files={files} onChange={(f) => { setFiles(f); setError('') }} onError={setFileErr} label={t('Xat faylini yuklash')} />
+          {e.return_comment && !e.accepted_at && (
+            <div className="explain-alert no-print">
+              <Undo2 />
+              <div>
+                <b>{e.state !== 'returned' ? t('Xat avval qaytarilgan') : e.mine ? t('Rahbar xatingizni qaytardi') : t('Xat xodimga qaytarildi')}</b>
+                <div>{t('Qaytarish sababi')}: {e.return_comment}</div>
+                {canWrite && <div className="explain-note">{t('Xatni tuzatib, qayta yuboring.')}</div>}
               </div>
-              {fileErr && <Alert kind="error">{fileErr}</Alert>}
-              <ReportFileRules />
-              <div className="row" style={{ justifyContent: 'flex-end' }}>
+            </div>
+          )}
+          {canWrite ? (
+            <form className="card stack wl-card" onSubmit={submit}>
+              <h2 className="no-print"><FileWarning size={19} /> {t('Tushuntirish xatini yozing')}</h2>
+              <p className="muted small no-print">{e.reason === 'return' ? t("Hisobotingiz nima sababdan qayta-qayta qaytarilganini va kamchiliklarni qachon tuzatishingizni yozing. Xat rahbarga sayt va Telegram orqali boradi. Yuborilgach, rahbar qaytarmasa, o'zgartirib bo'lmaydi.") : t("Topshiriq nima sababdan muddatida bajarilmaganini yozing. Xat rahbarga sayt va Telegram orqali boradi. Yuborilgach, rahbar qaytarmasa, o'zgartirib bo'lmaydi.")}</p>
+              <LetterSheet id={e.id} letter={e.letter} text={text} onChange={write} maxLength={5000}
+                placeholder={t("Masalan: Bo'limda bemorlar soni ko'p bo'lgani sababli hisobotni o'z vaqtida tayyorlay olmadim. Ertaga soat 12:00 gacha topshiraman.")} />
+              <div className="row no-print" style={{ justifyContent: 'flex-end' }}>
                 <button className="btn danger" disabled={busy}>{busy ? <LoaderCircle className="spin" /> : <Send />} {t('Rahbarga yuborish')}</button>
               </div>
             </form>
@@ -234,15 +261,33 @@ export function ExplanationDetail() {
               <p className="muted">{t("{name} tushuntirish xatini yuborgach, shu yerda ko'rinadi va sizga xabar keladi.", { name: e.employee_name })}</p>
             </div>
           ) : (
-            <div className="card">
-              <h2><MailOpen size={19} /> {t('Xat matni')}</h2>
-              <div className="reason exp-text">{e.text}</div>
-              {e.file_url && <FileLink url={e.file_url} name={e.file_name} />}
+            <div className="card stack wl-card">
+              <LetterSheet id={e.id} letter={e.letter} text={e.text} />
+              {canDecide && (returning ? (
+                <div className="stack no-print">
+                  <label className="field">
+                    <span>{t('Qaytarish sababi')} <span className="text-danger">*</span></span>
+                    <textarea rows={3} maxLength={500} autoFocus value={reason} onChange={(x) => { setReason(x.target.value); setError('') }}
+                      placeholder={t('Masalan: Sababi aniq emas, topshiriqni qaysi kuni topshirishingizni yozing.')} />
+                  </label>
+                  {error && <Alert kind="error">{error}</Alert>}
+                  <div className="row" style={{ justifyContent: 'flex-end' }}>
+                    <button type="button" className="btn ghost" disabled={busy} onClick={() => { setReturning(false); setError('') }}>{t('Bekor qilish')}</button>
+                    <button type="button" className="btn danger" disabled={busy} onClick={() => decide('return')}>{busy ? <LoaderCircle className="spin" /> : <Undo2 />} {t('Xodimga qaytarish')}</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="row no-print" style={{ justifyContent: 'flex-end' }}>
+                  <button type="button" className="btn danger-outline" disabled={busy} onClick={() => { setReturning(true); setError('') }}><Undo2 /> {t('Orqaga qaytarish')}</button>
+                  <button type="button" className="btn" disabled={busy} onClick={() => decide('accept')}>{busy ? <LoaderCircle className="spin" /> : <CircleCheck />} {t('Qabul qilish')}</button>
+                </div>
+              ))}
+              {e.file_url && <div className="no-print"><FileLink url={e.file_url} name={e.file_name} /></div>}
             </div>
           )}
         </div>
 
-        <div className="stack">
+        <div className="stack no-print">
           <div className="card">
             <h2><Eye size={19} /> {t("Ma'lumot")}</h2>
             <dl className="info-list">
@@ -250,6 +295,8 @@ export function ExplanationDetail() {
               <div><dt>{t("So'radi")}</dt><dd>{e.requested_by_name}</dd></div>
               <div><dt>{t("So'ralgan vaqt")}</dt><dd>{fmtDateTime(e.created_at)}</dd></div>
               {e.submitted_at && <div><dt>{t('Yuborilgan')}</dt><dd>{fmtDateTime(e.submitted_at)}</dd></div>}
+              {e.accepted_at && <div><dt>{t('Qabul qilingan')}</dt><dd>{fmtDateTime(e.accepted_at)}</dd></div>}
+              {e.returned_at && <div><dt>{t('Qaytarilgan')}</dt><dd>{fmtDateTime(e.returned_at)}</dd></div>}
               {e.seen_at && !e.mine && <div><dt>{t("O'qilgan")}</dt><dd>{fmtDateTime(e.seen_at)}</dd></div>}
             </dl>
             {e.comment && <div className="explain-note" style={{ marginTop: 10 }}>{e.reason === 'return' ? t('Qaytarish sababi') : t('Rahbar izohi')}: {e.comment}</div>}
@@ -309,8 +356,8 @@ export function ExplainBanner() {
         <Link to="/tushuntirish-xatlari?box=given&state=submitted" className="explain-alert explain-link amber">
           <MailOpen />
           <div>
-            <b>{t('{n} ta yangi tushuntirish xati keldi', { n: c.given_new })}</b>
-            <div>{t("Xodimlar yuborgan tushuntirish xatlarini o'qing.")}</div>
+            <b>{t('{n} ta tushuntirish xati qaroringizni kutyapti', { n: c.given_new })}</b>
+            <div>{t("Xatlarni o'qib, qabul qiling yoki sababini yozib qaytaring.")}</div>
           </div>
           <ChevronRight />
         </Link>

@@ -70,7 +70,7 @@ export default function QuizCard({ user }) {
   const count = d.sessions.filter((s) => s.state === 'open' || s.state === 'in_progress').length
   const left = minutesLeft(active.end)
   const level = quizLevel(d.month.passed)
-  const name = user.first_name || user.username
+  const name = user.display_name || user.username
   return (
     <section className={`quiz-start quiz-home ${left > 0 && left <= HOT_MINUTES ? 'hot' : ''}`} aria-label={t('Kundalik test')}>
       <div>

@@ -15,7 +15,7 @@ export default function Departments() {
         { key: 'is_active', label: 'Faol', type: 'checkbox' },
       ]}
       columns={[
-        { key: 'name', label: 'Nomi', primary: true, render: (d) => <b>{d.name}</b> },
+        { key: 'name', label: 'Nomi', primary: true, render: (d) => <b>{d.title || d.name}</b> },
         { key: 'is_active', label: 'Holati', render: (d) => <span className={`tag ${d.is_active ? 'on' : 'off'}`}>{d.is_active ? t('Faol') : t('Nofaol')}</span> },
       ]}
     />

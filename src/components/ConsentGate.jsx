@@ -60,7 +60,7 @@ export default function ConsentGate() {
             <div>
               <h1>{updated ? t('Hujjatlar yangilandi') : t('Tizimdan foydalanishdan oldin')}</h1>
               <p className="muted">
-                {user.first_name || user.username}, {updated
+                {user.display_name || user.username}, {updated
                   ? t('quyidagi hujjat yangilangan. Davom etish uchun yangi matn bilan tanishib, rozilik bering.')
                   : t("iltimos, quyidagi hujjatlar bilan tanishib chiqing va rozilik bering. Bu faqat bir marta so'raladi.")}
               </p>

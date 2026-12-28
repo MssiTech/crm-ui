@@ -258,15 +258,6 @@ export function FestiveLayer() {
   return <><Snow /><Garland /></>
 }
 
-const WISHES = [
-  "Yangi yilda xonadoningizga baraka, qalbingizga xotirjamlik tilaymiz! ✨",
-  "Sog'lik, xotirjamlik va oilangizga baxt tilaymiz ❄️",
-  "Yangi yil eng ezgu orzularingizni ro'yobga chiqarsin 🌟",
-  "Bemorlar sog'ligi yo'lidagi mehnatingiz uchun rahmat! 💚",
-  "Kelayotgan yil quvonchli kunlarga boy bo'lsin 🎄",
-  "Yaqinlaringiz bilan iliq va shirin bayram o'tkazing ☕",
-]
-
 // Miltillovchi archa (SVG): chiroqlar navbatma-navbat yonadi, tepada yulduz porlaydi
 const TREE_LIGHTS = [
   [60, 52, '#fbbf24'], [48, 66, '#ef4444'], [72, 70, '#38bdf8'],
@@ -299,31 +290,6 @@ export function TwinkleTree() {
       <polygon className="ny-star" fill="#fbbf24" stroke="#f59e0b" strokeWidth="1"
         points="60,10 63.5,19.5 73.5,19.8 65.6,26 68.4,35.6 60,30 51.6,35.6 54.4,26 46.5,19.8 56.5,19.5" />
     </svg>
-  )
-}
-
-// Bosh sahifadagi tabrik: tilak + miltillovchi archa
-export function NewYearCard({ user }) {
-  const on = useFestive()
-  const [now, setNow] = useState(() => new Date())
-  const [wish] = useState(() => WISHES[Math.floor(Math.random() * WISHES.length)])
-
-  useEffect(() => {
-    if (!on) return
-    const id = setInterval(() => setNow(new Date()), 30000)
-    return () => clearInterval(id)
-  }, [on])
-  if (!on) return null
-  const isDec = now.getMonth() === 11
-  const name = user.first_name || user.username
-  return (
-    <div className="ny-card">
-      <div className="ny-body">
-        <h2>{isDec ? t('Yangi yil yaqinlashmoqda, {name}!', { name }) : t('Yangi yil muborak, {name}!', { name })}</h2>
-        <p>{t(wish)}</p>
-      </div>
-      <div className="ny-tree-wrap"><TwinkleTree /></div>
-    </div>
   )
 }
 

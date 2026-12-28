@@ -43,7 +43,7 @@ const TITLES = [
 ]
 
 export function Avatar({ user, className = '' }) {
-  const letter = (user.first_name || user.last_name || user.username || '?')[0].toUpperCase()
+  const letter = (user.display_name || user.username || '?')[0].toUpperCase()
   return <div className={`avatar ${className}`}>{letter}</div>
 }
 
@@ -84,12 +84,12 @@ function NewMenu({ user, className = '', children, up }) {
 }
 
 export default function Layout() {
-  const { user, logout } = useAuth()
+  const { user, setUser, logout } = useAuth()
   const { lang } = useLang()
   // Til tanlovini profilga ham saqlash — Telegram bot xabarlari shu tilda keladi
   useEffect(() => {
-    if (user && user.lang !== lang) patch('/auth/me/', { lang }).then((u) => { user.lang = u?.lang ?? lang }).catch(() => {})
-  }, [user, lang])
+    if (user && user.lang !== lang) patch('/auth/me/', { lang }).then((u) => setUser({ ...user, ...u, lang })).catch(() => {})
+  }, [user, lang, setUser])
   const [open, setOpen] = useState(false)
   const [counts, setCounts] = useState({})
   const unread = counts.unread || 0

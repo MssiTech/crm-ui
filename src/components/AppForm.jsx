@@ -23,7 +23,7 @@ function ExtraField({ field, value, onChange, departments }) {
     input = (
       <select value={value} onChange={set} required={required}>
         <option value="">{t("— Bo'limni tanlang —")}</option>
-        {departments.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+        {departments.map((d) => <option key={d.id} value={d.name}>{d.title || d.name}</option>)}
       </select>
     )
   } else {

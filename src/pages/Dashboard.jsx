@@ -14,7 +14,7 @@ import TelegramConnect from '../components/TelegramConnect'
 import QuizCard from '../components/QuizCard'
 import Rating from '../components/Rating'
 import { t } from '../i18n'
-import { NewYearCard } from '../festive'
+import WisdomCard from '../components/WisdomCard'
 import { ExplainBanner } from './Explanations'
 
 function greeting() {
@@ -99,14 +99,14 @@ export default function Dashboard() {
     <>
       <div className="page-head">
         <div>
-          <h1>{greeting()}, {user.first_name || user.username}!</h1>
+          <h1>{greeting()}, {user.display_name || user.username}!</h1>
           <div className="sub">{t('Bugungi ishlaringiz bir qarashda')}</div>
         </div>
       </div>
 
       <ExplainBanner />
       <QuizCard user={user} />
-      <NewYearCard user={user} />
+      <WisdomCard />
 
       <TelegramConnect variant="banner" />
 

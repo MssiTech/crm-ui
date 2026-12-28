@@ -364,7 +364,7 @@ export default function TaskDetail() {
             <small className="muted">{fmtDateTime(explainEv.created_at)}</small>
             {a.explanation && (
               <div style={{ marginTop: 10 }}>
-                {a.explanation.state === 'pending'
+                {['pending', 'returned'].includes(a.explanation.state)
                   ? <Link className="btn danger sm" to={`/tushuntirish-xatlari/${a.explanation.id}`}><Pencil /> {t('Tushuntirish xatini yozish')}</Link>
                   : <Link className="btn soft sm" to={`/tushuntirish-xatlari/${a.explanation.id}`}><CircleCheck /> {t('Xat yuborilgan — ko\'rish')}</Link>}
               </div>

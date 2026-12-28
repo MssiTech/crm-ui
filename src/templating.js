@@ -64,9 +64,9 @@ export function templateValues(user, { start_date, end_date, reason, extra } = {
     kunlar = String(Math.round((new Date(end_date) - new Date(start_date)) / 86400000) + 1)
   }
   const out = {
-    fio: user.full_name || user.username,
-    lavozim: user.position || '',
-    bolim: user.department_name || '',
+    fio: user.raw_full_name || user.full_name || user.username,
+    lavozim: user.raw_position ?? user.position ?? '',
+    bolim: user.raw_department_name ?? user.department_name ?? '',
     sana: fmt(start_date),
     sana_matn: dateWords(start_date),
     tugash_sana: fmt(end_date),

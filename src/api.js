@@ -116,10 +116,10 @@ export function upload(path, fields) {
   return api(path, { method: 'POST', body: fd })
 }
 
-// Himoyalangan faylni (token bilan) yuklab olish
-export async function download(url, name) {
-  const res = await raw(url)
-  if (!res.ok) throw new ApiError(res.status, null)
+// Himoyalangan faylni (token bilan) yuklab olish; body berilsa — POST (fayl shu ma'lumotdan yasaladi)
+export async function download(url, name, body) {
+  const res = await raw(url, body === undefined ? undefined : { method: 'POST', body })
+  if (!res.ok) throw new ApiError(res.status, await res.json().catch(() => null))
   const href = URL.createObjectURL(await res.blob())
   const a = document.createElement('a')
   a.href = href

@@ -349,7 +349,7 @@ export default function ApplicationDetail() {
                 header={app.header_text}
                 body={app.body_text}
                 extra={app.reason && !app.body_text.includes(app.reason) ? app.reason : ''}
-                fio={app.author_name}
+                fio={app.author_raw_name || app.author_name}
                 date={fmtDate(app.created_at)}
               />
             </div>

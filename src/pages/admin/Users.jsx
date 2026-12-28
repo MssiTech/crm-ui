@@ -60,7 +60,7 @@ function UserForm({ initial, departments, onSaved, onClose, me }) {
             <span>{t("Bo'lim")}</span>
             <select value={f.department} onChange={set('department')} required={NEEDS_DEPT.includes(f.role)}>
               <option value="">{t("— Yo'q —")}</option>
-              {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              {departments.map((d) => <option key={d.id} value={d.id}>{d.title || d.name}</option>)}
             </select>
           </label>
         </div>
@@ -228,7 +228,7 @@ export default function Users() {
         </select>
         <select value={filter.department} onChange={setF('department')}>
           <option value="">{t("Barcha bo'limlar")}</option>
-          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+          {departments.map((d) => <option key={d.id} value={d.id}>{d.title || d.name}</option>)}
         </select>
       </div>
       {!data ? <Skeletons n={4} /> : !data.length ? (
@@ -248,7 +248,7 @@ export default function Users() {
                   </td>
                   <td data-label={t('Rol')}><span className="tag">{ROLES[u.role] || u.role_display}</span></td>
                   <td data-label={t("Bo'lim")}>{u.department_name || '—'}</td>
-                  <td data-label={t('Lavozim')}>{u.position || '—'}</td>
+                  <td data-label={t('Lavozim')}>{u.job || '—'}</td>
                   <td data-label={t('Holati')}><span className={`tag ${u.is_active ? 'on' : 'off'}`}>{u.is_active ? t('Faol') : t('Nofaol')}</span></td>
                   <td data-label="Telegram"><span className={`tag ${u.telegram_linked ? 'on' : 'off'}`}>{u.telegram_linked ? t('Ulangan') : t("Yo'q")}</span></td>
                   <td className="actions">

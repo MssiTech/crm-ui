@@ -1059,4 +1059,9 @@ export default {
   "Yuborganingizda elektron imzo qo'yiladi": "Юборганингизда электрон имзо қўйилади",
   "Kun hikmati": "Кун ҳикмати",
   "Bugungi kichik qadam": "Бугунги кичик қадам",
+  "AI tekshiruvini kutmoqda": "AI текширувини кутмоқда",
+  "AI hozircha tekshira olmadi. Hisobotingiz saqlandi, yuborilgan vaqti o'zgarmaydi. AI ishlagach o'zi tekshiriladi, kutmasdan qayta yuborishingiz ham mumkin.": "AI ҳозирча текшира олмади. Ҳисоботингиз сақланди, юборилган вақти ўзгармайди. AI ишлагач ўзи текширилади, кутмасдан қайта юборишингиз ҳам мумкин.",
+  "AI ishlagach hisobot o'zi tekshiriladi. Xohlasangiz, kutmasdan o'zingiz qaror qiling.": "AI ишлагач ҳисобот ўзи текширилади. Хоҳласангиз, кутмасдан ўзингиз қарор қилинг.",
+  "Hisobot AI tekshiruviga qayta yuborildi.": "Ҳисобот AI текширувига қайта юборилди.",
+  "AI hisobida mablag' tugagan. Administratorga murojaat qiling.": "AI ҳисобида маблағ тугаган. Администраторга мурожаат қилинг.",
 }

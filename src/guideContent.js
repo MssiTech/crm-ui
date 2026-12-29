@@ -67,6 +67,7 @@ const uz = {
         { h: "Hisobotni o'zgartirish va qaytarish" },
         { list: [
           "Rahbar qabul qilgunga qadar hisobotni ko'pi bilan 2 marta o'zgartirishingiz mumkin. Har o'zgarishni AI qayta tekshiradi.",
+          "AI vaqtincha ishlamasa, hisobot «AI tekshiruvini kutmoqda» holatida turadi. AI ishlagach o'zi tekshiriladi; kutmasdan topshiriqni ochib, «Qayta yuborish» ni bossangiz ham bo'ladi.",
           "Rahbar hisobotni qaytarsa, sababini o'qing, kamchilikni tuzating va qayta yuboring.",
           "Har bir qaytarish KPI ballingizni kamaytiradi, 2-qaytarishdan boshlab esa intizomiy ogohlantirish keladi.",
         ] },
@@ -229,6 +230,7 @@ const cyrl = {
         { h: 'Ҳисоботни ўзгартириш ва қайтариш' },
         { list: [
           'Раҳбар қабул қилгунга қадар ҳисоботни кўпи билан 2 марта ўзгартиришингиз мумкин. Ҳар ўзгаришни AI қайта текширади.',
+          'AI вақтинча ишламаса, ҳисобот «AI текширувини кутмоқда» ҳолатида туради. AI ишлагач ўзи текширилади; кутмасдан топшириқни очиб, «Қайта юбориш» ни боссангиз ҳам бўлади.',
           'Раҳбар ҳисоботни қайтарса, сабабини ўқинг, камчиликни тузатинг ва қайта юборинг.',
           'Ҳар бир қайтариш KPI балингизни камайтиради, 2-қайтаришдан бошлаб эса интизомий огоҳлантириш келади.',
         ] },
@@ -391,6 +393,7 @@ const ru = {
         { h: 'Изменение и возврат отчёта' },
         { list: [
           'До принятия руководителем отчёт можно изменить не более 2 раз. Каждое изменение AI проверяет заново.',
+          'Если AI временно недоступен, отчёт останется в состоянии «Ожидает проверки AI». Когда AI заработает, проверка пройдёт сама; можно и открыть поручение и нажать «Отправить повторно».',
           'Если руководитель вернул отчёт — прочитайте причину, исправьте недочёты и отправьте снова.',
           'Каждый возврат снижает балл KPI, а начиная со 2-го возврата приходит дисциплинарное предупреждение.',
         ] },

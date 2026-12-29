@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   AlarmClock, CalendarClock, Check, ChevronLeft, CircleCheck, ClipboardCheck, ClipboardList, Clock, Download,
-  FileText, FileWarning, Flag, History, LoaderCircle, Package, Paperclip, Pencil, Play, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
+  FileText, FileWarning, Flag, History, LoaderCircle, Package, Paperclip, Pencil, Play, RefreshCw, Repeat, RotateCcw, Send, ShieldCheck, Sparkles,
   TriangleAlert, Undo2, User, UserCheck, X,
 } from 'lucide-react'
 import { download, get, post, upload } from '../api'
@@ -311,6 +311,7 @@ export default function TaskDetail() {
     start: t('Bajarish boshlandi.'), report: t('Hisobot rahbarga yuborildi.'),
     accept: t('Ijro qabul qilindi.'), return: t('Topshiriq qayta ishlashga qaytarildi.'),
     edit: t("Hisobot o'zgartirildi va rahbarga yuborildi."),
+    recheck: t('Hisobot AI tekshiruviga qayta yuborildi.'),
   }
   const onDone = (d, name) => {
     window.dispatchEvent(new Event('notifications-changed')) // menyudagi sonlarni yangilash
@@ -375,7 +376,7 @@ export default function TaskDetail() {
 
       <div className="detail-grid">
         <div className="stack">
-          {a.allowed_actions.some((x) => x !== 'edit') && <ActionBox a={a} onDone={onDone} />}
+          {a.allowed_actions.some((x) => !['edit', 'recheck'].includes(x)) && <ActionBox a={a} onDone={onDone} />}
           <div className="card">
             <h2><FileText size={19} /> {t('Topshiriq')}</h2>
             {tk.description ? <div className="reason">{tk.description}</div> : <p className="muted">{t('Matn kiritilmagan.')}</p>}
@@ -419,7 +420,7 @@ export default function TaskDetail() {
                   <Files items={a.old_report_files} />
                 </details>
               )}
-              <AiCheck a={a} />
+              <AiCheck a={a} onDone={onDone} />
               {a.review_comment && (
                 <Alert kind={a.status === 'qaytarildi' ? 'error' : 'success'} style={{ marginTop: 12 }}>
                   <b>{t('Rahbar izohi:')}</b> {a.review_comment}
@@ -454,7 +455,39 @@ const VERDICTS = {
   mos: ['green', 'Topshiriqqa mos'], qisman: ['amber', 'Qisman mos'], mos_emas: ['red', 'Topshiriqqa mos emas'],
 }
 
-export function AiCheck({ a }) {
+// AI vaqtincha ishlamayapti (mablag' tugagan): hisobot kutib turadi, xodim uni o'zgartirmasdan qayta yuboradi
+function AiWaiting({ a, onDone }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const canSend = onDone && a.allowed_actions.includes('recheck')
+  const send = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      onDone(await post(`/task-assignments/${a.id}/recheck/`), 'recheck')
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="ai-check amber">
+      <div className="ai-head"><Clock size={16} /> <b>{t('AI tekshiruvini kutmoqda')}</b></div>
+      <p>{canSend
+        ? t("AI hozircha tekshira olmadi. Hisobotingiz saqlandi, yuborilgan vaqti o'zgarmaydi. AI ishlagach o'zi tekshiriladi, kutmasdan qayta yuborishingiz ham mumkin.")
+        : `${a.ai_summary ? `${t(a.ai_summary)} ` : ''}${t("AI ishlagach hisobot o'zi tekshiriladi. Xohlasangiz, kutmasdan o'zingiz qaror qiling.")}`}</p>
+      {error && <Alert kind="error">{error}</Alert>}
+      {canSend && (
+        <div><button type="button" className="btn primary sm" disabled={busy} onClick={send}>
+          {busy ? <LoaderCircle className="spin" /> : <RefreshCw />} {t('Qayta yuborish')}
+        </button></div>
+      )}
+    </div>
+  )
+}
+
+export function AiCheck({ a, onDone }) {
   const { user } = useAuth()
   const mine = user.id === a.assignee // ijrochining o'zi ko'ryapti
   if (a.ai_status === 'pending') {
@@ -464,6 +497,7 @@ export function AiCheck({ a }) {
       </div>
     )
   }
+  if (a.ai_status === 'waiting' && a.status === 'bajarildi') return <AiWaiting a={a} onDone={onDone} />
   if (a.ai_status === 'done' && a.ai_verdict) {
     const [tone, label] = VERDICTS[a.ai_verdict] || ['gray', a.ai_verdict]
     return (

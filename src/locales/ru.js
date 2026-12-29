@@ -1059,4 +1059,9 @@ export default {
   "Yuborganingizda elektron imzo qo'yiladi": "При отправке будет поставлена электронная подпись",
   "Kun hikmati": "Мудрость дня",
   "Bugungi kichik qadam": "Маленький шаг на сегодня",
+  "AI tekshiruvini kutmoqda": "Ожидает проверки AI",
+  "AI hozircha tekshira olmadi. Hisobotingiz saqlandi, yuborilgan vaqti o'zgarmaydi. AI ishlagach o'zi tekshiriladi, kutmasdan qayta yuborishingiz ham mumkin.": "AI пока не смог проверить. Отчёт сохранён, время отправки не изменится. Проверка пройдёт сама, когда AI заработает; можно и отправить повторно, не дожидаясь.",
+  "AI ishlagach hisobot o'zi tekshiriladi. Xohlasangiz, kutmasdan o'zingiz qaror qiling.": "Отчёт проверится сам, когда AI заработает. При желании примите решение сами, не дожидаясь.",
+  "Hisobot AI tekshiruviga qayta yuborildi.": "Отчёт повторно отправлен на проверку AI.",
+  "AI hisobida mablag' tugagan. Administratorga murojaat qiling.": "На счёте AI закончились средства. Обратитесь к администратору.",
 }

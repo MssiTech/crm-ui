@@ -26,6 +26,7 @@ export default function TaskList({ items, empty, emptyHint, showAssignee, byAssi
                 {a.task.priority !== 'oddiy' && <span className={`pill ${a.task.priority === 'shoshilinch' ? 'red' : 'amber'}`}>{pr.label}</span>}
                 {a.is_overdue && <span className="pill red solid"><AlarmClock size={13} />{' '}{t("Muddati o'tgan")}</span>}
                 {a.ai_status === 'pending' && a.status === 'bajarildi' && <span className="pill violet">{t('AI tekshirmoqda')}</span>}
+                {a.ai_status === 'waiting' && a.status === 'bajarildi' && <span className="pill amber">{t('AI tekshiruvini kutmoqda')}</span>}
                 {a.ai_verdict === 'mos_emas' && <span className="pill red">{t('AI: mos emas')}</span>}
                 {a.ai_verdict === 'qisman' && <span className="pill amber">{t('AI: qisman mos')}</span>}
                 {a.allowed_actions.some((x) => x === 'accept') && <span className="needs">{t('Tekshirishingiz kerak')}</span>}

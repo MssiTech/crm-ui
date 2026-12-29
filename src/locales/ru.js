@@ -345,6 +345,7 @@ export default {
   "{sent} ta topshiriq mas'ullarga yuborildi. Quyidagi {n} tasida mas'ul yoki muddat aniq emas — tekshirib, yuboring.": "{sent} {sent:поручение отправлено|поручения отправлено|поручений отправлено} ответственным. В {n} {n:поручении|поручениях|поручениях} ниже ответственный или срок не определён — проверьте и отправьте.",
   "{n} ta topshiriqda muddat yo'q yoki o'tib bo'lgan": "В {n} {n:поручении|поручениях|поручениях} срок не указан или уже прошёл",
   "Ularga shu muddatni qo'yish": "Установить им этот срок",
+  "Rezolyutsiya topildi: undagi xodimlarga bitta topshiriq qilindi ({names}). Ilovadagi bandlar alohida topshiriq bo'lmaydi.": "Найдена резолюция: для указанных в ней сотрудников создано одно поручение ({names}). Пункты приложения не становятся отдельными поручениями.",
   "Har bir qatorni tekshiring: asosiy mas'ul, hamkor ijrochilar va muddat to'g'rimi. Topshiriq ikkalasiga ham boradi; hamkorlarda «Hamkor ijrochi» belgisi bo'ladi.": "Проверьте каждую строку: верно ли указаны ответственный, соисполнители и срок. Поручение получат все; у соисполнителей будет отметка «Соисполнитель».",
   "{n} ta topshiriqni yuborish": "Отправить {n} {n:поручение|поручения|поручений}",
   "Menga berilgan": "Поручено мне",

@@ -345,6 +345,7 @@ export default {
   "{sent} ta topshiriq mas'ullarga yuborildi. Quyidagi {n} tasida mas'ul yoki muddat aniq emas — tekshirib, yuboring.": "{sent} та топшириқ масъулларга юборилди. Қуйидаги {n} тасида масъул ёки муддат аниқ эмас — текшириб, юборинг.",
   "{n} ta topshiriqda muddat yo'q yoki o'tib bo'lgan": "{n} та топшириқда муддат йўқ ёки ўтиб бўлган",
   "Ularga shu muddatni qo'yish": "Уларга шу муддатни қўйиш",
+  "Rezolyutsiya topildi: undagi xodimlarga bitta topshiriq qilindi ({names}). Ilovadagi bandlar alohida topshiriq bo'lmaydi.": "Резолюция топилди: ундаги ходимларга битта топшириқ қилинди ({names}). Иловадаги бандлар алоҳида топшириқ бўлмайди.",
   "Har bir qatorni tekshiring: asosiy mas'ul, hamkor ijrochilar va muddat to'g'rimi. Topshiriq ikkalasiga ham boradi; hamkorlarda «Hamkor ijrochi» belgisi bo'ladi.": "Ҳар бир қаторни текширинг: асосий масъул, ҳамкор ижрочилар ва муддат тўғрими. Топшириқ иккаласига ҳам боради; ҳамкорларда «Ҳамкор ижрочи» белгиси бўлади.",
   "{n} ta topshiriqni yuborish": "{n} та топшириқни юбориш",
   "Menga berilgan": "Менга берилган",

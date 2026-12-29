@@ -256,6 +256,7 @@ export default function ImportTasks() {
   const [file, setFile] = useState(null)
   const [attach, setAttach] = useState(true)
   const [rows, setRows] = useState(null)
+  const [resolution, setResolution] = useState([]) // rezolyutsiyadagi xodimlar: hammasiga bitta topshiriq
   const [rowErrors, setRowErrors] = useState({})
   const [bulkDl, setBulkDl] = useState('')
   const [cfg, setCfg] = useState({ ai: false, ai_extensions: [] })
@@ -312,6 +313,7 @@ export default function ImportTasks() {
       })
       // hech narsa avtomatik yuborilmaydi: rahbar har bir qatorni ko'rib, o'zi yuboradi
       setRowErrors({})
+      setResolution(d.resolution || [])
       setRows(parsed)
     } catch (e) {
       setError(e.message)
@@ -458,6 +460,11 @@ export default function ImportTasks() {
           </div>
           {bulkAdd && <BulkAdd count={chosen.length} onApply={applyAdd} onClose={() => setBulkAdd(false)} />}
           {notice && <Alert kind="success">{notice}</Alert>}
+          {resolution.length > 0 && (
+            <Alert kind="info">
+              {t("Rezolyutsiya topildi: undagi xodimlarga bitta topshiriq qilindi ({names}). Ilovadagi bandlar alohida topshiriq bo'lmaydi.", { names: resolution.join(', ') })}
+            </Alert>
+          )}
           <Alert kind="info">
             {t("Har bir qatorni tekshiring: asosiy mas'ul, hamkor ijrochilar va muddat to'g'rimi. Topshiriq ikkalasiga ham boradi; hamkorlarda «Hamkor ijrochi» belgisi bo'ladi.")}
           </Alert>
